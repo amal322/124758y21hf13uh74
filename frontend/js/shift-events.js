@@ -88,6 +88,30 @@ function notice16(r,j){
  if(incident.free>incident.moved)steps.push('Без назначения '+(incident.free-incident.moved)+' устр. Свяжитесь с диспетчером.');
  return ['Перенос '+incident.moved+' из '+incident.free+' устр.',...steps].join('\n').slice(0,600)
 }
+// Uzbek (Latin) copy of the same notice for operators who chose O'zbekcha in the bot.
+function noticeUz16(r,j){
+ const incident=[...r.events].reverse().find(e=>e.jobId===j.id&&e.type==='issue');
+ if(!incident)return '';
+ const moves=r.jobs.filter(x=>incident.replacements?.includes(x.id));
+ const steps=moves.map(x=>{
+  const assigned=incident.moves17?.find(p=>p.id===x.id);
+  return opClock15(assigned?.depart??x.crew[0].depart)+' · '+x.crew.map(p=>p.name).join(', ')+' → '+x.name+' · '+(assigned?.devices??x.originalDevices??x.devices)+' ta qurilma'+(x.state==='issue'?' · almashtirish bekor qilindi':'')
+ });
+ if(incident.free>incident.moved)steps.push('Biriktirilmagan '+(incident.free-incident.moved)+' ta qurilma. Dispetcher bilan bog\'laning.');
+ return [incident.free+' ta qurilmadan '+incident.moved+' tasi ko\'chirildi',...steps].join('\n').slice(0,600)
+}
+// Uzbek (Latin) task text. The Russian text stays the source for the dispatcher.
+function opTextUz15(o,r,j,p,i,addr){
+ const assisted=j.mode==='assisted'||j.mode==='unknown';
+ return [o.name+' · '+shiftNo18(r)+'-smena · '+opClock15(r.cfg.start)+'–'+opClock15(r.cfg.end),
+  dt(r.date)+' · '+opClock15(p.depart)+' → '+opClock15(p.arrive)+' (Toshkent) · taksi ≈ '+(p.arrive-p.depart)+' daq',
+  p.from+' → '+j.name,addr,j.process+' · '+j.devices+' ta qurilma · '+number(j.hours)+' soat',
+  'Sozlash '+opClock15(j.start-j.setup)+' dan · yozuv '+opClock15(j.start)+'–'+opClock15(j.end),
+  (i?'Yordamchi':'Mas\'ul')+' · '+opClock15(p.free)+' gacha'+(assisted?' · kuzatuv bilan':' · qurilmalarni topshirish'),
+  p.handoff18?'Keyin «'+p.handoff18.to+'» ga '+opClock15(p.handoff18.by)+' gacha · yo\'lda ≈ '+p.handoff18.min+' daq':'',
+  j.fromJob?'Zaxiradan almashtirish':'',i?'Jo\'nab ketish va yetib kelishni tasdiqlang. Yozuvni mas\'ul olib boradi.':'Tayyor joyning yuzlar va shaxsiy ma\'lumotlarsiz rasmini yuboring. Qurilmalarni ishga tushiring va boshlanishni tasdiqlang.'
+ ].filter(Boolean).join('\n').slice(0,2600)
+}
 function opBlocked15(o,r,j){
  const errors=opReadiness15(o,r,j);
  if(opDone15(j)||j.state!=='planned')return errors;
@@ -121,7 +145,7 @@ function opPayload15(o,r){
    ].filter(Boolean).join('\n').slice(0,2600);
    tasks.push({id:j.id,personId:p.personId,date:r.date,depart:p.depart,assisted:j.mode==='assisted'||j.mode==='unknown',
     waitFor:opPrior15(r,j,p).filter(x=>x.state!=='done').map(x=>x.id),waitExternal:status==='planned'&&!!opOtherWait18(r,j,p),
-    devices:j.devices,hours:j.hours,status,lead:!i,text,...(notice16(r,j)?{notice:notice16(r,j)}:{}),...(l?.exact?{lat:l.lat,lng:l.lng}:{})})
+    devices:j.devices,hours:j.hours,status,lead:!i,text,textUz:opTextUz15(o,r,j,p,i,addr),...(notice16(r,j)?{notice:notice16(r,j),noticeUz:noticeUz16(r,j)}:{}),...(l?.exact?{lat:l.lat,lng:l.lng}:{})})
   }
  }
  return {scope:r.id,tasks,blocked}

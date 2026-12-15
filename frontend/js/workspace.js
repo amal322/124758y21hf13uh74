@@ -159,7 +159,8 @@ async function history23(){
 function data23(){
  const train=trainingMode16();
  const details='<div class="status23">'+ico('database',17)+'<span><b>'+(train?'Учебная':'Рабочая')+' база · '+storeName23+'</b><small>Версия '+store23.revision+' · '+formatTime23(store23.updatedAt)+'</small></span></div>';
- modal('data','Данные и резервные копии',cloudAccount23()+details+
+ modal('data','Данные и резервные копии',cloudAccount23()+(onCloud23&&cloudUser23?.role==='owner'?'<div class="datalinks">'+choice('access24List','','Доступ к системе','key-round')+choice('sync24Run','','Синхронизировать с WorldSense','refresh-cw')+'</div>'+
+  '<p class="bodytext">'+(sync24.at?'WorldSense: синхронизировано '+formatTime23(sync24.at)+(sync24.report?.conflicts?.length?' · расхождений '+sync24.report.conflicts.length:''):sync24.state==='error'?'WorldSense: '+esc(sync24.error):'WorldSense: синхронизация раз в 5 минут, пока открыта вкладка владельца.')+'</p>':'')+details+
   (store23.error?'<p class="bodytext late7">'+esc(store23.error)+'</p>':'')+
   '<p class="bodytext">'+(onCloud23?'Обе базы хранятся в облаке EGOX и общие для команды. Копия в облаке сохраняет обе базы на этот момент, фото выездов хранятся отдельно и не удаляются.':'На этом компьютере хранятся обе базы. Копия SQLite включает историю версий и фотографии, загруженные диспетчером.')+'</p>'+
   '<div class="datalinks">'+choice('ws23Backup','',onCloud23?'Создать копию в облаке':'Создать копию SQLite','database')+choice('ws23History','','История версий','history')+'</div><p class="bodytext" id="ws23Result" role="status"></p>'+

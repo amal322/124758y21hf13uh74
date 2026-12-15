@@ -23,7 +23,8 @@
     "css/org.css",
     "css/payroll.css",
     "css/reviews.css",
-    "css/workspace.css"
+    "css/workspace.css",
+    "css/finance.css"
   ],
   "scripts": [
     "js/constants.js",
@@ -113,6 +114,10 @@
     "js/review-team.js",
     "js/review-view.js",
     "js/actions.js",
+    "js/finance.js",
+    "js/wsimport.js",
+    "js/sync.js",
+    "js/access.js",
     "js/boot.js"
   ]
 }

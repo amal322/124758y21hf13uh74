@@ -24,7 +24,7 @@ function rail(){
   const reviews=current==='planning'&&!!f.opReviews,selected=current===v&&!reviews;
   return ib('go',v,icon,t,selected?'on':'',15,selected?'aria-current="page"':'')+(v==='planning'?
    btn('rv17Open','','<span class="rvRail22">'+ico('git-pull-request',15)+'<i data-rv22-dot '+(reviewsCount17()?'':'hidden')+'></i></span>','ib'+(reviews?' on':''),'Reviews',reviews?'aria-current="page"':''):'')
- }).join('')+
+ }).join('')+(finOwner24()?ib('go','finance','wallet','Финансы',current==='finance'?'on':'',15,current==='finance'?'aria-current="page"':''):'')+
  '<div class="spacer"></div>'+ib('data','','database','Данные и резервные копии',storable?'':'warn',15)+'</nav>'
 }
 function navsection(key,label,contents,extra=''){
@@ -47,12 +47,13 @@ function workspaceNav13(area){
  case 'history':return navItem13('events13','','history','Все изменения',db.events.length,!f.eventType)+navsection('events13','По объектам',historyKeys13.map(([key,icon,label])=>navItem13('events13',key,icon,label,db.events.filter(e=>e.type===key).length,f.eventType===key)).join(''));
  case 'map':return navItem13('go','map','map','Карта',db.locs.length,['map','list'].includes(view))+'<div class="nav4">'+nav4Facets()+'</div>';
  case 'search':return navItem13('go','search','search','Поиск',null,true);
+ case 'finance':return finSide24();
  default:return navItem13('go','home','house','Главная',null,true)+navItem13('go','history','history','История изменений')+
  navsection('work','Рабочая область',areas13.slice(1,6).map(([v,i,t])=>navItem13('go',v,i,t)).join(''))
  }
 }
 function side(){
- const area=currentArea13(),name=areas13.find(([k])=>k===area)?.[2]||'Главная';
+ const area=currentArea13(),name=areas13.find(([k])=>k===area)?.[2]||(area==='finance'?'Финансы':'Главная');
  const primary={
   map:['newLoc','square-pen','Добавить локацию'],orders:['ordLaunch9','square-pen','Создать заказ'],
   people:['hr10New','square-pen','Создать сотрудника'],connections:['conn13Reload','refresh-cw','Обновить статусы'],

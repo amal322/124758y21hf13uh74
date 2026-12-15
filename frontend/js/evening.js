@@ -66,7 +66,9 @@ function nightPayload17(o,r){
  const tasks=payload.tasks.map(t=>{
   const job=r.jobs.find(v=>v.id===t.id),leg=job.crew.find(p=>p.personId===t.personId);
   const text=t.text.split('\n').filter(s=>!s.startsWith('Пришлите фото')&&!s.startsWith('Подтвердите выезд')).join('\n');
-  return {...t,depart:leg.depart,text:text+'\n'+(t.lead?'После запуска смены подтвердите прибытие, пришлите фото без лиц и отметьте начало и завершение записи.':'После запуска смены подтвердите выезд и прибытие. Запись ведёт старший.')}
+  const textUz=(t.textUz||'').split('\n').filter(s=>!s.startsWith('Tayyor joyning')&&!s.startsWith('Jo\'nab ketish')).join('\n');
+  return {...t,depart:leg.depart,text:text+'\n'+(t.lead?'После запуска смены подтвердите прибытие, пришлите фото без лиц и отметьте начало и завершение записи.':'После запуска смены подтвердите выезд и прибытие. Запись ведёт старший.'),
+   ...(t.textUz?{textUz:textUz+'\n'+(t.lead?'Smena boshlangach, yetib kelganingizni tasdiqlang, yuzlarsiz rasm yuboring va yozuv boshlanishi hamda tugashini belgilang.':'Smena boshlangach, jo\'nab ketish va yetib kelishni tasdiqlang. Yozuvni mas\'ul olib boradi.')}:{})}
  });
  return {...payload,tasks,confirmed:r.approved16===true,started:!!opSaved15(o,r.date,shiftNo18(r)),date:r.date,training:isTraining16()}
 }

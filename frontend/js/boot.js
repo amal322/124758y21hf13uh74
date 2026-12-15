@@ -17,4 +17,5 @@ if(cloudOpen23&&typeof window!=='undefined'&&typeof window.setInterval==='functi
  window.setInterval(()=>{if(!tgStale15)reviewsPulse17()},30000);
  window.setTimeout(()=>reviewsPulse17(),300)
 }
+if(cloudOpen23&&typeof wsSyncStart24==='function')wsSyncStart24();
 render();

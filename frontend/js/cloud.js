@@ -187,12 +187,11 @@ function cloudGate23(){
   '<label>Почта<input name="email" type="email" required autocomplete="username" value="'+cloudEsc23(saved)+'"></label>'+
   '<label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>'+
   '<button class="cloudMain23" type="submit">Войти</button>'+
-  '<div class="cloudLinks23"><button class="cloudLink23" type="button" data-cloud="signup">Первый вход</button>'+
-  '<button class="cloudLink23" type="button" data-cloud="recover">Забыли пароль</button></div>');
+  '<div class="cloudLinks23"><button class="cloudLink23" type="button" data-cloud="recover">Забыли пароль</button></div>'+
+  '<p class="cloudText23">Доступ выдаёт владелец системы.</p>');
  if(cloudGateMessage23)cloudNote23(form,cloudGateMessage23,'err');
  form.querySelector(saved?'[name=password]':'[name=email]').focus();
  form.querySelector('[data-cloud=recover]').onclick=()=>cloudRecover23(form.email.value);
- form.querySelector('[data-cloud=signup]').onclick=()=>cloudSignup23(form.email.value);
  form.onsubmit=async e=>{
   e.preventDefault();
   const email=form.email.value.trim().toLowerCase(),password=form.password.value;
@@ -289,6 +288,21 @@ async function cloudSignOut23(){
  const s=cloudSession23();
  if(s)await cloudAuthCall23('logout',undefined,{token:s.access_token});
  cloudForget23();location.hash='';location.reload()
+}
+// Plain PostgREST reads with the member's own session (RLS decides).
+async function cloudRest23(path){
+ const url=CLOUD23.url+'/rest/v1/'+path;
+ let r=await cloudFetch23('GET',url,{...cloudRpcHeaders23(await cloudToken23())});
+ if(r.status===401)r=await cloudFetch23('GET',url,{...cloudRpcHeaders23(await cloudToken23(true))});
+ if(r.status!==200)throw cloudError23(r.status,r.data);
+ return r.data
+}
+async function cloudFn23(path,body){
+ const url=CLOUD23.url+'/functions/v1/egox-ops/'+path,raw=body===undefined?undefined:JSON.stringify(body);
+ const call=async force=>cloudFetch23(body===undefined?'GET':'POST',url,{...cloudRpcHeaders23(await cloudToken23(force))},raw);
+ let r=await call(false);if(r.status===401)r=await call(true);
+ if(r.status!==200)throw cloudError23(r.status,r.data&&{message:r.data.error||r.data.message});
+ return r.data
 }
 function cloudAccount23(){
  if(!onCloud23||!cloudUser23)return '';

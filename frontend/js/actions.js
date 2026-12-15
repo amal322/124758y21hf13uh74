@@ -16,6 +16,9 @@ function openMapFor(key){
 }
 function act(a,k='',el){
  if(onServer23&&a.startsWith('ws23'))return storageAction23(a,k,el);
+ if(a.startsWith('fin24'))return finAct24(a,k,el);
+ if(a.startsWith('access24'))return accessAct24(a,k,el);
+ if(a==='sync24Run'){closeFloat();return wsSync24()}
  if(a==='shell13Fold')return foldNav13(k==='open');
  if(a==='collapse')return toggleGroup13(k,el);
  if(a==='side12Fold')return foldSidebar12(k,el);
@@ -235,6 +238,9 @@ document.addEventListener('submit',e=>{
  case 'filter':return filterSubmit(data);
  case 'memo':return memoSubmit(data);
  case 'context':return ctxSubmit(data);
+ case 'wsImport24':return wsApply24();
+ case 'sync24':closeFloat();return wsSync24({confirm:true});
+ case 'access24':return accessSubmit24(data);
  }
 });
 document.addEventListener('keydown',e=>{

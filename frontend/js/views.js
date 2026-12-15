@@ -101,7 +101,7 @@ function render(reset=false){
 
  let el=$('.bodyScroll'), y=reset?0:el?.scrollTop||0,x=reset?0:el?.scrollLeft||0,sideY=reset?0:$('.sideScroll')?.scrollTop||0;
  mapobj?.destroy();mapobj=null;field14=null;tabSave();let rows=filtered();
- let body=view==='home'?homeView():view==='orders'?ordersView():view==='contracts'?contractsView10():view==='people'?peopleView10():view==='connections'?settingsView8():view==='planning'?planner11():view==='agents'?agentsView():view==='history'?historyView():view==='search'?searchView():header(screens[view][0],view==='cats'?null:rows.length,'newLoc',ctxHeader())+toolbar()+(view==='list'?renderList(rows):view==='cats'?coverage(rows):renderMap(rows));
+ let body=view==='finance'?finView24():view==='home'?homeView():view==='orders'?ordersView():view==='contracts'?contractsView10():view==='people'?peopleView10():view==='connections'?settingsView8():view==='planning'?planner11():view==='agents'?agentsView():view==='history'?historyView():view==='search'?searchView():header(screens[view][0],view==='cats'?null:rows.length,'newLoc',ctxHeader())+toolbar()+(view==='list'?renderList(rows):view==='cats'?coverage(rows):renderMap(rows));
  root.className=[compact||view==='search'?'compact':'',mobileNav?'mobileNav':'',picked?'detail':'' ].join(' ');
  root.innerHTML=topbar()+rail()+side()+'<main class="window"><div class="pane">'+body+'</div>'+(picked?detailPanel():'')+'</main>';
  if($('.bodyScroll')){$('.bodyScroll').scrollTop=y;$('.bodyScroll').scrollLeft=x}$('.sideScroll').scrollTop=sideY;
