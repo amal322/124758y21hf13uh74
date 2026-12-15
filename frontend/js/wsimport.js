@@ -38,13 +38,14 @@ function wsPlan24(src,spec,base){
  const recBy=(id,code)=>rec[id]?.[code]||0;
  // Locations: update known, add new
  const locById=new Map(next.locs.map(l=>[l.id,l]));
+ const newIds=new Set;
  for(const n of spec.newLocs||[]){
   if(locById.has(n.id))continue;
   // The same fields as the bundled seed locations; everything else is optional in v17.
   const l={id:n.id,name:n.name,org:n.org||'',country:'UZ',city:n.city||'Самарканд',address:'',agent:agentId(n.agent),cap:n.cap||20,
    status:'yellow',rate:3,rates:{},hours:'',cats:[...n.cats],task:n.task||'',lat:n.lat??39.6547,lng:n.lng??66.9521,exact:false,io:'Indoor',
    note:n.note||'',contact:'',phone:'',fav:false,origin:'WorldSense · '+now.slice(0,10)};
-  next.locs.push(l);locById.set(l.id,l)
+  next.locs.push(l);locById.set(l.id,l);newIds.add(l.id)
  }
  for(const w of wsLocs){
   const l=locById.get(w.id);if(!l)continue;
@@ -55,8 +56,9 @@ function wsPlan24(src,spec,base){
   const l=locById.get(line.loc);
   if(!l){warn.push('Нет локации '+line.loc+' для «'+line.topic+'»');continue}
   if(!l.cats.includes(line.cat))l.cats=[...l.cats,line.cat];
-  if(line.now||recBy(l.id,'50k')||recBy(l.id,'1150'))l.status='green';
-  else if(l.status==='red')l.status='yellow'
+  // Two different statuses: being in the order (the plan line) and the point's own status
+  // (capacity, = WorldSense stage). The green list only sets the status of points new to v17.
+  if(newIds.has(l.id)&&(line.now||recBy(l.id,'50k')||recBy(l.id,'1150')))l.status='green'
  }
  // Customer
  const cust=spec.order.clientId;
