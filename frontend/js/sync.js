@@ -154,14 +154,23 @@ function wsFacts24(x,field,cfg){
  }
  const main=x.orders.find(o=>o.id===(cfg?.main||'ord-50k'));
  if(!main?.plan)return warn;
- const seen=new Set;
+ // One point can serve several types of the order (SAG, Фреско, Телефоны) and one type several points:
+ // a point's hours are spread over its lines in proportion to the hours planned for it on each line.
+ const seen=new Set,weight={},pairs=[];
  for(const l of main.plan.lines){
-  const id=l.sites[0]?.id;if(!id)continue;
+  l.collected=0;
+  for(const s of l.sites||[]){if(!s?.id)continue;pairs.push([l,s]);weight[s.id]=(weight[s.id]||0)+(Number(s.hours)||0)}
+ }
+ const count={};for(const [,s] of pairs)count[s.id]=(count[s.id]||0)+1;
+ for(const [l,s] of pairs){
+  const got=recBy(s.id,'50k')+(overflow[s.id]||0),w=weight[s.id];
+  l.collected+=w>0?got*(Number(s.hours)||0)/w:got/count[s.id];seen.add(s.id)
+ }
+ for(const l of main.plan.lines){
+  l.collected=Math.round(l.collected*100)/100;
   const outside=/вне зелёного списка$/.test(main.requirements.find(r=>ordKey(r)===l.key)?.topic||'');
-  const got=seen.has(id)?0:recBy(id,'50k')+(overflow[id]||0);seen.add(id);
-  l.collected=Math.round(got*100)/100;
   if(outside&&l.collected>l.target){
-   const r=main.requirements.find(q=>ordKey(q)===l.key);if(r){r.hours=l.collected;l.target=l.collected;l.sites[0].hours=l.collected}
+   const r=main.requirements.find(q=>ordKey(q)===l.key);if(r){r.hours=l.collected;l.target=l.collected;if(l.sites[0])l.sites[0].hours=l.collected}
   }
  }
  for(const [id,by] of Object.entries(rec)){
