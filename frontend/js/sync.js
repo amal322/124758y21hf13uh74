@@ -173,12 +173,21 @@ function wsFacts24(x,field,cfg){
    const r=main.requirements.find(q=>ordKey(q)===l.key);if(r){r.hours=l.collected;l.target=l.collected;if(l.sites[0])l.sites[0].hours=l.collected}
   }
  }
+ // A point with facts but on no line goes onto the line of its own type while that line has room,
+ // else onto its own line while the order has fewer lines than types (the v17 limit).
  for(const [id,by] of Object.entries(rec)){
-  const h=(by['50k']||0)+(overflow[id]||0);if(seen.has(id)||!h)continue;
+  const h=Math.round(((by['50k']||0)+(overflow[id]||0))*100)/100;if(seen.has(id)||!h)continue;
   const l=x.locs.find(y=>y.id===id);
   if(!l){warn.push('Факт '+Math.round(h)+' ч на «'+id+'» без локации в v17.');continue}
-  const r={l1:TAX[l.cats[0]][0],l2:l.cats[0],topic:l.name+' · вне зелёного списка',hours:Math.round(h*100)/100,preferredIds:[l.id]};
-  main.requirements.push(r);main.plan.lines.push({key:ordKey(r),target:r.hours,gap:0,sites:[{id:l.id,name:l.name,hours:r.hours,bucket:'main'}],collected:r.hours,accepted:0});
+  const k=l.cats[0],r=main.requirements.find(q=>q.l2===k&&!q.topic)||main.requirements.find(q=>q.l2===k),line=r&&main.plan.lines.find(n=>n.key===ordKey(r));
+  const room=line?line.target-(line.sites||[]).reduce((a,s)=>a+(Number(s.hours)||0),0):0;
+  if(line&&room>=h){
+   line.sites.push({id:l.id,name:l.name,hours:h,bucket:'main'});r.preferredIds=[...new Set([...(r.preferredIds||[]),l.id])];
+   line.collected=Math.round((line.collected+h)*100)/100;line.gap=Math.max(0,Math.round((line.gap-h)*100)/100);seen.add(id);continue
+  }
+  if(main.requirements.length>=TAX.length){warn.push('Факт '+Math.round(h)+' ч на «'+l.name+'»: '+(line?'строка «'+TAX[k][1]+'» уже заполнена.':'в заказе нет места для новой строки.'));continue}
+  const q={l1:TAX[k][0],l2:k,topic:l.name+' · вне зелёного списка',hours:h,preferredIds:[l.id]};
+  main.requirements.push(q);main.plan.lines.push({key:ordKey(q),target:h,gap:0,sites:[{id:l.id,name:l.name,hours:h,bucket:'main'}],collected:h,accepted:0});
   seen.add(id)
  }
  return warn
@@ -200,13 +209,11 @@ async function wsSync24({auto=false,confirm=false}={}){
    wsApplyV24(x,m,warn);
    warn.push(...wsFacts24(x,src['ws3:field'],cfg));
    const w=wsApplyW24(src,m,x,own.settings?.rates);
+   // Check the v17 side first, so a base that fails the check never leaves WorldSense half-written.
+   const next=normalize(clone(x)),changedV=JSON.stringify(db)!==JSON.stringify(next);
+   if(changedV&&!valid(next))throw Error('После синхронизации база не прошла проверку v17. Ничего не записано ни в v17, ни в WorldSense.');
    for(const key of w.changed)await cloudRpc23('egox_ops_ws_put',{p_key:key,p_hash:ws[key]?.hash||'',p_value:w.values[key]}).catch(e=>{if(e.status===409)throw Object.assign(e,{retry:true});throw e});
-   const before=JSON.stringify(db),after=JSON.stringify(normalize(clone(x)));
-   if(before!==after){
-    const next=normalize(clone(x));
-    if(!valid(next))throw Error('После синхронизации база не прошла проверку v17. Ничего не записано в v17.');
-    db=next;serviceSave23(JSON.stringify(db),store23.reviewsRaw)
-   }
+   if(changedV){db=next;serviceSave23(JSON.stringify(db),store23.reviewsRaw)}
    await cloudRpc23('egox_ops_fin_set',{p_key:'sync.base',p_value:m.base});
    sync24={...sync24,state:'done',at:Date.now(),report:{toV:m.toV.length,toW:m.toW.length,createV:m.createV.length,createW:m.createW.length,conflicts:m.conflicts,deleted:m.deleted,warn},pending:null};
    if(!auto||m.toV.length||m.createV.length)render();
