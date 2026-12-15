@@ -1,0 +1,240 @@
+/* Payroll shares the HR type scale, dark palette and navigation. */
+.payroll21{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;container:pay21/inline-size;font-variant-numeric:tabular-nums;overflow:hidden;--edge:clamp(14px,1.7cqi,28px)}
+#hrPreview10[hidden],#pyModal21 [hidden]{display:none!important}
+.payroll21 .head,.pyTop21,.pyCalendar21,.pyCalendar21 label,.pyFilter21,.pyFilter21>label,.pyNotice21,.pySub21,.pyWho21,.pyState21,.pyTitle21,.pyBadge21,.pyJournalRow21,.pyLine21,.pySummary21,.pyReview21>div,#pyModal21 header,#pyModal21 footer,.pyWork21{display:flex;align-items:center;gap:9px;min-width:0}
+.payroll21 .head{height:var(--h);padding:0 19px}
+.payroll21 h1{display:flex;align-items:center}
+.pyCrumb21{font-size:1rem;font-weight:490;padding-left:12px;border-left:1px solid #34343a;margin-left:10px}
+.pyCalendar21{gap:2px;background:#1c1c1f;border:1px solid #303033;padding:1px;border-radius:8px}
+.pyCalendar21 .ib{height:25px;width:27px;border-radius:6px}
+.pyCalendar21 label{position:relative;padding:0 6px;min-width:126px;justify-content:center;font-size:.95rem;color:#e3e3e7;cursor:pointer}
+.pyCalendar21 input{pointer-events:auto;cursor:pointer;position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none}
+.pyCalendar21 input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;margin:0;padding:0}
+.pyCalendar21:focus-within{outline:1px solid var(--soft)}
+.pyTop21{padding:10px var(--edge);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pyTop21 .pills{display:flex;gap:5px}
+.pyTop21 .pill{border-radius:7px;gap:7px;padding:7px 11px;font-size:.95rem}
+.pyKpi21{color:var(--muted)}
+.pyMetrics21{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:18px;padding:21px var(--edge) 18px}
+.pyMetrics21>div{display:grid;gap:6px}
+.pyMetrics21 span{color:#aaaab2;font-size:.94rem}
+.pyMetrics21 strong{font-size:clamp(1.48rem,2.25cqi,2rem);font-weight:540;letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere}
+.pyMetrics21 small{font-size:.88rem;color:#99999f}
+.pyMetrics21 .paid strong{color:#78d0b3}
+.pyMetrics21 .due strong,.pyLine21.due b{color:#afb4ff}
+.pyProgress21{height:4px;margin:0 var(--edge) 17px;border-radius:4px;overflow:hidden;background:#38394f;flex:none}
+.pyProgress21>div{background:#70caae;height:100%}
+.pyNotice21{font-size:.94rem;background:#29241a;color:#e3c98d;line-height:1.5;padding:9px var(--edge);border-block:1px solid #3a3120}
+.pyNotice21>.txt{color:#f0d49b;margin-left:auto;white-space:nowrap;min-height:22px;flex:none}
+.pyFilter21{padding:12px var(--edge);gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.pyFilter21 select,.pyFilter21 label{height:32px;border-radius:7px;background:#1c1c1e;border:1px solid #313135;color:#cbcbcf;font-size:.94rem;padding:0 8px;max-width:25ch}
+.pyFilter21 label{min-width:140px;flex:1;max-width:330px;color:#9a9aa1;margin-right:auto}
+.pyFilter21 input{width:100%;background:none;outline:none;border:0;color:var(--primary);min-width:0}
+.pyFilter21 label:focus-within,.pyFilter21 select:focus{border-color:var(--purple)}
+.pyFilter21 input:focus-visible{outline:0}
+.pySub21{min-height:48px;padding:8px var(--edge);font-size:.92rem;color:#a7a7ae;flex-wrap:wrap}
+.payroll21 .btn{min-height:30px;white-space:nowrap;font-size:.94rem;padding:5px 10px;gap:6px;border-radius:7px}
+#pyResults21{display:flex;flex-direction:column;min-height:0;flex:1}
+.pyBody21,.pyDetails21{min-height:0;flex:1;overflow:auto}
+.pyBody21{border-top:1px solid var(--line)}
+.pyEmpty21,.pyHint21{padding:24px var(--edge);color:var(--muted);margin:0;line-height:1.6}
+.pyEmpty21{display:grid;justify-items:center;gap:12px}
+.pyGrid21{display:grid;grid-template-columns:minmax(185px,2.25fr) .76fr .83fr 1fr 1fr 1fr minmax(106px,1.14fr) 14px;width:100%;padding:10px var(--edge);gap:12px;border-bottom:1px solid var(--line);text-align:right;align-items:center}
+.pyThead21{position:sticky;top:0;background:#19191a;z-index:1;padding-block:8px}
+.pyThead21 button{color:#a0a0aa;min-width:0;justify-content:end;gap:4px;line-height:1.4;font-size:.88rem}
+.pyThead21 button:hover{color:#eee}
+.pyThead21 button:first-child,.pyThead21 button:last-child{justify-content:start}
+.pyThead21 button:last-child,.pyGrid21 .pyState21{padding-left:8px}
+.pyGrid21 .pyState21{gap:4px;color:#d7b567}
+.pyRow21{min-height:58px;text-align:right;color:#dbdbe2}
+.pyRow21:hover,.pyJournal21>.pyJournalRow21:has(button.pyIdentity21):hover{background:#1d1d1f}
+.pyRow21>.ico{color:#83838b}
+.pyRow21>span[data-label]{min-width:0;overflow-wrap:anywhere}
+.pyRow21 b{font-weight:455;line-height:1.4}
+.pyRow21 .pyStrong21 b,.pyWho21 b{font-weight:540;color:#f1f1f3}
+.pyWho21{text-align:left;font-variant-numeric:normal}
+.pyWho21 b,.pyWho21 small,.pyRow21 small,.pyJournalRow21 small,.pyVisit21 small,.pyLine21 small{display:block}
+.pyWho21 small,.pyRow21 small,.pyJournalRow21 small,.pyVisit21 small,.pyLine21 small,.pyJournalRow21 time{font-size:.86rem;color:#9999a2;margin-top:3px;line-height:1.4}
+.pyBadge21{gap:6px;font-size:.87rem;line-height:1.3;border-radius:6px;padding:4px 7px;background:#252528;color:#bdbdc7;white-space:nowrap;width:max-content;max-width:100%}
+.pyBadge21 i{width:6px;height:6px;background:currentColor;border-radius:100%;flex:none}
+.pyBadge21.approved{color:#b1b7ff;background:#27283d}
+.pyBadge21.partial{color:#90c4f9;background:#1c2a37}
+.pyBadge21.check{color:#ecc681;background:#322a1c}
+.pyBadge21.paid{color:#7ad5b2;background:#1b302a}
+.pyAmber21{color:#e4be77!important}
+.pyRed21{color:#ff9599!important}
+.pyTitle21{flex-wrap:wrap;padding:16px 0;gap:8px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.pyTitle21 .pyWho21{margin-right:4px}
+.pyTitle21 .pyWho21 b{font-size:1.07rem}
+.pyDetails21{padding:0 var(--edge) 30px}
+.pyDetails21>.pyNotice21{margin-bottom:12px;border:1px solid #3a3120;border-radius:9px;padding:10px 13px}
+.pyColumns21{display:grid;grid-template-columns:minmax(280px, .83fr) minmax(0,1.17fr);gap:16px;max-width:1340px;margin:0 auto}
+.pyColumns21>div{min-width:0}
+.pyBlock21{background:#181819;min-width:0;border:1px solid #2c2c30;border-radius:12px;padding:0 16px 12px;margin-bottom:14px;overflow-wrap:anywhere}
+.pyBlock21 h2{font-size:1.01rem;font-weight:540;display:flex;align-items:center;justify-content:space-between;margin:0;padding:14px 0;border-bottom:1px solid #2e2e32}
+.pyBlock21 h2 small{color:var(--muted);font-weight:445;font-size:.88rem}
+.pyBlock21 p,#pyModal21 p{font-size:.925rem;margin:10px 0 3px;color:#a6a6b0;line-height:1.57;padding:0;white-space:pre-line}
+.pyLine21{padding:9px 0;justify-content:space-between;color:#d2d2d7}
+.pyLine21 b,.pyJournalRow21 b,.pyVisit21 b,.pySummary21 b,.pyReview21 b{font-weight:520;color:#ededf0}
+.pyLine21.bold{border-top:1px solid #303034;font-weight:530;padding:12px 0}
+.pyLine21.due b{font-size:1.35rem}
+.pyVisit21{display:grid;grid-template-columns:1.6fr repeat(3,minmax(69px,.77fr));align-items:center;gap:10px;padding:11px 0}
+.pyVisit21>small{grid-column:1/-1}
+.pyVisit21>div:not(:first-child){text-align:right}
+.pyJournalRow21{padding:13px 0;gap:13px;overflow-wrap:anywhere}
+.pyVisit21+.pyVisit21,.pyJournalRow21+.pyJournalRow21{border-top:1px solid #2c2c30}
+.pyJournalRow21>div{margin-right:auto;min-width:0}
+.pyJournalRow21>strong{white-space:nowrap;font-weight:540}
+.pyJournalRow21.voided strong{text-decoration:line-through;color:#8e8e96}
+.pyJournalRow21 time{text-align:right;max-width:139px;flex:none}
+.pyBody21>.pyJournal21 .pyJournalRow21{padding-inline:var(--edge)}
+.pyIdentity21{justify-content:start;min-width:0;width:35%;max-width:340px;flex:none}
+.pyIdentity21:hover .pyWho21 b{color:#bdc1ff}
+#pyModal21{padding:0;width:min(520px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 36px);background:#19191b;color:var(--primary);border:1px solid #39393f;border-radius:15px;box-shadow:0 26px 100px #0009;color-scheme:dark}
+#pyModal21::backdrop{background:#0009;backdrop-filter:blur(3px)}
+#pyModal21 form{display:flex;flex-direction:column;max-height:calc(100dvh - 38px)}
+#pyModal21 header,#pyModal21 footer{padding:14px 19px;flex:none;justify-content:space-between;flex-wrap:wrap}
+#pyModal21 header{border-bottom:1px solid #303034}
+#pyModal21 header>div{min-width:0;max-width:85%;overflow-wrap:anywhere}
+#pyModal21 h2{font-size:1.13rem;font-weight:555;letter-spacing:-.025em;margin:0}
+#pyModal21 p{margin:0}
+#pyModal21 header p{margin-top:3px}
+#pyModal21 footer{border-top:1px solid #303034;background:#1d1d20}
+#pyModal21 .btn{min-height:32px}
+#pyModal21 .pyDanger21{background:#c03844;color:white;border-color:#dd434d}
+#pyModal21 .pyDanger21:hover{background:#d3454d}
+#pyError21{flex-basis:100%;color:#ff9699;font-size:.93rem;line-height:1.4}
+#pyError21:empty{display:none}
+.pyModalBody21{padding:15px 19px;display:grid;gap:13px;min-height:0;overflow:auto}
+.pyFields21{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#pyModal21 .fld{display:grid;min-width:0;align-content:start;gap:6px;margin:0;font-size:.95rem;color:#c5c5ce}
+#pyModal21 .fld :is(select,input,textarea){border-radius:7px;background:#141416;color:#ededf1;border:1px solid #38383e;padding:8px 9px;min-width:0;width:100%;outline:none;font-size:1rem}
+#pyModal21 .fld :is(input,select,textarea):focus{border-color:#848ce7}
+#pyModal21 textarea{resize:vertical;min-height:52px}
+#pyModal21 .pyWork21{cursor:pointer;font-size:.93rem;padding-block:9px;color:#d3d3db}
+#pyModal21 input[type=checkbox]{accent-color:#757de1;margin:0}
+.pyDual21{display:flex;padding:3px;background:#101012;border-radius:8px;gap:3px}
+.pyDual21 label{position:relative;flex:1;cursor:pointer}
+.pyDual21 label span{display:block;text-align:center;color:#aaaab0;padding:7px;border-radius:6px}
+.pyDual21 label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pyDual21 input:checked+span{background:#30314a;color:#e0e3ff}
+.pyDual21 input:focus-visible+span{outline:1px solid #9aa2ff}
+.pySources21{padding:11px;border-radius:9px;border:1px solid #35353b}
+.pySources21>summary{color:#dddde7;cursor:pointer}
+.pySources21>div{margin-top:12px}
+#pyModal21 .pyFields21 p{font-size:.84rem;color:#acacb3;line-height:1.44;align-self:center}
+.pySummary21{background:#262738;color:#bec2e8;border-radius:8px;padding:11px 12px;justify-content:space-between;flex-wrap:wrap;font-size:.95rem;font-variant-numeric:tabular-nums}
+.pySummary21 b{margin-left:5px}
+#pyModal21 #pyPreview21 p{margin-top:7px}
+.pyReview21>div{padding:9px 0;justify-content:space-between;border-top:1px solid #303034}
+.pyReview21>div>b{flex:none;margin-left:auto}
+@container pay21 (width < 890px){
+ .pyGrid21{grid-template-columns:minmax(165px,1.8fr) repeat(3,minmax(62px,1fr)) minmax(80px,1fr) 114px 12px;gap:7px}
+ .pyGrid21>*:nth-child(3){display:none}
+ .pyColumns21{grid-template-columns:1fr}
+ .pyMetrics21{gap:10px}
+}
+@container pay21 (width < 704px){
+ .pyGrid21{grid-template-columns:minmax(155px,2fr) minmax(76px,1fr) minmax(74px,1fr) 108px}
+ .pyGrid21>*:is(:nth-child(2),:nth-child(4),:nth-child(8)){display:none}
+ .pyMetrics21{grid-template-columns:1fr 1fr;padding-block:12px}
+ .pyMetrics21>div{gap:3px}
+ .pyMetrics21 small{font-size:.8rem}
+ .pyMetrics21 strong{font-size:1.28rem}
+ .pyProgress21{margin-bottom:12px}
+ .pyKpi21{display:none}
+ .pyFilter21 select{width:calc(50% - 6px);max-width:none;flex:1}
+ .pyFilter21 label{flex:1 0 100%;max-width:none}
+ .pyFilter21>.ib{display:none}
+ .pyBody21>.pyJournal21 .pyJournalRow21{flex-wrap:wrap}
+ .pyIdentity21{width:100%;max-width:none}
+ .pyTop21 .pill{font-size:.89rem;gap:5px;padding-inline:7px}
+ .pyTitle21 .spacer,.pyTitle21 .txt.pyKpi21{display:none}
+}
+@container pay21 (width < 480px){
+ .pyGrid21{grid-template-columns:minmax(128px,1.9fr) minmax(56px,1fr) 96px;gap:4px;padding-inline:10px}
+ .pyGrid21>*:nth-child(5){display:none}
+ .pyGrid21 .pyState21,.pyThead21 button:last-child{padding:0}
+ .pyBadge21{font-size:.81rem}
+ .pyWho21{gap:7px}
+ .pyRow21 small{font-size:.79rem}
+ .pyRow21 .orgAvatar20{width:27px;height:27px;font-size:.8rem}
+ .pyTop21 .pill{padding:5px 7px}
+ .pyTop21 .pill .ico{display:none}
+ .pySub21{gap:5px;font-size:.84rem}
+ .pySub21>span:first-child{display:none}
+ .pyVisit21{grid-template-columns:1fr 1fr}
+ .pyVisit21>div{text-align:left!important}
+ .pyCrumb21{display:none}
+ .payroll21 .head{padding:0 10px}
+ .payroll21 .head .txt.link{display:none}
+ .pyTitle21{gap:7px}
+ .pyJournalRow21{flex-wrap:wrap}
+ .pyNotice21{padding:6px 12px;font-size:.84rem}
+}
+@media(max-height:680px), (max-width:720px) and (max-height:785px){
+ .payroll21{overflow:auto}
+ .payroll21>#pyResults21{flex:1 0 245px}
+ .payroll21>.pyDetails21{min-height:230px}
+ .payroll21>:not(#pyResults21,.pyDetails21){flex-shrink:0}
+}
+@media(max-width:500px){
+ .pyFields21{grid-template-columns:minmax(0,1fr)}
+ .pyWork21{padding-block:0}
+ .pySummary21{font-size:.9rem}
+ #pyModal21 .pyModalBody21{padding:13px}
+}
+
+.rvt22{container:rvt22 / inline-size;--rvt-x:var(--rvInset,18px);font-variant-numeric:tabular-nums;line-height:1.45}
+.rvtLegend22,.rvtInfo22{padding:12px var(--rvt-x);font-size:.92rem;color:var(--muted);border-bottom:1px solid var(--line);line-height:1.6}
+.rvtLegend22:last-child{border:0;max-width:1000px}
+.rvtGrid22{display:grid;grid-template-columns:minmax(174px,2fr) minmax(77px,.92fr) repeat(4,minmax(80px,1fr)) 70px 16px;gap:clamp(6px,1cqi,16px);align-items:center;text-align:right;padding:13px var(--rvt-x);width:100%;border-bottom:1px solid var(--line)}
+.rvtGrid22>:first-child{text-align:left}
+.rvtLabels22{color:var(--muted);background:#181819;font-size:.9rem;padding-block:8px}
+.rvtButton22{border-radius:0;white-space:normal;font-size:.96rem;transition:background .12s}
+.rvtButton22:hover{background:var(--hover)}
+.rvtButton22[aria-expanded=true]{background:#1e1e28;box-shadow:inset 2px 0 var(--purple)}
+.rvtButton22:focus-visible{outline:2px solid var(--soft);outline-offset:-2px}
+.rvtButton22>.ico{color:#a2a2ab;justify-self:end}
+.rvt22 b{font-weight:500;color:#e5e5e9}
+.rvt22 small{display:block;font-size:.88rem;color:var(--muted)}
+.rvtName22,.rvtHead22,.rvtInfo22,.rvtWarn22{display:flex;gap:10px;align-items:center;text-align:left;min-width:0;flex-wrap:wrap}
+.rvtName22{flex-wrap:nowrap}
+.rvtName22>span:last-child,.rvtHead22>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.rvtName22 b{display:block;font-size:1rem}
+.rvtVal22>small:first-child{display:none}
+.rvtVal22 b{display:block}
+.rvtVal22.over>small:last-child,.rvtWarn22{color:#e5b878}
+.rvtVal22.under>small:last-child{color:#85c9b4}
+.rvtAlerts22{font-size:.9rem;color:#96969e;display:inline-flex;align-items:center;gap:5px;justify-self:end;padding:2px 8px;border-radius:6px}
+.rvtAlerts22.critical{background:#392324;color:#fc9c97}
+.rvtAlerts22.active{background:#30281f;color:#f1c780}
+.rvtDetail22{background:#161619;padding-left:clamp(12px,3cqi,42px);border-bottom:1px solid #303036;box-shadow:inset 2px 0 var(--purple)}
+.rvtInfo22{gap:5px 22px;padding-block:9px}
+.rvtInfo22 b{padding-left:4px}
+.rvtHead22>div{flex-basis:180px}
+.rvtTrip22{padding:14px var(--rvt-x) 16px}
+.rvtTrip22+.rvtTrip22{border-top:1px solid #28282e}
+.rvtSplit22{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+.rvtSplit22 b{display:block;margin-block:2px}
+.rvtWarn22{font-size:.9rem;margin-top:10px;gap:6px}
+@container rvt22 (width < 830px){
+ .rvtLabels22{display:none}
+ .rvtButton22{grid-template-columns:repeat(5,minmax(0,1fr));text-align:left;align-items:start;gap:14px 6px;padding-block:14px;position:relative}
+ .rvtName22{grid-column:1/-1;padding-right:73px}
+ .rvtVal22>small:first-child{display:block;margin-bottom:2px;font-size:.85rem}
+ .rvtButton22>.ico,.rvtAlerts22{position:absolute;right:var(--rvt-x);top:26px}
+ .rvtAlerts22{right:calc(var(--rvt-x) + 24px);top:21px}
+ .rvtSplit22{grid-template-columns:repeat(auto-fit,minmax(119px,1fr))}
+}
+@container rvt22 (width < 535px){
+ .rvtButton22{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rvtVal22{font-size:.94rem}
+ .rvtDetail22{padding-left:4px}
+ .rvtHead22>div{flex:1 0 100%}
+ .rvtInfo22{gap:6px 16px}
+ .rvtInfo22 span{font-size:.9rem}
+ .rvtInfo22 b{display:block;padding-left:0}
+ .rvtSplit22{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+

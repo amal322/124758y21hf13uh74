@@ -1,0 +1,31 @@
+/* A balanced catalogue of four connectors. Compact lists still use the
+   standard connection styles on narrow screens. */
+@container connections (width >= 782px){
+ .cnMain13:not(.cnDetail13):has(.cnCard13:nth-child(4)){max-width:826px}
+ .cnGrid13:has(.cnCard13:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cnGrid13:has(.cnCard13:nth-child(4)) .cnCard13>p{max-width:42ch}
+}
+#tgSettings15 .cnCheck13{margin-bottom:13px}
+#tgSettings15 .cnMessage13:not(:empty){margin-bottom:12px}
+#tgSettings15 .cnSync13{margin-bottom:12px;gap:6px}
+#tgSettings15 .cnSync13 span{white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#tgSettings15 .tgHeading15{margin:0 0 10px;border-top:1px solid var(--cnLine);padding-top:20px}
+.tgRoster15{padding:0;margin:14px 0;list-style:none}
+.tgRoster15 li{border-bottom:1px solid var(--cnLine);padding:10px 0}
+.tgWorker15,.tgCopy15{display:flex;align-items:center;gap:10px}
+.tgWorker15>.ico{color:var(--cnText);flex-shrink:0}
+.tgWorker15 b{flex:1;min-width:0}
+.tgWorker15 .cnDanger13{color:#f0a39e;font-size:12px}
+.tgInvite15{padding:10px 0 2px}
+.tgCopy15 input{flex:1;min-width:0;font-size:12px;border:1px solid #38383c;background:#121214;color:#c8c8d1;padding:8px;border-radius:7px}
+.tgInvite15 small{display:block;color:var(--cnHint);font-size:12px;line-height:1.45;margin-top:6px}
+#tgSettings15 .tgBlank15{padding:14px;margin:0 0 16px;border:1px dashed #37373b;border-radius:8px}
+@container connections (width < 490px){
+ .tgWorker15{display:grid;grid-template-columns:1fr auto;gap:5px 8px}
+ .tgWorker15>.ico{display:none}
+ .tgWorker15 b,.tgWorker15 .cnState13{grid-column:1}
+ .tgWorker15 button{grid-column:2;grid-row:1/3}
+}
+.tgLinkHint15{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tgLinkHint15 .cnDanger13{color:#f0a39e;font-size:12px}
+

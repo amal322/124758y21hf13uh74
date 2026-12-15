@@ -1,0 +1,114 @@
+/* Field schedule and actuals share the personnel registry's type scale. */
+.hrTabs15,.hrBaseControls15,.hrBot15,.hrCounts15,.hrName15,.hrSort15,#hrGeo15 summary{display:flex;align-items:center;gap:8px}
+.hrTabs15{flex-wrap:wrap}
+.hrTabs15 label{font-size:.91rem;color:#aaaab3}
+.hrTabs15 .pill{white-space:nowrap}
+.hrBaseControls15{flex-wrap:wrap;margin-top:4px}
+.hrBaseControls15 b{font-size:.97rem;font-weight:510}
+.hrBot15{font-size:.89rem;color:#a9a9b2;gap:5px}
+#hrPresets15{max-width:min(100%,230px);background:#1a1a1d;color:#cccdd6;border:1px solid #323237;border-radius:7px;padding:5px 8px;font-size:.92rem}
+#hrGeo15 summary,.hrCaption15 summary,.hrGrid15:is(summary){cursor:pointer;list-style:none}
+#hrGeo15 summary::-webkit-details-marker,.hrCaption15 summary::-webkit-details-marker,summary.hrGrid15::-webkit-details-marker{display:none}
+#hrGeo15 summary{color:#b4b7fc;font-size:.94rem;width:max-content;max-width:100%}
+#hrGeo15[open] summary .ico:last-child{transform:rotate(180deg)}
+#hrMap15{margin:10px 0;height:clamp(210px,35vh,355px);width:100%;border-radius:10px;overflow:hidden}
+#hrForm10{grid-template-columns:minmax(0,1fr)}
+#hrForm10 .hrCols10 .fld{justify-content:flex-end}
+#hrForm10 .hrTop10:last-child{background:var(--main);padding:10px 0;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:3}
+.hrPerformance15{font-variant-numeric:tabular-nums}
+.hrCounts15{padding:18px 20px;gap:15px clamp(24px,4cqi,64px);flex-wrap:wrap;color:#a4a4ad;font-size:.92rem;line-height:1.45}
+.hrCounts15 b{display:block;color:#efeff3;font-size:1.27rem;font-weight:530;letter-spacing:-.024em;margin-top:4px}
+.hrGrid15{display:grid;grid-template-columns:minmax(155px,1.85fr) repeat(6,minmax(0,1fr));align-items:center;padding:13px 20px;gap:9px;line-height:1.42;font-size:.95rem;text-align:right;border-bottom:1px solid var(--line)}
+.hrHeader15{position:sticky;top:0;z-index:1;background:#181819;border-top:1px solid var(--line);padding-block:8px;font-size:.88rem;color:#a4a4ac}
+.hrHeader15 span,.hrName15,.hrTrip15>span:first-child{text-align:left}
+.hrSort15{padding:0;color:inherit;gap:3px;justify-content:flex-end;font-size:inherit;overflow-wrap:anywhere}
+.hrSort15.on,.hrSort15:hover{color:var(--primary)}
+.hrFold15>summary:hover{background:var(--hover)}
+.hrFold15[open]>summary{background:#1a1a1c}
+.hrGrid15 b{font-weight:490;display:block;color:#dedee4}
+.hrName15{overflow-wrap:anywhere;color:#9999a5;min-width:0}
+.hrName15 b{color:#efeff3}
+.hrName15 .ico{flex:none}
+.hrFold15[open] .hrName15 .ico{transform:rotate(90deg)}
+.hrGrid15 small,.hrTrips15 small{display:block;color:#9999a5;font-size:.9rem;margin-top:2px}
+.hrGrid15 .hrOver15{color:#e2bf77}
+.hrGrid15 .hrAhead15{color:#82d2b0}
+.hrAbsent15 b{color:#9696a0}
+.hrAbsent15 .ico{visibility:hidden}
+.hrTrips15{padding:4px 18px 4px 39px;background:#101011;border-bottom:1px solid var(--line);color:#d3d3dc}
+.hrTrip15{display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr) minmax(112px,1fr) minmax(120px,1fr);text-align:right;gap:10px;padding:10px 0;font-size:.92rem;line-height:1.44;overflow-wrap:anywhere}
+.hrTrip15+.hrTrip15{border-top:1px solid var(--line)}
+.hrTripTitle15{font-size:.88rem;color:#9d9da6}
+.hrTrips15 .hrForMobile15{display:none}
+.hrCaption15{max-width:855px;font-size:.93rem;color:var(--soft);padding:0 19px 20px}
+.hrCaption15 p{margin-top:9px}
+.hrPerformance15:has(>.empty){display:flex}
+@container pane5 (width < 880px){
+ .hrGrid15{padding-inline:14px;font-size:.91rem;gap:7px;grid-template-columns:minmax(130px,1.6fr) repeat(6,minmax(0,1fr))}
+ .hrHeader15{font-size:.85rem}
+ .hrGrid15 small{font-size:.86rem}
+}
+@container pane5 (width < 765px){
+ .hrHeader15{display:none}
+ .hrCounts15{padding:15px 14px;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+ .hrGrid15{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;gap:11px;line-height:1.38}
+ .hrGrid15 .hrName15{grid-column:1/-1}
+ .hrGrid15>span[data-label]:before{content:attr(data-label);display:block;color:#9d9da7;font-size:.87rem}
+ .hrGrid15>span[data-label]{padding-left:21px}
+ .hrAbsent15 span[data-label],.hrTripTitle15{display:none}
+ .hrTrips15{padding:0 15px}
+ .hrTrip15:not(.hrTripTitle15){grid-template-columns:1.23fr 1fr 1fr;text-align:left}
+ .hrTrip15>span:first-child{grid-column:1/-1}
+ .hrTrips15 .hrForMobile15{display:block;margin:0 0 2px}
+}
+@container pane5 (width < 480px){
+ .hrGrid15>span[data-label]{padding-left:0}
+ .hrGrid15,.hrTrip15:not(.hrTripTitle15){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hrTabs15>.spacer{display:none}
+ .hrTabs15 label{margin-left:auto}
+}
+.hrPeriod15{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hrPeriod15 .rToggle9+#hrDate15,.hrPeriod15 .rToggle9+label #hrMonth10{margin:0}
+#hrDate15{color-scheme:dark;max-width:160px;min-height:34px;border-radius:7px;background:#161617;color:#e6e6eb;padding:7px 9px;border:1px solid #39393c;line-height:1.35;font-size:.91rem}
+#hrDate15:focus,#hrPresets15:focus{outline:1px solid var(--purple)}
+@container pane5 (width < 720px){
+ .hrTabs15>.spacer{display:none}
+ .hrPeriod15{margin-left:auto}
+}
+#hrSortSmall15{display:none}
+@container pane5 (width < 765px){
+ #hrSortSmall15{display:block;width:calc(100% - 28px);margin:12px 14px 0;padding:6px 8px;border-radius:7px;color:#d5d5df;background:#1a1a1d;border:1px solid #343439;font-size:.92rem}
+}
+/* Confirmed assignments from all projects, grouped by operator and day. */
+.hrSchedule18{font-variant-numeric:tabular-nums}
+.hrSchedule18>.hrCounts15{padding-bottom:10px;border-bottom:0}
+.hrSchedule18>p{padding-top:0}
+.hrPerson18,.hrSlot18{display:grid;align-items:center}
+.hrPerson18{grid-template-columns:minmax(156px,23%) minmax(0,1fr);border-top:1px solid var(--line);align-items:stretch}
+.hrPerson18>div{align-self:center}
+.hrPerson18 button,.hrRest18{font-size:.97rem;line-height:1.43;text-align:left;overflow-wrap:anywhere;padding:12px 20px;color:#dddde4;min-width:0}
+.hrPerson18 button:hover{background:var(--hover)}
+.hrWho18,.hrRest18,.hrPerson18 b,.hrPerson18 small{display:block}
+.hrWho18{border-right:1px solid var(--line)}
+.hrPerson18 b{font-weight:510}
+.hrPerson18 small,.hrStage18,.hrPerson18 .hrRest18{color:#a0a0ad;font-size:.9rem}
+.hrSlot18{grid-template-columns:110px minmax(0,1fr) auto 14px;gap:16px;width:100%}
+.hrSlot18+.hrSlot18{border-top:1px solid var(--line)}
+.hrSlot18 .ico{color:#87878f}
+.hrSlot18 .hrShift18{color:#b3b9f9}
+.hrSlot18 .hrShift18.s2{color:#6fceb0}
+.hrSlot18 .hrStage18.late7{color:#f79a92}
+@container pane5 (width < 790px){
+ .hrPerson18{grid-template-columns:1fr}
+ .hrPerson18>.hrWho18{border-right:0;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;background:#1a1a1d}
+ .hrWho18 small:last-child{margin-left:auto}
+ .hrSlot18{grid-template-columns:100px minmax(0,1fr) auto 14px;gap:9px}
+ .hrPerson18 button,.hrPerson18 .hrRest18{padding:10px 14px}
+}
+@container pane5 (width < 500px){
+ .hrTabs15 .pills{flex-wrap:wrap}
+ .hrSlot18{grid-template-columns:94px minmax(0,1fr) 14px;row-gap:3px}
+ .hrSlot18 .hrStage18{grid-column:2}
+ .hrSlot18 .ico{grid-column:3;grid-row:1}
+}
+

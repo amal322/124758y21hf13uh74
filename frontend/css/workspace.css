@@ -1,0 +1,12 @@
+/* Workspace status and recovery */
+#saveNotice23,.fail23{position:fixed;inset:auto 18px 18px auto;z-index:20000;padding:14px 16px;border:1px solid #624339;border-radius:12px;color:#f4d0ba;background:#2a211e;box-shadow:0 10px 28px #0006;max-width:min(650px,92vw);font-size:13px;line-height:1.5}
+#saveNotice23{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#saveNotice23>span{flex:1 1 220px}
+.fail23{inset:40% auto auto 50%;transform:translate(-50%,-40%);padding:24px;width:460px;background:#18181a;color:#eee;border-color:#38383d}
+.fail23 p{color:#b8b8c2;margin:12px 0}
+.status23,.version23{display:flex;gap:12px;align-items:center;padding:13px 0;line-height:1.6}
+.status23{background:#202029;padding:14px;border-radius:9px;color:#dcdcff}
+.version23{justify-content:space-between;border-bottom:1px solid #ffffff14}
+.version23 small,.status23 small{display:block;font-size:12px;color:#adadb5;font-variant-numeric:tabular-nums}
+#ws23Result{overflow-wrap:anywhere;user-select:text;color:#b9bff9}
+#ws23Result:empty{display:none}

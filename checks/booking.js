@@ -1,0 +1,20 @@
+(()=>{
+ let n=0;const ok=(x,v)=>{n++;assert.ok(x,v)};let msg='';
+ view='planning';KEY=trainingKey16;db=trainingDb16();f={...blankFilters(),orderId:'train16_main'};render=()=>{};toast=t=>msg=t;
+ const a=orderById7(f.orderId),b=clone(a);b.id='other_order16';
+ const req=id=>a.requirements.find(req=>req.preferredIds?.includes(id));
+ const bakery=req('samsa'),cake=req('kondit');
+ ok(!!bakery&&!!cake);
+ a.requirements=[cake];b.requirements=[bakery];db.orders.push(b);
+ let t=currentShift16();ok(t.r.jobs.length===1);ok(confirmShift16(t),msg);
+ const idA=currentShift16().r.jobs[0].crew[0].personId;
+ f.orderId=b.id;t=currentShift16();const job=t.r.jobs[0];ok(job&&job.crew.length===2);
+ const idB=job.crew.filter(p=>p.personId!==idA)[0].personId;
+ ok(applyEdits16([{priority:'high',siteId:'samsa',people:[idA,idB]}]));
+ t=currentShift16();ok(t.r.jobs.length===1,JSON.stringify(t.r.alerts));ok(t.r.jobs[0].crew[0].from.includes('Кондитерская'));
+ ok(confirmShift16(t),msg);
+ f.orderId=a.id;t=currentShift16();ok(launchShift16(t),msg);
+ f.orderId=b.id;t=currentShift16();ok(launchShift16(t),msg);
+ ok(db.runs15.length===2);
+ console.log('PASS',n,'Two overlapping project calendars and one shared operator in sequence');
+})();
