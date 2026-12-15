@@ -162,7 +162,7 @@ const integr8={auto10:false,models:{},available:false,connected:false,llm:false,
 let messages8=[],offline8=[],page8=0,more8=false,busy8=false,syncTimer8,filterInbox8='',apiErr8='',statusStamp8='';
 const slackIcon8=()=>ico('hash',15);
 const trainingLocked8=()=>typeof trainingMode16==='function'&&trainingMode16();
-const localMode8=()=>!trainingLocked8()&&typeof location!=='undefined'&&location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
+const localMode8=()=>!trainingLocked8()&&(onCloud23||typeof location!=='undefined'&&location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname));
 function ordersNav8(){
  return btn('ordGetPage','slack',slackIcon8()+'Входящие Slack<span id="incoming8" class="nc">'+(messages8.length+offline8.length||'')+'</span>','navline '+(f.ordersPage==='slack'?'sel':''))
 }

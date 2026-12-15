@@ -27,6 +27,7 @@
   ],
   "scripts": [
     "js/constants.js",
+    "js/cloud.js",
     "js/workspace.js",
     "js/offline-tiles.js",
     "js/streets.js",

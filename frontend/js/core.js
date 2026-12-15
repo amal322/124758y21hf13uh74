@@ -63,7 +63,7 @@ let db=clone(SEED),storable=true,prefs=defaultPrefs(),readError=false,hadWorkspa
 function loadData(){
  KEY=workspaceKey16;pref=KEY+'-view';hadWorkspace16=false;
  try{
-  const raw=localStorage.getItem(KEY)||localStorage.getItem('egox.network.01-16')||localStorage.getItem('egox.network.01-15')||localStorage.getItem('egox.network.01-14')||localStorage.getItem('egox.network.01-13')||localStorage.getItem('egox.network.01-12')||localStorage.getItem('egox.network.01-11')||localStorage.getItem('egox.network.01-10')||localStorage.getItem('egox.network.01-9')||localStorage.getItem('egox.network.01-8')||localStorage.getItem('egox.network.01-7')||localStorage.getItem('egox.network.01-6')||localStorage.getItem('egox.network.01-5')||localStorage.getItem('egox.network.01-4')||localStorage.getItem('egox.network.01-3')||localStorage.getItem('egox.network.01-2')||localStorage.getItem('egox.network.01-1');
+  const raw=onCloud23?null:localStorage.getItem(KEY)||localStorage.getItem('egox.network.01-16')||localStorage.getItem('egox.network.01-15')||localStorage.getItem('egox.network.01-14')||localStorage.getItem('egox.network.01-13')||localStorage.getItem('egox.network.01-12')||localStorage.getItem('egox.network.01-11')||localStorage.getItem('egox.network.01-10')||localStorage.getItem('egox.network.01-9')||localStorage.getItem('egox.network.01-8')||localStorage.getItem('egox.network.01-7')||localStorage.getItem('egox.network.01-6')||localStorage.getItem('egox.network.01-5')||localStorage.getItem('egox.network.01-4')||localStorage.getItem('egox.network.01-3')||localStorage.getItem('egox.network.01-2')||localStorage.getItem('egox.network.01-1');
   hadWorkspace16=!!raw;
   if(raw){
    const x=normalize(JSON.parse(raw));

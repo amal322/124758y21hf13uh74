@@ -1,6 +1,7 @@
 async function api8(path,body){
  if(trainingLocked8())throw Error('В учебной базе подключения отключены. Перейдите в рабочую базу.');
  if(!localMode8())throw Error('Запустите локальный сервис из комплекта.');
+ if(onCloud23)return cloudApi23(path,body);
  let res,data;
  try{
   res=await fetch('/api/'+path,{method:body?'POST':'GET',cache:'no-store',mode:'same-origin',redirect:'error',headers:{'X-EGOX':'orders-v2',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});

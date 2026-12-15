@@ -126,7 +126,7 @@ function initialize16(){
   KEY=trainingKey16;pref=KEY+'-view';readError=false;storable=true;
   db=trainingPayroll21(trainingTeam20(trainingDb16()));prefs=defaultPrefs();
   try{
-   const raw=localStorage.getItem(KEY)||previousStorage19(true,'');
+   const raw=onCloud23?null:localStorage.getItem(KEY)||previousStorage19(true,'');
    if(raw){
     const previous=normalize(JSON.parse(raw));
     if(previous?.training16!==true||!valid(previous))throw Error('data');
