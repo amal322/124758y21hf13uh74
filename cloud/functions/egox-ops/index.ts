@@ -4,11 +4,20 @@
 //        login (admin API, email confirmed) and open access in egox_ops_members.
 //   POST admin/remove {email} — owner only: close access (the auth account stays).
 //   GET  status — connector status for the page (Telegram comes in a later step).
-// Secrets are the platform defaults: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+// Secrets are the platform defaults: SUPABASE_URL and the project's service and anon keys.
 
+// Projects on the new API keys also expose SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS
+// (JSON maps); those keys are not JWTs and go only in the apikey header.
+const keyFrom = (legacy: string, map: string) => {
+  const v = Deno.env.get(legacy);
+  if (v) return v;
+  try { const m = JSON.parse(Deno.env.get(map) ?? "{}"); return String(m.default ?? Object.values(m)[0] ?? ""); } catch { return ""; }
+};
 const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const SERVICE = keyFrom("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+const ANON = keyFrom("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
+const keyHeaders = (key: string): Record<string, string> =>
+  key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: "Bearer " + key };
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -24,7 +33,7 @@ const json = (status: number, body: unknown) =>
 async function api(path: string, init: RequestInit = {}, key = SERVICE) {
   const res = await fetch(URL_ + path, {
     ...init,
-    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", ...(init.headers ?? {}) },
+    headers: { ...keyHeaders(key), "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
   const text = await res.text();
   let data: any = null;
