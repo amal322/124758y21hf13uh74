@@ -3,7 +3,7 @@ if((dir.country||f.country)&&!f.agent&&!dir.agent){let fit=db.agents.filter(a=>a
 storeLoc('',dir)}
 function confirmClose(){leave5()}
 function toCSV(){
- let v=[['ID','Локация','Статус','Страна','Город','Адрес','Агент','Вместимость','Базовая ставка USD/ч','Категории L1 / L2 и ставки USD/ч','Среда','Часы работы','Широта','Долгота','GPS','Ответственный на локации','Телефон на локации','Должность','Дополнительный телефон','Почта','Telegram','Область','Район','Улица','Дом','Корпус или офис','Подъезд','Этаж','Индекс','Ориентир','Юридическое соглашение','Меморандум','Номер меморандума','Дата подписания','Начало действия','Действует до','Право на сбор','Проверил','Дата проверки','Оригинал документа','Процессы','Юрлицо','Заметки','Контекст','Гипотезы для проверки','Рыночный уровень','Режим сбора','Часов на устройство за смену','Процессы и работники по L2','Часов работников за смену','Размер помещения','Наших операторов на выезд','Режим сбора по L2'],...filtered().map(l=>{
+ let v=[['ID','Локация','Статус','Страна','Город','Адрес','Агент','Вместимость','Базовая ставка USD/ч','Категории L1 / L2 и ставки USD/ч','Среда','Часы работы','Широта','Долгота','GPS','Ответственный на локации','Телефон на локации','Должность','Дополнительный телефон','Почта','Telegram','Область','Район','Улица','Дом','Корпус или офис','Подъезд','Этаж','Индекс','Ориентир','Юридическое соглашение','Меморандум','Номер меморандума','Дата подписания','Начало действия','Действует до','Право на сбор','Проверил','Дата проверки','Оригинал документа','Процессы','Юрлицо','Заметки','Контекст','Гипотезы для проверки','Рыночный уровень','Класс партнёра','Часов на устройство за смену','Процессы и работники по L2','Часов работников за смену','Размер помещения','Наших операторов на выезд','Класс партнёра по L2'],...filtered().map(l=>{
  const shown=modeSite19(l),leaf=displayMode19(shown);
  return [l.id,l.name,statusNames[l.status],countryName(l.country),l.city,l.address,aname(l.agent),l.cap,l.rate,l.cats.map(i=>TAX[i].join(' / ')+' · '+priceFor(l,i)).join(' | '),l.io,l.hours,l.lat,l.lng,gpsLabel(l),l.contact,l.phone,l.role,l.extraPhone,l.email,l.telegram,l.region,l.district,l.street,l.house,l.unit,l.entrance,l.floor,l.postcode,l.landmark,agreement5(l),memoNames[memoState(l)],l.memo?.num,l.memo?.signed,l.memo?.start,l.memo?.until,permitNames[permitState(l)],l.memo?.reviewer,l.memo?.checked,l.memo?.ref,l.task,l.org,l.note,l.context,contextIdeas(l).join(" | "),levelLabel9(l),modeLabel11(shown),leaf==='mixed'?null:collection19(shown,leaf)?.hours,processCSV12(l),processCapacity12(l),siteSize13(l),siteCrew13(l),l.cats.map(i=>TAX[i][1]+' · '+modeText11(l,i)).join(' | ')]
  })];
@@ -15,6 +15,16 @@ function openMapFor(key){
  view='map';globePosition=null;mapFocus=key;picked=null;closeFloat();groupRows=null;checked.clear();render()
 }
 function act(a,k='',el){
+ if(a==='toggleNav'&&(!fly||fly==='popover')){
+  if(fly==='popover')closeFloat();
+  return toggleNav29()
+ }
+ if(a==='appearance27'){if(fly==='popover')closeFloat();return window.EgoxUI.open(el)}
+ if(a.startsWith('ai24'))return aiAct24(a,k,el);
+ if(a.startsWith('home25'))return homeAct25(a,k,el);
+ if(a.startsWith('an25'))return analyticsAct25(a,k,el);
+ if(a.startsWith('task25'))return tasksAct25(a,k,el);
+ if(a.startsWith('fin25'))return financeAct25(a,k,el);
  if(onServer23&&a.startsWith('ws23'))return storageAction23(a,k,el);
  if(a.startsWith('fin24'))return finAct24(a,k,el);
  if(a.startsWith('access24'))return accessAct24(a,k,el);
@@ -58,7 +68,6 @@ function act(a,k='',el){
  if(a.startsWith('incident17'))return incidentAction17(a,k,el);
  if(a.startsWith('rv22'))return rvAction22(a,k,el);
  if(a.startsWith('rv17'))return reviewsAction17(a,k,el);
- if(a.startsWith('training16'))return trainingAction16(a,k,el);
  if(a.startsWith('shift18'))return shiftAction18(a,k,el);
  if(a.startsWith('flow16'))return flowAction16(a,k,el);
  if(a.startsWith('edit16'))return editAction16(a,k,el);
@@ -93,17 +102,17 @@ function act(a,k='',el){
  case 'editGPS':storeLoc(k,{},true);break;
  case 'changeStatus':chooseStatus(k,el);break;
  case 'applyStatus':applyStatus(k);break;
- case 'tab':tabSave();activeTab=+k;restore(tabs.find(t=>t.id===+k).state);break;
+ case 'tab':if(+k===activeTab)return;tabSave();activeTab=+k;restore(tabs.find(t=>t.id===+k).state);break;
  case 'closeTab':if(tabs.length===1)return;let i=tabs.findIndex(t=>t.id===+k);tabs.splice(i,1);if(activeTab===+k){let t=tabs[Math.max(i-1,0)];activeTab=t.id;restore(t.state)}else render();break;
  case 'newTab':tabSave();let tab={id:tabID++,state:{...snapshot(),view:'search',f:blankFilters(),picked:null,searchType:'all',mapFocus:''}};tabs.push(tab);activeTab=tab.id;restore(tab.state);$('#globq')?.focus();break;
  case 'back':if(back.length){forward.push(snapshot());restore(back.pop())}break;
  case 'forward':if(forward.length){back.push(snapshot());restore(forward.pop())}break;
- case 'toggleNav':if(isNarrow()){mobileNav=!mobileNav}else compact=!compact;render();break;
+ case 'toggleNav':return toggleNav29();
  
  case 'tools':menuTools(el);break;
  case 'create':pop(el,choice('newLoc','','Новая локация','map-pin-plus')+choice('newAgent','','Новый агент','user-round-plus'));break;
  case 'more':pop(el,choice('csv','','Выгрузить список в CSV','file-spreadsheet')+choice('data','','Управление данными','database'));break;
- case 'go':go(k,{},(['map','cats'].includes(k)||k==='list'&&view!=='list')&&['list','map','cats'].includes(view));break;
+ case 'go':go(k,k==='home'&&el?.dataset?.home24?aiPatch24(el.dataset.home24):{},(['map','cats'].includes(k)||k==='list'&&view!=='list')&&['list','map','cats'].includes(view));break;
  case 'goKeep':go(k,{},true);break;
  case 'region':{const keep=['map','cats','list'].includes(view);go(keep?view:'list',{country:k,city:'',district:'',agent:''},keep);break}
  case 'city':let [country,city]=JSON.parse(k);go(['map','cats'].includes(view)?view:'list',{country,city,district:'',agent:f.agent&&portfolio(f.agent).some(l=>l.country===country&&l.city===city)?f.agent:''},['map','cats','list'].includes(view));break;
@@ -166,7 +175,7 @@ document.addEventListener('click',e=>{
  act(el.dataset.act,el.dataset.key||'',el)
 });
 document.addEventListener('input',e=>{
- let x=e.target;if(menu.contains(x)&&fly!=='popover'){clearCheck5();inForm=['loc','agent','rate','order','assign','memo','context','owner9'].includes(fly);if($('.err'))$('.err').hidden=true}
+ let x=e.target;if(x.id==='aiText24')return aiInput24(x);if(menu.contains(x)&&fly!=='popover'){clearCheck5();inForm=['loc','agent','rate','order','assign','memo','context','owner9'].includes(fly);if($('.err'))$('.err').hidden=true}
  if(['loc','context'].includes(fly)){ctxUpdateInputs(x);if(['name','task','context'].includes(x.name))ctxPromptSync()}
  intakeInput8(x);orderInput7(x);custInput9(x);pageInput9(x);workspaceInput9(x);if(fly==='order'||x.form?.id==='launch9')scheduleDraft12();filterInput(x);if(fly==='memo')memoInput(x);
  if(fly==='loc'&&/^pr(Staff|Hours)12_/.test(x.name))processRecalc12();
@@ -209,7 +218,7 @@ document.addEventListener('change',async e=>{
    if(!valid(imported))throw Error()
   }catch{toast('Файл не соответствует формату EGOX');x.value='';return}
   x.value='';
-  if(!!imported.training16!==trainingMode16())return toast('Откройте базу того же типа, что и копия. Учебные и рабочие данные хранятся отдельно.');
+  if(!!imported.training16!==trainingMode16())return toast('Копии с учебными данными нельзя загружать в EGOX. Выберите другую копию.');
   if(x.dataset?.scope==='registry'){
    const next=syncRegistry7(db,imported);
    if(!valid(next))return toast('Проверьте связи между локациями и агентами в копии.');
@@ -218,7 +227,7 @@ document.addEventListener('change',async e=>{
     db=next;readError=false;globePosition=null;mapFocus='';picked=null;groupRows=null;commit('Локации и агенты обновлены',true)
    },'replace');return
   }
-  if(onServer23)return askInline('Заменить записи и решения Reviews в выбранной базе? В копии '+sites(imported.locs.length)+' и '+count(imported.orders.length,'заказ','заказа','заказов')+'. Если в копии нет решений Reviews, история решений очистится. Текущую версию можно вернуть через историю.','Заменить базу',()=>replace23({db:imported,reviews:notes23}),'restore');
+  if(onServer23)return askInline('Заменить текущие записи и решения Reviews? В копии '+sites(imported.locs.length)+' и '+count(imported.orders.length,'заказ','заказа','заказов')+'. Если в копии нет решений Reviews, история решений очистится. Текущую версию можно вернуть через историю.','Заменить базу',()=>replace23({db:imported,reviews:notes23}),'restore');
   askInline('Все текущие записи будут заменены. В копии '+sites(imported.locs.length)+', '+count(imported.orders.length,'заказ','заказа','заказов')+' и '+count(imported.agents.length,'агент','агента','агентов')+'. Восстановить прежние данные можно только из отдельной копии.','Заменить базу',()=>{
   if(recentTimer12)clearTimeout(recentTimer12);blankIntake9();liveScopes15.clear();opSyncErrors15.clear();db=imported;globePosition=null;readError=false;closeFloat();f=blankFilters();picked=null;mapFocus='';groupRows=null;view='orders';activeTab=0;checked.clear();tabs=[{id:0,state:snapshot()}];back=[];forward=[];commit('Копия загружена',true)},'restore')
  }
@@ -244,8 +253,10 @@ document.addEventListener('submit',e=>{
  }
 });
 document.addEventListener('keydown',e=>{
+ if(e.target.closest('dialog[open]'))return;
+ if(aiKeys24(e))return;
  if(e.key==='Escape'&&e.target.closest('.s5search'))return;
- if(e.key==='Escape'){e.preventDefault();if(e.repeat||clearCheck5()||(!fly&&dismissRate12()))return;if(fly)confirmClose();else if(mobileNav){mobileNav=false;render()}else if(picked)closeDetail();else if(checked.size){checked.clear();render()}else if(view==='search')back.length?act('back'):go('map');return}
+ if(e.key==='Escape'){e.preventDefault();if(e.repeat||clearCheck5()||(!fly&&dismissRate12()))return;if(fly)confirmClose();else if(mobileNav){mobileNav=false;layoutNav29()}else if(picked)closeDetail();else if(checked.size){checked.clear();render()}else if(view==='search')back.length?act('back'):go('map');return}
  if(fly&&fly!=='popover')return;
  if((e.metaKey||e.ctrlKey)&&e.key==='k'&&$('#siteQuery')){e.preventDefault();act('query');return}
  if(e.target.matches('input,textarea,select')||e.target.closest('#atlas,#pickmap'))return;

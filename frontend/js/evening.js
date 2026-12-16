@@ -16,14 +16,14 @@ function nightPicker17(){
  '<p>Выберите заказ и смену. Подтвердите маршруты и отправьте их операторам. Каждую смену запускайте отдельно в день выезда.</p>'+
  rows.map(({o,t})=>{
   const d=nightDay17(o),slots=dualDay18(o,d)?[1,2]:[1];
-  return '<section class="nightOrder18"><div>'+ico('package',16)+'<b class="clip">'+esc(o.name)+'</b><span class="spacer"></span><small>'+hr7(t.remaining)+' в остатке · '+dt(d)+'</small></div>'+
+  return '<section class="nightOrder18"><div>'+ico('package',16)+'<b class="clip" translate="no">'+esc(o.name)+'</b><span class="spacer"></span><small>'+hr7(t.remaining)+' в остатке · '+dt(d)+'</small></div>'+
    slots.map(n=>{
     const p=proposal16(o,d,n),saved=opSaved15(o,d,n),cfg=saved?.cfg||p?.cfg||shiftCfg18(o,d,n);
     const state=saved?saved.jobs.every(opDone15)?'Завершена':'Запущена':p?.approved?.night17?'Проверить рассылку':p?.approved?'Подтверждена':'Рассчитать';
     const label='Смена '+n+' · '+opClock15(cfg.start)+'–'+opClock15(cfg.end);
     return btn(n===1?'night17Order':'night17Second',o.id,'<span>'+label+'</span><span class="spacer"></span><span>'+state+'</span>'+ico('chevron-right',14),'opChoiceRow15',o.name+' · '+label+' · '+dt(d))
    }).join('')+'</section>'
- }).join('')+(!rows.length?'<p>Возьмите заказ в работу. Для пробы можно открыть учебную базу.</p>'+btn('training16Toggle','','Учебная база','btn violet'):'')+'</div>'
+ }).join('')+(!rows.length?'<p>Для планёрки нужен заказ в работе.</p>'+btn('go','orders','Открыть заказы','btn violet'):'')+'</div>'
 }
 // The dispatcher sees the surrounding visits on the same day. Outbound
 // itineraries below contain only the selected order and shift.
@@ -67,8 +67,8 @@ function nightPayload17(o,r){
   const job=r.jobs.find(v=>v.id===t.id),leg=job.crew.find(p=>p.personId===t.personId);
   const text=t.text.split('\n').filter(s=>!s.startsWith('Пришлите фото')&&!s.startsWith('Подтвердите выезд')).join('\n');
   const textUz=(t.textUz||'').split('\n').filter(s=>!s.startsWith('Tayyor joyning')&&!s.startsWith('Jo\'nab ketish')).join('\n');
-  return {...t,depart:leg.depart,text:text+'\n'+(t.lead?'После запуска смены подтвердите прибытие, пришлите фото без лиц и отметьте начало и завершение записи.':'После запуска смены подтвердите выезд и прибытие. Запись ведёт старший.'),
-   ...(t.textUz?{textUz:textUz+'\n'+(t.lead?'Smena boshlangach, yetib kelganingizni tasdiqlang, yuzlarsiz rasm yuboring va yozuv boshlanishi hamda tugashini belgilang.':'Smena boshlangach, jo\'nab ketish va yetib kelishni tasdiqlang. Yozuvni mas\'ul olib boradi.')}:{})}
+  return {...t,depart:leg.depart,text:text+'\nПосле запуска смены отметьте выезд, прибытие, начало и конец своей настройки. '+(t.lead?'Пришлите фото без лиц и отметьте начало и завершение записи.':'Запись ведёт старший.'),
+   ...(t.textUz?{textUz:textUz+'\nSmena boshlangach, jo\'nab ketish, yetib kelish, o\'z sozlashingiz boshlanishi va tugashini belgilang. '+(t.lead?'Yuzlarsiz rasm yuboring va yozuv boshlanishi hamda tugashini belgilang.':'Yozuvni mas\'ul olib boradi.')}:{})}
  });
  return {...payload,tasks,confirmed:r.approved16===true,started:!!opSaved15(o,r.date,shiftNo18(r)),date:r.date,training:isTraining16()}
 }
@@ -104,7 +104,7 @@ function nightPage17(o,r){
   const info=entries.find(v=>v.personId===g.personId);
   const status=info?.status||(training||telegramReady15(g.personId)?'prepared':'unpaired');
   const clock=opClock15;
-  return '<section class="nightCard17"><div class="opRow15"><span class="nightUser17">'+ico('user-round',15)+'</span><b>'+esc(g.name)+'</b><small>'+count(g.stops.length,'выезд','выезда','выездов')+'</small><span class="spacer"></span><span class="nightTag17 '+esc(status)+'">'+(status==='pending'?ico('loader-circle',13):status==='sent'||status==='sample'?ico('check-check',13):'')+esc(label[status]||'Проверить')+'</span></div>'+
+  return '<section class="nightCard17"><div class="opRow15"><span class="nightUser17">'+ico('user-round',15)+'</span><b translate="no">'+esc(g.name)+'</b><small>'+count(g.stops.length,'выезд','выезда','выездов')+'</small><span class="spacer"></span><span class="nightTag17 '+esc(status)+'">'+(status==='pending'?ico('loader-circle',13):status==='sent'||status==='sample'?ico('check-check',13):'')+esc(label[status]||'Проверить')+'</span></div>'+
   (info?.error?'<p class="nightWarn17">'+esc(info.error)+'</p>':'')+
   g.stops.map(({p,j,lead})=>{
    const l=findLoc(j.siteId),addr=l&&[l.city,siteAddress(l)||l.address].filter(Boolean).join(' · ');

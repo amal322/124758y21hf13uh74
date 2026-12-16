@@ -290,7 +290,7 @@ function ctxRows(values){
 }
 function ctxEditor(l,standalone){
  return '<section id="site-context" class="ctxEditor '+(standalone?'':'formblock')+'">'+
-  (standalone?'<div class="ctxBase"><b>'+esc(l.name)+'</b>'+(l.task?'<p class="muted">'+esc(l.task)+'</p>':'')+'</div>':lineTitle('Контекст локации'))+
+  (standalone?'<div class="ctxBase"><b translate="no">'+esc(l.name)+'</b>'+(l.task?'<p class="muted">'+esc(l.task)+'</p>':'')+'</div>':lineTitle('Контекст локации'))+
   field('Что точно есть на площадке','<textarea name="context" maxlength="4000" rows="3" placeholder="Опишите цеха, материалы и операции. Например, в цехе холодильников режут и гнут листовую сталь.">'+esc(l.context)+'</textarea>')+
   '<div class="sectitle"><span class="ctxMaybe">Что ещё можно снять</span>'+btn('ctxToggleLLM','',ico('sparkles',14)+'Сгенерировать через LLM','btn ctxGenerate')+'</div>'+
   '<div id="ctxLLM" hidden></div><p class="muted ctxGuidance">Гипотезы видны в поиске. После проверки нажмите галочку, чтобы перенести процесс в подтверждённый контекст.</p>'+

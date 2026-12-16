@@ -54,7 +54,7 @@ function processBlock12(l){
   btn('editProcesses12',l.id,ico('plus',14)+'Указать работников и часы','txt link')+'</div>';
  const title=lineTitle('Процессы за смену','<strong>'+processTotal12(processCapacity12(l))+'</strong>'+ib('editProcesses12',l.id,'pencil','Изменить процессы и часы'));
  return '<div class="block processSite12">'+title+rows.map(p=>
-  '<div class="processLine12"><div><b>'+esc(p.name)+'</b><small>'+esc(TAX[p.l2][1])+'</small>'+(l.collectionByL2?modeBadge11(l,p.l2):'')+'</div>'+
+  '<div class="processLine12"><div><b translate="no">'+esc(p.name)+'</b><small>'+esc(TAX[p.l2][1])+'</small>'+(l.collectionByL2?modeBadge11(l,p.l2):'')+'</div>'+
   '<div><b>'+processTotal12(processHours12(p))+'</b><small>'+processWork12(p)+'</small></div></div>').join('')+
   '<small>Доступные часы работников площадки за одну смену.</small></div>'
 }

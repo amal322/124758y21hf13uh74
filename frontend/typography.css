@@ -1,0 +1,97 @@
+/* Shared by the workspace, the separate Money document and offline preview.
+   Text hierarchy is fixed across module widths. Only large figures reflow. */
+:root {
+ --type-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ --type-micro:11px;     /* ticks, badges and compact counters */
+ --type-caption:12px;   /* metadata, column names and supporting text */
+ --type-body:13px;      /* navigation, text, list items and controls */
+ --type-heading:14px;   /* module and section bars */
+ --type-subheading:16px;/* detail and dialog headings */
+ --type-title:20px;     /* document titles and task composer */
+ --type-figure:20px;
+ --type-total:24px;
+ --type-globe:32px;
+ --weight-normal:420;--weight-medium:500;--weight-strong:560;--weight-bold:620;
+ --ui-row:32px;--ui-bar:48px;--ui-gutter:18px;--ui-gap:8px;
+ --focus-ring:#979eff;
+ font-synthesis:none;
+ text-size-adjust:100%;-webkit-text-size-adjust:100%;
+}
+:root[data-theme=light]{--focus-ring:#4855cd}
+@media(max-width:740px){
+ :root{--type-total:20px;--type-figure:16px;--type-globe:24px;--ui-row:34px;--ui-bar:46px;--ui-gutter:12px}
+}
+html,body,input,select,textarea,button,dialog{font-family:var(--type-family)}
+body{font-weight:var(--weight-normal);letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+html :where(button,[tabindex],summary,a,input,select,textarea):focus-visible{
+ outline:2px solid var(--focus-ring);outline-offset:-2px
+}
+#root :is(button,[tabindex],summary,a):focus-visible,dialog :is(button,summary,a):focus-visible{
+ outline:2px solid var(--focus-ring);outline-offset:-2px
+}
+#root :is(input,textarea,select):focus-visible,
+dialog :is(input,textarea,select):focus-visible{outline:2px solid var(--focus-ring);outline-offset:-1px}
+:where(.pane,#app) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){letter-spacing:inherit}
+body :is(.btn,.pill,.txt,.choice,.primaryAction,.navline,.tkNew25,.opTab15,.tabname){font-size:var(--type-body);line-height:1.35}
+body .btn{min-height:var(--ui-row)}
+body :is(.head,.tkTop25,.rcHead22,.anHead25,.planTop9,.docHead9,.oHead10,.o7head){
+ min-height:var(--ui-bar);padding-inline:var(--ui-gutter)
+}
+body :is(.head,.tkTop25,.rcHead22,.anHead25,.planTop9,.docHead9,.oHead10,.o7head) h1{
+ font-size:var(--type-heading);line-height:1.4;font-weight:var(--weight-strong);letter-spacing:-.015em
+}
+body :is(.dhead h2,.tkDialogHead25,.opDrawer15 h2,#modal .head h1,#appearance27 .prefHead27 h2){
+ font-size:var(--type-subheading);line-height:1.35;font-weight:var(--weight-strong);letter-spacing:-.018em
+}
+body .head .tally,.side .nc,.qty,.an25 small,.metric,.metrics,.tabular{font-variant-numeric:tabular-nums}
+body :is(.head,.tkTop25,.anHead25,.rcHead22) :is(.btn,.txt,.primaryAction,.tkNew25){
+ font-size:var(--type-body);font-weight:var(--weight-medium)
+}
+:where(.pane,#app) :is(.empty p,.hint,.subtitle,.anCaption25,.proof) {line-height:1.5}
+#app .head{padding-block:8px;gap:var(--ui-gap);flex-wrap:wrap}
+#app .head small{white-space:normal}
+#app .head h1{font-size:var(--type-heading)}
+#app aside button{font-size:var(--type-body);line-height:1.35}
+#app :is(.tools,.actions) button, #app .seg button{font-size:var(--type-body)}
+#app .metric small{font-size:var(--type-caption)}
+#app .scroll{scrollbar-gutter:stable}
+#app .metric b,.ex28 .ex28-kpi strong,.anPulseItem28 b{line-height:1.25;letter-spacing:-.028em}
+#app :is(.line,.item) p,.ex28 :is(.ex28-record,.ex28-item){overflow-wrap:anywhere}
+@media (max-width:700px){
+ #app .head{gap:5px}
+ #app .head>.flex{max-width:100%;flex-wrap:wrap}
+ #app .head>.seg{overflow:auto;max-width:100%}
+ #app .head .seg button{padding:5px 7px}
+ .an25 .anHead25{gap:7px}
+ .an25 .anHead25 h1{margin-right:auto}
+ .an25 .anDates25{flex-wrap:wrap}
+}
+@media (pointer:coarse){
+ /* 16px text prevents mobile browsers from zooming in when a form gains focus. */
+ body :is(form,.dbody,.head,.dialog,.opForm15,.tools,.start,.tkFormBody25) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){font-size:var(--type-subheading)}
+ #root .rail .ib{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ button,dialog,summary{transition:none!important}
+}
+
+/* Responsive financial header. All figures stay reachable on short screens. */
+#app .metrics{max-height:40vh;max-height:40dvh;overflow:auto;flex-shrink:0}
+#app .metric{min-width:0}
+#app .metric small{line-height:1.25;white-space:normal}
+#app .metric b,#app .metric em{display:block;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:465px){
+ #app .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .metric small{min-height:0}
+ #app .metric b{font-size:var(--type-heading)}
+ #app .metric{padding:6px 7px}
+}
+@media(max-height:560px){
+ #app .metrics{max-height:28vh;max-height:28dvh}
+}
+@media(max-width:510px){
+ #root>.top .tabs{flex:1}
+ #root>.top .tabs .tab:has(+.addtab):first-child{flex:1 1 auto;min-width:0}
+ #root>.top .tabs .tabname{padding-inline:6px}
+}
+

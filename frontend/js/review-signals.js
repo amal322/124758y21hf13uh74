@@ -1,7 +1,7 @@
 /* Reviews derives alerts from the shift journal. None of these checks changes
    a shift, a location, a timesheet or a payment. The original milestone key
    doubles as the key for its elapsed time to avoid two notices for one delay. */
-const rvCategories22={time:'Сроки',reserve:'Резерв',volume:'Сбор',route:'Маршруты',telegram:'Telegram'};
+const rvCategories22={time:'Сроки',marks:'Отметки',reserve:'Резерв',volume:'Сбор',route:'Маршруты',telegram:'Telegram'};
 function rvNote22(x,text){
  if(text&&!(x.text||'').split('\n').includes(text))x.text=[x.text,text].filter(Boolean).join('\n')
 }
@@ -103,11 +103,43 @@ function rvAugment22(feed,at=Date.now()){
    const event=milestone(type,pid);
    if(!event||event.minute>cutoff)return;
    const x=add(v,[type,pid],event.minute,label+' дольше плана на '+(fact-plan)+' мин','time',advice,'warn',pid,event);
+   if(type==='setupEnd')x.personal25=true;
    rvNote22(x,label+' · план '+plan+' мин, факт '+fact+' мин (+'+(fact-plan)+' мин).')
   };
-  duration('start',lead,t.setupPlan,t.setup,'Настройка','Уточните причину задержки настройки и проверьте доступное время записи.');
+  duration('start',lead,t.setupPlan,t.setup,'Подготовка бригады','Уточните причину задержки подготовки и проверьте доступное время записи.');
+  function personalSetup(leg){
+   const pid=leg.p.personId,s=leg.setup25,plan=t.setupPlan;
+   if(!r.setup25||!s||j.state==='issue')return;
+   const marked=Number.isInteger(s.start),started=Number.isInteger(t.start);
+   if(s.warning&&started&&t.start<=cutoff){
+    // This is a data-quality check, independent of the lateness threshold.
+    const x=add(v,['setupPair25',pid],t.start,s.warning,'marks',
+     'Уточните время у оператора и сохраните комментарий к сигналу. Без корректной пары отметок личное время настройки не учитывается.','warn',pid);
+    x.personal25=true;
+    rvNote22(x,leg.p.name+' · запись запущена в '+rvClock17(t.start)+'.');
+    if(!Number.isInteger(leg.arrive))rvNote22(x,Number.isInteger(leg.depart)?'Нет отметки прибытия.':'Нет отметок выезда и прибытия.');
+    return
+   }
+   if(late<=0||s.warning||!Number.isInteger(plan))return;
+   if(s.minutes!==null){
+    duration('setupEnd',pid,plan,s.minutes,'Личная настройка','Сверьте сложность настройки, число устройств и причину задержки с оператором.');
+    return
+   }
+   if(sample||past||started||opDone15(j)||blocked.has(v.ref)||!Number.isInteger(leg.arrive))return;
+   const expected=marked?s.start+plan:Math.max(leg.arrive,j.start-j.setup);
+   if(!Number.isInteger(expected)||cutoff-expected<late)return;
+   // The completed duration and the live overrun share a key. This keeps
+   // one decision thread and avoids a second notification after setupEnd.
+   const x=add(v,[marked?'setupEnd':'setupStart',pid],expected+late,
+    marked?'Настройка дольше плана':'Нет отметки начала настройки','time',
+    'Уточните статус у оператора и проверьте, нужна ли помощь на площадке.','warn',pid,marked?milestone('setupStart',pid):null);
+   x.personal25=true;
+   rvNote22(x,leg.p.name+' · '+(marked?'начало в '+rvClock17(s.start)+' · план '+plan+' мин · прошло '+(cutoff-s.start)+' мин.':
+    'ожидалось начало в '+rvClock17(expected)+' · прошло '+(cutoff-expected)+' мин.'))
+  }
   for(const leg of t.legs){
    const pid=leg.p.personId;
+   personalSetup(leg);
    duration('arrive',pid,leg.plan,leg.road,'Дорога','Проверьте следующий маршрут и заложенное время на переезд.');
    if(sample)continue;
    // Actual time only. An unattended recording never blocks a legitimate

@@ -1,0 +1,2991 @@
+[
+ [
+  "Customers and Orders",
+  "Customers and orders",
+  "Mijozlar va buyurtmalar",
+  "Клиенты и заказы"
+ ],
+ [
+  "Клиенты и заказы",
+  "Customers and orders",
+  "Mijozlar va buyurtmalar"
+ ],
+ [
+  "Customers",
+  "Customers",
+  "Mijozlar",
+  "Клиенты"
+ ],
+ [
+  "Orders",
+  "Orders",
+  "Buyurtmalar",
+  "Заказы"
+ ],
+ [
+  "Client",
+  "Customer",
+  "Mijoz",
+  "Клиент"
+ ],
+ [
+  "Owner",
+  "Owner",
+  "Mas’ul",
+  "Ответственный"
+ ],
+ [
+  "Sort",
+  "Sort",
+  "Saralash",
+  "Сортировка"
+ ],
+ [
+  "Клиент",
+  "Customer",
+  "Mijoz"
+ ],
+ [
+  "Клиенты",
+  "Customers",
+  "Mijozlar"
+ ],
+ [
+  "Заказы",
+  "Orders",
+  "Buyurtmalar"
+ ],
+ [
+  "Заказ",
+  "Order",
+  "Buyurtma"
+ ],
+ [
+  "Все заказы",
+  "All orders",
+  "Barcha buyurtmalar"
+ ],
+ [
+  "Новый заказ",
+  "New order",
+  "Yangi buyurtma"
+ ],
+ [
+  "Вид заказов",
+  "Order view",
+  "Buyurtmalar ko‘rinishi"
+ ],
+ [
+  "Статус заказа",
+  "Order status",
+  "Buyurtma holati"
+ ],
+ [
+  "Пока нет заказов",
+  "No orders yet",
+  "Hozircha buyurtmalar yo‘q"
+ ],
+ [
+  "Нет заказов",
+  "No orders",
+  "Buyurtmalar yo‘q"
+ ],
+ [
+  "Не взят в работу",
+  "In queue",
+  "Navbatda",
+  "В очереди"
+ ],
+ [
+  "В процессе",
+  "In progress",
+  "Jarayonda",
+  "В работе"
+ ],
+ [
+  "Начат",
+  "Started",
+  "Boshlangan"
+ ],
+ [
+  "Без владельца",
+  "Unassigned",
+  "Mas’ul yo‘q",
+  "Без ответственного"
+ ],
+ [
+  "Без клиента",
+  "No customer",
+  "Mijoz yo‘q"
+ ],
+ [
+  "Владелец",
+  "Owner",
+  "Mas’ul",
+  "Ответственный"
+ ],
+ [
+  "Владелец не назначен",
+  "No owner assigned",
+  "Mas’ul tayinlanmagan",
+  "Ответственный не назначен"
+ ],
+ [
+  "Владелец · {0}",
+  "Owner · {0}",
+  "Mas’ul · {0}",
+  "Ответственный · {0}"
+ ],
+ [
+  "Без срока",
+  "No due date",
+  "Muddatsiz"
+ ],
+ [
+  "Назначить владельца",
+  "Assign owner",
+  "Mas’ul tayinlash",
+  "Назначить ответственного"
+ ],
+ [
+  "Владелец заказа",
+  "Order owner",
+  "Buyurtma uchun mas’ul",
+  "Ответственный за заказ"
+ ],
+ [
+  "Владелец заказа · {0}",
+  "Order owner · {0}",
+  "Buyurtma uchun mas’ul · {0}",
+  "Ответственный за заказ · {0}"
+ ],
+ [
+  "Вернуть в очередь",
+  "Return to queue",
+  "Navbatga qaytarish"
+ ],
+ [
+  "Взять в работу",
+  "Start work",
+  "Ishga olish"
+ ],
+ [
+  "Клиент, владелец, процесс…",
+  "Customer, owner, process…",
+  "Mijoz, mas’ul, jarayon…",
+  "Клиент, ответственный, процесс…"
+ ],
+ [
+  "Поиск по заказам",
+  "Search orders",
+  "Buyurtmalarni qidirish"
+ ],
+ [
+  "Сортировка",
+  "Sort",
+  "Saralash"
+ ],
+ [
+  "По сроку",
+  "By due date",
+  "Muddat bo‘yicha"
+ ],
+ [
+  "По дефициту",
+  "By shortfall",
+  "Yetishmovchilik bo‘yicha"
+ ],
+ [
+  "По объёму",
+  "By volume",
+  "Hajm bo‘yicha"
+ ],
+ [
+  "По названию",
+  "By name",
+  "Nomi bo‘yicha"
+ ],
+ [
+  "По умолчанию",
+  "Default",
+  "Standart"
+ ],
+ [
+  "Сбросить фильтры",
+  "Reset filters",
+  "Filtrlarni tozalash"
+ ],
+ [
+  "Очистить поиск",
+  "Clear search",
+  "Qidiruvni tozalash"
+ ],
+ [
+  "Список",
+  "List",
+  "Ro‘yxat"
+ ],
+ [
+  "Канбан",
+  "Kanban",
+  "Kanban"
+ ],
+ [
+  "Все",
+  "All",
+  "Barchasi"
+ ],
+ [
+  "Создайте заказ из описания или файла.",
+  "Create an order from a description or a file.",
+  "Tavsif yoki fayldan buyurtma yarating."
+ ],
+ [
+  "Заказы не найдены",
+  "No matching orders",
+  "Buyurtmalar topilmadi"
+ ],
+ [
+  "Измените запрос или сбросьте фильтры.",
+  "Try a different search or clear the filters.",
+  "So‘rovni o‘zgartiring yoki filtrlarni tozalang."
+ ],
+ [
+  "Статус",
+  "Status",
+  "Holat"
+ ],
+ [
+  "Срок",
+  "Due date",
+  "Muddat"
+ ],
+ [
+  "Объём",
+  "Volume",
+  "Hajm"
+ ],
+ [
+  "Основа",
+  "Primary",
+  "Asosiy",
+  "Основные"
+ ],
+ [
+  "Резерв",
+  "Backup",
+  "Zaxira"
+ ],
+ [
+  "Не хватает",
+  "Shortfall",
+  "Yetishmaydi"
+ ],
+ [
+  "Сбор ≈",
+  "Est. cost",
+  "Taxm. xarajat",
+  "Сбор ≈"
+ ],
+ [
+  "Сбор, оценка",
+  "Est. cost",
+  "Taxminiy xarajat",
+  "Оценка затрат"
+ ],
+ [
+  "Оценка сбора включает резерв",
+  "The estimated cost includes backup locations",
+  "Taxminiy xarajatga zaxira lokatsiyalar ham kiritilgan"
+ ],
+ [
+  "Сбор с резервом за {0}",
+  "Collection with backups for {0}",
+  "Zaxira bilan yig‘ish · {0}"
+ ],
+ [
+  "Стоимость пока не определена",
+  "Cost not yet available",
+  "Xarajat hali aniqlanmagan"
+ ],
+ [
+  "Срок прошёл · {0}",
+  "Overdue · {0}",
+  "Muddat o‘tgan · {0}"
+ ],
+ [
+  "Сначала назначьте владельца заказа.",
+  "Assign an order owner first.",
+  "Avval buyurtma uchun mas’ul tayinlang.",
+  "Сначала назначьте ответственного за заказ."
+ ],
+ [
+  "Заказ взят в работу",
+  "Work started on the order",
+  "Buyurtma ishga olindi"
+ ],
+ [
+  "Заказ возвращён в очередь",
+  "Order returned to queue",
+  "Buyurtma navbatga qaytarildi"
+ ],
+ [
+  "Одно требование",
+  "One requirement",
+  "Bitta talab"
+ ],
+ [
+  "Любая L2",
+  "Any L2",
+  "Istalgan L2"
+ ],
+ [
+  "Любая L1",
+  "Any L1",
+  "Istalgan L1"
+ ],
+ [
+  "Категория L1",
+  "L1 category",
+  "L1 toifasi"
+ ],
+ [
+  "Категория L2",
+  "L2 category",
+  "L2 toifasi"
+ ],
+ [
+  "Новое требование",
+  "New requirement",
+  "Yangi talab"
+ ],
+ [
+  "Параметры требования",
+  "Requirement settings",
+  "Talab sozlamalari"
+ ],
+ [
+  "Часы сбора",
+  "Collection hours",
+  "Yig‘ish soatlari"
+ ],
+ [
+  "Разрешить перераспределение",
+  "Allow reallocation",
+  "Qayta taqsimlashga ruxsat berish"
+ ],
+ [
+  "Зафиксировать часы",
+  "Lock hours",
+  "Soatlarni belgilab qo‘yish"
+ ],
+ [
+  "Убрать требование",
+  "Remove requirement",
+  "Talabni olib tashlash"
+ ],
+ [
+  "Снять привязку",
+  "Unlink",
+  "Bog‘lanishni bekor qilish"
+ ],
+ [
+  "Процесс или материал",
+  "Process or material",
+  "Jarayon yoki material"
+ ],
+ [
+  "Например, ковка металла",
+  "For example, metal forging",
+  "Masalan, metallni bolg‘alash"
+ ],
+ [
+  "Выберите или введите компанию",
+  "Select or enter a company",
+  "Kompaniyani tanlang yoki kiriting"
+ ],
+ [
+  "Имя сотрудника",
+  "Employee name",
+  "Xodim ismi"
+ ],
+ [
+  "Кто отвечает за заказ",
+  "Who owns this order?",
+  "Buyurtma uchun kim mas’ul?"
+ ],
+ [
+  "Заказ не найден.",
+  "Order not found.",
+  "Buyurtma topilmadi."
+ ],
+ [
+  "Укажите имя владельца заказа.",
+  "Enter the name of the order owner.",
+  "Buyurtma uchun mas’ul shaxs ismini kiriting.",
+  "Укажите имя ответственного за заказ."
+ ],
+ [
+  "Владелец сохранён",
+  "Owner saved",
+  "Mas’ul saqlandi",
+  "Ответственный сохранён"
+ ],
+ [
+  "Изменить заказ",
+  "Edit order",
+  "Buyurtmani tahrirlash"
+ ],
+ [
+  "Что нужно собрать?",
+  "What data do you need?",
+  "Qanday ma’lumot yig‘ish kerak?"
+ ],
+ [
+  "Вставьте описание заказа, приложите файл или составьте заказ вручную.",
+  "Paste an order description, attach a file or create an order manually.",
+  "Buyurtma tavsifini kiriting, fayl biriktiring yoki buyurtmani qo‘lda tuzing."
+ ],
+ [
+  "Описание заказа",
+  "Order description",
+  "Buyurtma tavsifi"
+ ],
+ [
+  "Например, 200 часов ремонта авто и 100 часов работы с металлом. Самарканд, до 15 февраля…",
+  "For example, 200 hours of auto repair and 100 hours of metalwork. Samarkand, by February 15…",
+  "Masalan, 200 soat avtomobil ta’miri va 100 soat metallga ishlov berish. Samarqand, 15-fevralgacha…"
+ ],
+ [
+  "Убрать файл",
+  "Remove file",
+  "Faylni olib tashlash"
+ ],
+ [
+  "Добавить файл",
+  "Attach file",
+  "Fayl biriktirish"
+ ],
+ [
+  "Ввести вручную",
+  "Enter manually",
+  "Qo‘lda kiritish"
+ ],
+ [
+  "Разобрать",
+  "Extract requirements",
+  "Talablarni ajratish"
+ ],
+ [
+  "Использовать LLM",
+  "Use AI",
+  "Sun’iy intellektdan foydalanish",
+  "Использовать ИИ"
+ ],
+ [
+  "Текст и категории будут переданы в OpenAI",
+  "Text and categories will be sent to OpenAI",
+  "Matn va toifalar OpenAI xizmatiga yuboriladi"
+ ],
+ [
+  "Заменить описание текстом из файла?",
+  "Replace the description with text from the file?",
+  "Tavsif fayldagi matn bilan almashtirilsinmi?"
+ ],
+ [
+  "Заменить",
+  "Replace",
+  "Almashtirish"
+ ],
+ [
+  "Вставьте текст или добавьте файл для разбора.",
+  "Paste the text or attach a file to extract requirements.",
+  "Talablarni ajratish uchun matn kiriting yoki fayl biriktiring."
+ ],
+ [
+  "Без лимита",
+  "No limit",
+  "Cheklovsiz"
+ ],
+ [
+  "Срок сдачи",
+  "Delivery deadline",
+  "Topshirish muddati"
+ ],
+ [
+  "Что нужно снять",
+  "What to record",
+  "Nimani yozib olish kerak"
+ ],
+ [
+  "Объём заказа, ч",
+  "Order volume, h",
+  "Buyurtma hajmi, soat"
+ ],
+ [
+  "Всего часов",
+  "Total hours",
+  "Jami soat"
+ ],
+ [
+  "Распределение",
+  "Allocation",
+  "Taqsimot"
+ ],
+ [
+  "Поровну",
+  "Equally",
+  "Teng"
+ ],
+ [
+  "По вместимости",
+  "By capacity",
+  "Sig‘im bo‘yicha"
+ ],
+ [
+  "Вручную",
+  "Manually",
+  "Qo‘lda"
+ ],
+ [
+  "Добавить требование",
+  "Add requirement",
+  "Talab qo‘shish"
+ ],
+ [
+  "Заполнить средним",
+  "Fill with average",
+  "O‘rtacha qiymatni qo‘yish"
+ ],
+ [
+  "Заполнить пустые строки средним числом часов",
+  "Fill empty rows with the average number of hours",
+  "Bo‘sh satrlarga o‘rtacha soat miqdorini kiriting"
+ ],
+ [
+  "Снять фиксацию",
+  "Unlock hours",
+  "Soatlarni bo‘shatish"
+ ],
+ [
+  "Ограничения",
+  "Constraints",
+  "Cheklovlar"
+ ],
+ [
+  "Страна",
+  "Country",
+  "Mamlakat"
+ ],
+ [
+  "Все страны",
+  "All countries",
+  "Barcha mamlakatlar"
+ ],
+ [
+  "Город",
+  "City",
+  "Shahar"
+ ],
+ [
+  "Все города",
+  "All cities",
+  "Barcha shaharlar"
+ ],
+ [
+  "Макс. ставка, $/ч",
+  "Max. rate, $/h",
+  "Maks. stavka, $/soat"
+ ],
+ [
+  "Лимит на локацию, ч",
+  "Limit per location, h",
+  "Lokatsiya limiti, soat"
+ ],
+ [
+  "Часов на устройство",
+  "Hours per device",
+  "Har bir qurilmaga soat"
+ ],
+ [
+  "За весь заказ. Учитывает вместимость площадки.",
+  "Applies to the entire order and accounts for site capacity.",
+  "Butun buyurtma uchun lokatsiya sig‘imi hisobga olinadi."
+ ],
+ [
+  "Выбрать локации для всего заказа",
+  "Select locations for the entire order",
+  "Butun buyurtma uchun lokatsiyalarni tanlash"
+ ],
+ [
+  "Оставьте пустым для подбора по всему реестру.",
+  "Leave blank to search the entire directory.",
+  "Barcha lokatsiyalardan tanlash uchun bo‘sh qoldiring."
+ ],
+ [
+  "Название, агент или город",
+  "Name, agent or city",
+  "Nom, agent yoki shahar"
+ ],
+ [
+  "По выбранным условиям локаций нет.",
+  "No locations match these filters.",
+  "Bu shartlarga mos lokatsiyalar yo‘q."
+ ],
+ [
+  "Комментарий для команды",
+  "Team notes",
+  "Jamoa uchun izoh"
+ ],
+ [
+  "Дополнительные пожелания клиента",
+  "Additional customer requests",
+  "Mijozning qo‘shimcha istaklari"
+ ],
+ [
+  "Создать заказ",
+  "Create order",
+  "Buyurtma yaratish"
+ ],
+ [
+  "Конструктор",
+  "Order builder",
+  "Buyurtma tuzish",
+  "Конструктор заказа"
+ ],
+ [
+  "К заказу",
+  "Back to order",
+  "Buyurtmaga qaytish"
+ ],
+ [
+  "Конструктор и подбор",
+  "Builder and matching",
+  "Buyurtma tuzish va tanlash"
+ ],
+ [
+  "Перед изменением заказа откройте план и нажмите «Изменить план».",
+  "Before editing the order, open its plan and select Edit plan.",
+  "Buyurtmani o‘zgartirishdan oldin rejani ochib, «Rejani tahrirlash»ni tanlang."
+ ],
+ [
+  "Укажите клиента.",
+  "Select a customer.",
+  "Mijozni tanlang."
+ ],
+ [
+  "Укажите владельца заказа.",
+  "Assign an order owner.",
+  "Buyurtma uchun mas’ul tayinlang.",
+  "Укажите ответственного за заказ."
+ ],
+ [
+  "Укажите категорию L1 или материал и процесс.",
+  "Enter an L1 category or specify the material and process.",
+  "L1 toifasini yoki material va jarayonni kiriting."
+ ],
+ [
+  "Закреплённая локация находится за пределами страны заказа. Измените страну или снимите привязку.",
+  "The linked location is in a different country. Change the country or unlink the location.",
+  "Bog‘langan lokatsiya boshqa mamlakatda. Mamlakatni o‘zgartiring yoki bog‘lanishni bekor qiling."
+ ],
+ [
+  "Для этого сообщения уже есть заказ.",
+  "This message already has an order.",
+  "Bu xabar bo‘yicha buyurtma mavjud."
+ ],
+ [
+  "Проверьте привязку локаций и общие ограничения.",
+  "Check linked locations and overall constraints.",
+  "Bog‘langan lokatsiyalar va umumiy cheklovlarni tekshiring."
+ ],
+ [
+  "Объедините часы в одинаковых требованиях или укажите разные процессы.",
+  "Combine the hours for identical requirements or specify different processes.",
+  "Bir xil talablar soatlarini birlashtiring yoki turli jarayonlarni ko‘rsating."
+ ],
+ [
+  "Проверьте категории, объём часов, стоимость и лимиты.",
+  "Check categories, hours, costs and limits.",
+  "Toifalar, soatlar, xarajatlar va limitlarni tekshiring."
+ ],
+ [
+  "Проверьте название клиента.",
+  "Check the customer name.",
+  "Mijoz nomini tekshiring."
+ ],
+ [
+  "Заказ создан",
+  "Order created",
+  "Buyurtma yaratildi"
+ ],
+ [
+  "Заказ обновлён",
+  "Order updated",
+  "Buyurtma yangilandi"
+ ],
+ [
+  "Клиент · {0}",
+  "Customer · {0}",
+  "Mijoz · {0}"
+ ],
+ [
+  "Из Slack",
+  "From Slack",
+  "Slack’dan"
+ ],
+ [
+  "Выбрано",
+  "Selected",
+  "Tanlangan"
+ ],
+ [
+  "Выгрузить подбор в CSV",
+  "Export matches to CSV",
+  "Tanlovni CSV formatida yuklab olish"
+ ],
+ [
+  "Создать копию заказа",
+  "Duplicate order",
+  "Buyurtma nusxasini yaratish"
+ ],
+ [
+  "Есть черновик правок.",
+  "You have unsaved edits.",
+  "Saqlanmagan o‘zgarishlar bor."
+ ],
+ [
+  "Продолжить редактирование",
+  "Continue editing",
+  "Tahrirlashni davom ettirish"
+ ],
+ [
+  "лимит",
+  "limit",
+  "limit"
+ ],
+ [
+  "на локацию",
+  "per location",
+  "har bir lokatsiyaga"
+ ],
+ [
+  "Лимит часов на локацию не задан",
+  "No hourly limit per location",
+  "Lokatsiya uchun soat limiti belgilanmagan"
+ ],
+ [
+  "на устройство за весь заказ",
+  "per device for the entire order",
+  "butun buyurtma davomida har bir qurilmaga"
+ ],
+ [
+  "Для расчёта устройств задайте часы на устройство",
+  "Set hours per device to calculate device needs",
+  "Qurilmalar sonini hisoblash uchun bir qurilmaga to‘g‘ri keladigan soatni kiriting"
+ ],
+ [
+  "Сначала идут площадки с прошлой съёмкой, проверенным правом на сбор и точным GPS. Внутри группы учитываются ручной приоритет и стоимость. Лимит площадки общий для всех требований.",
+  "Sites with past recordings, verified permission and precise GPS come first. Manual priority and cost determine the order within each group. All requirements share the site limit.",
+  "Avval ilgari yozuv olingan, ruxsati tekshirilgan va GPS manzili aniq joylar tanlanadi. Guruh ichida ustuvorlik va narx hisobga olinadi. Lokatsiya limiti barcha talablar uchun umumiy."
+ ],
+ [
+  "Сценарий одного заказа по текущим данным. Устройства и площадки не бронируются. Срок сдачи не задаёт график съёмок.",
+  "This estimate uses current data for one order. It does not reserve devices or locations. The deadline does not set the recording schedule.",
+  "Joriy ma’lumotlar asosidagi bitta buyurtma hisobi. Qurilmalar va lokatsiyalar band qilinmaydi. Topshirish muddati yozuv jadvalini belgilamaydi."
+ ],
+ [
+  "Расчёт и ресурсы",
+  "Estimates and resources",
+  "Hisob-kitob va resurslar"
+ ],
+ [
+  "Стоимость сбора",
+  "Collection cost",
+  "Yig‘ish xarajati"
+ ],
+ [
+  "Резерв требует проверки и включён в оценку стоимости.",
+  "Backups require verification and are included in the estimate.",
+  "Zaxirani tekshirish kerak. U taxminiy xarajatga kiritilgan."
+ ],
+ [
+  "Объём на локацию не ограничен.",
+  "No volume limit per location.",
+  "Lokatsiya hajmi cheklanmagan."
+ ],
+ [
+  "Совпадения есть за пределами выбранного списка локаций.",
+  "Some matches are outside the selected locations.",
+  "Tanlangan ro‘yxatdan tashqarida ham mos lokatsiyalar bor."
+ ],
+ [
+  "Есть совпадения в других городах — {0}",
+  "Matches in other cities — {0}",
+  "Boshqa shaharlardagi mos lokatsiyalar — {0}"
+ ],
+ [
+  "Все совпадения исключены вручную.",
+  "All matches were excluded manually.",
+  "Barcha mos lokatsiyalar qo‘lda chiqarib tashlangan."
+ ],
+ [
+  "Нет совпадений по этим условиям.",
+  "No matches for these criteria.",
+  "Bu shartlarga mos natija yo‘q."
+ ],
+ [
+  "Изменить условия",
+  "Edit criteria",
+  "Shartlarni o‘zgartirish"
+ ],
+ [
+  "Основные площадки",
+  "Primary locations",
+  "Asosiy lokatsiyalar",
+  "Основные локации"
+ ],
+ [
+  "Смежные процессы и гипотезы",
+  "Related processes and possible matches",
+  "Yaqin jarayonlar va ehtimoliy mosliklar"
+ ],
+ [
+  "Исключены вручную",
+  "Manually excluded",
+  "Qo‘lda chiqarib tashlangan"
+ ],
+ [
+  "Без категории",
+  "Uncategorized",
+  "Toifasiz"
+ ],
+ [
+  "Съёмка, право на сбор и GPS подтверждены",
+  "Recording, permission and GPS verified",
+  "Yozuv, ruxsat va GPS tasdiqlangan"
+ ],
+ [
+  "Ставка не задана",
+  "Rate not set",
+  "Stavka belgilanmagan"
+ ],
+ [
+  "Снять приоритет · {0}",
+  "Remove priority · {0}",
+  "Ustuvorlikni olib tashlash · {0}"
+ ],
+ [
+  "Дать приоритет · {0}",
+  "Prioritize · {0}",
+  "Ustuvor qilish · {0}"
+ ],
+ [
+  "Исключить · {0}",
+  "Exclude · {0}",
+  "Ro‘yxatdan chiqarish · {0}"
+ ],
+ [
+  "Вернуть · {0}",
+  "Restore · {0}",
+  "Qaytarish · {0}"
+ ],
+ [
+  "Проверьте значение поля. Допустимо до {0} символов.",
+  "Check the field. Enter up to {0} characters.",
+  "Maydonni tekshiring. Ko‘pi bilan {0} ta belgi kiriting."
+ ],
+ [
+  "Укажите название компании.",
+  "Enter a company name.",
+  "Kompaniya nomini kiriting."
+ ],
+ [
+  "Проверьте адрес сайта. Укажите домен компании или полную ссылку.",
+  "Check the website. Enter the company domain or full URL.",
+  "Sayt manzilini tekshiring. Kompaniya domenini yoki to‘liq havolani kiriting."
+ ],
+ [
+  "Проверьте адрес электронной почты.",
+  "Check the email address.",
+  "Elektron pochta manzilini tekshiring."
+ ],
+ [
+  "Проверьте номер телефона. Укажите код страны и номер.",
+  "Check the phone number and include the country code.",
+  "Telefon raqamini tekshiring. Mamlakat kodini ham kiriting."
+ ],
+ [
+  "Клиенты не найдены",
+  "No customers found",
+  "Mijozlar topilmadi"
+ ],
+ [
+  "Компания",
+  "Company",
+  "Kompaniya"
+ ],
+ [
+  "Контактное лицо",
+  "Contact person",
+  "Aloqa uchun mas’ul shaxs"
+ ],
+ [
+  "Почта",
+  "Email",
+  "Elektron pochta"
+ ],
+ [
+  "Нет контакта",
+  "No contact",
+  "Aloqa ma’lumoti yo‘q"
+ ],
+ [
+  "Новый клиент",
+  "New customer",
+  "Yangi mijoz"
+ ],
+ [
+  "Данные клиента",
+  "Customer details",
+  "Mijoz ma’lumotlari"
+ ],
+ [
+  "Название компании",
+  "Company name",
+  "Kompaniya nomi"
+ ],
+ [
+  "Сайт",
+  "Website",
+  "Sayt"
+ ],
+ [
+  "Имя и фамилия",
+  "Full name",
+  "Ism va familiya"
+ ],
+ [
+  "Имя представителя",
+  "Representative’s name",
+  "Vakilning ismi"
+ ],
+ [
+  "Должность",
+  "Job title",
+  "Lavozim"
+ ],
+ [
+  "Роль в компании",
+  "Role at the company",
+  "Kompaniyadagi vazifasi"
+ ],
+ [
+  "Электронная почта",
+  "Email",
+  "Elektron pochta"
+ ],
+ [
+  "Телефон",
+  "Phone",
+  "Telefon"
+ ],
+ [
+  "Номер с кодом страны",
+  "Number with country code",
+  "Mamlakat kodi bilan raqam"
+ ],
+ [
+  "Заметки",
+  "Notes",
+  "Izohlar"
+ ],
+ [
+  "Кого подключать к обсуждению, как согласовать требования…",
+  "Who to include in discussions, how to approve requirements…",
+  "Muhokamaga kimlarni jalb qilish, talablarni qanday kelishish kerak…"
+ ],
+ [
+  "Отмена",
+  "Cancel",
+  "Bekor qilish"
+ ],
+ [
+  "Создать клиента",
+  "Create customer",
+  "Mijoz yaratish"
+ ],
+ [
+  "Сохранить",
+  "Save",
+  "Saqlash"
+ ],
+ [
+  "До {0} символов",
+  "Up to {0} characters",
+  "Ko‘pi bilan {0} ta belgi"
+ ],
+ [
+  "Изменить",
+  "Edit",
+  "Tahrirlash"
+ ],
+ [
+  "Контакт",
+  "Contact",
+  "Aloqa"
+ ],
+ [
+  "У клиента пока нет заказов.",
+  "This customer has no orders yet.",
+  "Bu mijozda hali buyurtmalar yo‘q."
+ ],
+ [
+  "В карточке компании будут контакты и все её заказы.",
+  "The company profile will show contacts and all orders.",
+  "Kompaniya profilida aloqa ma’lumotlari va barcha buyurtmalar ko‘rsatiladi."
+ ],
+ [
+  "Компания или контакт…",
+  "Company or contact…",
+  "Kompaniya yoki mas’ul shaxs…"
+ ],
+ [
+  "Поиск клиентов",
+  "Search customers",
+  "Mijozlarni qidirish"
+ ],
+ [
+  "Закрыть карточку",
+  "Close profile",
+  "Profilni yopish"
+ ],
+ [
+  "Отменить изменения в карточке клиента?",
+  "Discard changes to this customer’s profile?",
+  "Mijoz profilidagi o‘zgarishlar bekor qilinsinmi?"
+ ],
+ [
+  "Не сохранять",
+  "Discard",
+  "Saqlamaslik"
+ ],
+ [
+  "Карточка больше не доступна. Откройте список клиентов.",
+  "This profile is no longer available. Open the customer list.",
+  "Bu profil endi mavjud emas. Mijozlar ro‘yxatini oching."
+ ],
+ [
+  "Компания с таким названием уже есть. Откройте её карточку.",
+  "A company with this name already exists. Open its profile.",
+  "Bunday nomli kompaniya mavjud. Uning profilini oching."
+ ],
+ [
+  "Проверьте название компании.",
+  "Check the company name.",
+  "Kompaniya nomini tekshiring."
+ ],
+ [
+  "Карточка обновлена",
+  "Profile updated",
+  "Profil yangilandi"
+ ],
+ [
+  "Клиент создан",
+  "Customer created",
+  "Mijoz yaratildi"
+ ],
+ [
+  "Проверьте значение поля.",
+  "Check the field value.",
+  "Maydon qiymatini tekshiring."
+ ],
+ [
+  "Проверьте адрес компании.",
+  "Check the company address.",
+  "Kompaniya manzilini tekshiring."
+ ],
+ [
+  "Проверьте номер компании.",
+  "Check the company phone number.",
+  "Kompaniya telefon raqamini tekshiring."
+ ],
+ [
+  "Проверьте источники.",
+  "Check the sources.",
+  "Manbalarni tekshiring."
+ ],
+ [
+  "Проверьте сайт компании.",
+  "Check the company website.",
+  "Kompaniya saytini tekshiring."
+ ],
+ [
+  "Источники",
+  "Sources",
+  "Manbalar"
+ ],
+ [
+  "Почта компании",
+  "Company email",
+  "Kompaniya elektron pochtasi"
+ ],
+ [
+  "Телефон компании",
+  "Company phone",
+  "Kompaniya telefoni"
+ ],
+ [
+  "С кодом страны",
+  "Include country code",
+  "Mamlakat kodi bilan"
+ ],
+ [
+  "О компании",
+  "About the company",
+  "Kompaniya haqida"
+ ],
+ [
+  "Заполнить через ИИ",
+  "Autofill with AI",
+  "AI yordamida to‘ldirish"
+ ],
+ [
+  "В поиск уйдут название и домен",
+  "The search will use the company name and domain",
+  "Qidiruv uchun kompaniya nomi va domeni yuboriladi"
+ ],
+ [
+  "Для автозаполнения подключите модель в разделе «Подключения».",
+  "Set up an AI model in Connections to use autofill.",
+  "Avtomatik to‘ldirish uchun «Ulanishlar» bo‘limida modelni ulang."
+ ],
+ [
+  "Общий телефон",
+  "Main phone number",
+  "Asosiy telefon raqami"
+ ],
+ [
+  "Клиент не найден",
+  "Customer not found",
+  "Mijoz topilmadi"
+ ],
+ [
+  "Добавить «{0}»",
+  "Add “{0}”",
+  "«{0}»ni qo‘shish"
+ ],
+ [
+  "Добавить клиента «{0}»",
+  "Add customer “{0}”",
+  "«{0}» mijozini qo‘shish"
+ ],
+ [
+  "Закрыть ввод клиента",
+  "Close customer form",
+  "Mijoz shaklini yopish"
+ ],
+ [
+  "О компании и общие контакты",
+  "Company profile and contacts",
+  "Kompaniya va aloqa ma’lumotlari"
+ ],
+ [
+  "Карточка уже существует. Выбран действующий клиент.",
+  "This profile already exists. The existing customer was selected.",
+  "Profil mavjud. Avvalgi mijoz tanlandi."
+ ],
+ [
+  "Изменения доступны только в этой вкладке. Скачайте копию данных.",
+  "Changes are only available in this tab. Download a copy of the data.",
+  "O‘zgarishlar faqat shu varaqda mavjud. Ma’lumotlar nusxasini yuklab oling."
+ ],
+ [
+  "Сначала укажите компанию.",
+  "Enter the company first.",
+  "Avval kompaniyani kiriting."
+ ],
+ [
+  "Компания уже есть в списке клиентов.",
+  "This company is already in the customer list.",
+  "Kompaniya mijozlar ro‘yxatida bor."
+ ],
+ [
+  "Укажите публичный сайт или оставьте поле пустым.",
+  "Enter a public website or leave this field blank.",
+  "Ochiq sayt manzilini kiriting yoki maydonni bo‘sh qoldiring."
+ ],
+ [
+  "Ищем официальный сайт и открытые данные…",
+  "Looking for the official website and public information…",
+  "Rasmiy sayt va ochiq ma’lumotlar qidirilmoqda…"
+ ],
+ [
+  "Данные изменились. Повторите поиск.",
+  "The data changed. Search again.",
+  "Ma’lumotlar o‘zgardi. Qayta qidiring."
+ ],
+ [
+  "Не удалось подтвердить сайт компании. Уточните название или домен.",
+  "Couldn’t verify the website. Check the company name or domain.",
+  "Kompaniya saytini tasdiqlab bo‘lmadi. Nom yoki domenni tekshiring."
+ ],
+ [
+  "Проверьте найденные данные перед сохранением.",
+  "Review the search results before saving.",
+  "Saqlashdan oldin topilgan ma’lumotlarni tekshiring."
+ ],
+ [
+  "Свободных полей с подтверждёнными данными нет.",
+  "No verified data is available for the empty fields.",
+  "Bo‘sh maydonlar uchun tasdiqlangan ma’lumotlar yo‘q."
+ ],
+ [
+  "Поиск недоступен. Можно заполнить поля вручную.",
+  "Search is unavailable. You can fill in the fields manually.",
+  "Qidiruv ishlamayapti. Maydonlarni qo‘lda to‘ldirishingiz mumkin."
+ ],
+ [
+  "Детали",
+  "Details",
+  "Tafsilotlar"
+ ],
+ [
+  "Бриф",
+  "Brief",
+  "Brif"
+ ],
+ [
+  "Все требования",
+  "All requirements",
+  "Barcha talablar"
+ ],
+ [
+  "С основой",
+  "With primary sites",
+  "Asosiy lokatsiyalar bor"
+ ],
+ [
+  "С резервом",
+  "With backup sites",
+  "Zaxira lokatsiyalar bor"
+ ],
+ [
+  "С дефицитом",
+  "With a shortfall",
+  "Soatlar yetishmaydi"
+ ],
+ [
+  "Категория или локация",
+  "Category or location",
+  "Toifa yoki joy"
+ ],
+ [
+  "Найти в заказе",
+  "Search this order",
+  "Buyurtma ichidan qidirish"
+ ],
+ [
+  "Итоги по всему заказу",
+  "Order totals",
+  "Buyurtma yakunlari"
+ ],
+ [
+  "Нет подходящих требований",
+  "No matching requirements",
+  "Mos talablar topilmadi"
+ ],
+ [
+  "Разбор заказа",
+  "Order analysis",
+  "Buyurtma tahlili"
+ ],
+ [
+  "Профиль клиента",
+  "Customer profile",
+  "Mijoz profili"
+ ],
+ [
+  "Риски и нагрузка",
+  "Risks and workload",
+  "Xatarlar va ish yuklamasi"
+ ],
+ [
+  "Заполнить бриф",
+  "Fill in brief",
+  "Brifni to‘ldirish"
+ ],
+ [
+  "Заполнить бриф через LLM",
+  "Fill in brief with AI",
+  "Brifni AI yordamida to‘ldirish",
+  "Заполнить бриф через ИИ"
+ ],
+ [
+  "Сдать до",
+  "Due by",
+  "Topshirish muddati"
+ ],
+ [
+  "Общие требования",
+  "General requirements",
+  "Umumiy talablar"
+ ],
+ [
+  "Что хочет получить клиент и как будут использоваться записи?",
+  "What does the customer need and how will the recordings be used?",
+  "Mijozga nima kerak va yozuvlar qanday ishlatiladi?"
+ ],
+ [
+  "Исключения, условия съёмки, требования к людям и площадкам",
+  "Exclusions, recording conditions and requirements for people and sites",
+  "Istisnolar, tasvirga olish shartlari, odamlar va lokatsiyalarga qo‘yilgan talablar"
+ ],
+ [
+  "Передача данных",
+  "Data delivery",
+  "Ma’lumotlarni topshirish"
+ ],
+ [
+  "Формат, сроки по этапам и способ передачи",
+  "Format, milestones and delivery method",
+  "Format, bosqichlar muddati va topshirish usuli"
+ ],
+ [
+  "Критерии приёмки",
+  "Acceptance criteria",
+  "Qabul mezonlari"
+ ],
+ [
+  "Как заказчик проверяет качество и что считает браком?",
+  "How does the customer check quality and decide what to reject?",
+  "Mijoz sifatni qanday tekshiradi va nimani yaroqsiz deb hisoblaydi?"
+ ],
+ [
+  "Ставка до",
+  "Max rate",
+  "Eng yuqori stavka"
+ ],
+ [
+  "/ч",
+  "/h",
+  "/soat"
+ ],
+ [
+  "на устройство",
+  "per device",
+  "har bir qurilmaga"
+ ],
+ [
+  "Только выбранные локации — {0}",
+  "Selected locations only — {0}",
+  "Faqat tanlangan lokatsiyalar — {0}"
+ ],
+ [
+  "Открыть карточку клиента",
+  "Open customer profile",
+  "Mijoz profilini ochish"
+ ],
+ [
+  "Не указан",
+  "Not specified",
+  "Ko‘rsatilmagan"
+ ],
+ [
+  "Указать в карточке клиента",
+  "Add to customer profile",
+  "Mijoz profiliga qo‘shish"
+ ],
+ [
+  "Не назначен",
+  "Unassigned",
+  "Tayinlanmagan"
+ ],
+ [
+  "Объём сбора",
+  "Collection volume",
+  "Yig‘ish hajmi"
+ ],
+ [
+  "Изменить раздел «{0}»",
+  "Edit “{0}”",
+  "«{0}» bo‘limini tahrirlash"
+ ],
+ [
+  "Заполнить раздел «{0}»",
+  "Fill in “{0}”",
+  "«{0}» bo‘limini to‘ldirish"
+ ],
+ [
+  "Комментарий к заказу",
+  "Order notes",
+  "Buyurtmaga izoh"
+ ],
+ [
+  "Исходный запрос",
+  "Original request",
+  "Dastlabki so‘rov"
+ ],
+ [
+  "из Slack",
+  "from Slack",
+  "Slack’dan"
+ ],
+ [
+  "Подзаголовок",
+  "Subheading",
+  "Kichik sarlavha"
+ ],
+ [
+  "Выделить жирным",
+  "Bold",
+  "Qalin yozuv"
+ ],
+ [
+  "Маркированный список",
+  "Bulleted list",
+  "Belgili ro‘yxat"
+ ],
+ [
+  "Чек-лист",
+  "Checklist",
+  "Tekshiruv ro‘yxati"
+ ],
+ [
+  "Скачать бриф в Markdown",
+  "Download brief as Markdown",
+  "Brifni Markdown formatida yuklab olish"
+ ],
+ [
+  "Изменить бриф",
+  "Edit brief",
+  "Brifni tahrirlash"
+ ],
+ [
+  "Есть изменения",
+  "Unsaved changes",
+  "Saqlanmagan o‘zgarishlar bor"
+ ],
+ [
+  "Выйти без сохранения изменений в брифе?",
+  "Leave without saving changes to the brief?",
+  "Brifdagi o‘zgarishlarni saqlamasdan chiqasizmi?"
+ ],
+ [
+  "Текст",
+  "Text",
+  "Matn"
+ ],
+ [
+  "Слишком длинный раздел",
+  "Section is too long",
+  "Bo‘lim juda uzun"
+ ],
+ [
+  "Проверьте длину полей брифа",
+  "Check the length of the brief fields",
+  "Brif maydonlaridagi matn uzunligini tekshiring"
+ ],
+ [
+  "Бриф обновлён",
+  "Brief updated",
+  "Brif yangilandi"
+ ],
+ [
+  "Бриф сохранён",
+  "Brief saved",
+  "Brif saqlandi"
+ ],
+ [
+  "Отменить изменения в брифе?",
+  "Discard changes to the brief?",
+  "Brifdagi o‘zgarishlar bekor qilinsinmi?"
+ ],
+ [
+  "Черновик",
+  "Draft",
+  "Qoralama"
+ ],
+ [
+  "На подписании",
+  "Awaiting signature",
+  "Imzo kutilmoqda"
+ ],
+ [
+  "Подписан",
+  "Signed",
+  "Imzolangan"
+ ],
+ [
+  "Расторгнут",
+  "Terminated",
+  "Bekor qilingan"
+ ],
+ [
+  "Срок истёк",
+  "Expired",
+  "Muddati tugagan"
+ ],
+ [
+  "Проверьте длину полей договора.",
+  "Check the length of the contract fields.",
+  "Shartnoma maydonlaridagi matn uzunligini tekshiring."
+ ],
+ [
+  "Укажите название договора.",
+  "Enter the contract title.",
+  "Shartnoma nomini kiriting."
+ ],
+ [
+  "Выберите статус договора.",
+  "Select the contract status.",
+  "Shartnoma holatini tanlang."
+ ],
+ [
+  "Для оригинала нужна полная ссылка https:// без логина и пароля.",
+  "Enter a full https:// link to the original without a username or password.",
+  "Asl nusxa uchun login va parolsiz to‘liq https:// havolani kiriting."
+ ],
+ [
+  "Проверьте даты договора.",
+  "Check the contract dates.",
+  "Shartnoma sanalarini tekshiring."
+ ],
+ [
+  "Дата окончания раньше даты договора.",
+  "The end date is before the contract date.",
+  "Tugash sanasi shartnoma sanasidan oldin."
+ ],
+ [
+  "Для подписанного договора выберите статус «Подписан» и укажите прошедшую или сегодняшнюю дату.",
+  "For a signed contract, select Signed and enter today’s date or an earlier date.",
+  "Imzolangan shartnoma uchun «Imzolangan» holatini tanlang va bugungi yoki oldingi sanani kiriting."
+ ],
+ [
+  "Дата подписания позже конца действия договора.",
+  "The signing date is after the expiration date.",
+  "Imzolash sanasi shartnoma muddati tugaganidan keyin."
+ ],
+ [
+  "Укажите фактическую дату подписания.",
+  "Enter the actual signing date.",
+  "Haqiqiy imzolash sanasini kiriting."
+ ],
+ [
+  "Из Gmail",
+  "From Gmail",
+  "Gmail’dan"
+ ],
+ [
+  "Подключить Gmail",
+  "Connect Gmail",
+  "Gmail’ni ulash"
+ ],
+ [
+  "Готовим вход в Google…",
+  "Preparing Google sign-in…",
+  "Google hisobiga kirish tayyorlanmoqda…"
+ ],
+ [
+  "Нужен JSON OAuth для настольного приложения из Google Cloud.",
+  "Provide the desktop app OAuth JSON file from Google Cloud.",
+  "Google Cloud’dan kompyuter ilovasi uchun OAuth JSON fayli kerak."
+ ],
+ [
+  "Проверьте адрес авторизации Google.",
+  "Check the Google authorization URL.",
+  "Google avtorizatsiya manzilini tekshiring."
+ ],
+ [
+  "Договоров по этим условиям нет.",
+  "No contracts match these filters.",
+  "Bu filtrlarga mos shartnomalar yo‘q."
+ ],
+ [
+  "Сбросить",
+  "Reset",
+  "Tiklash"
+ ],
+ [
+  "Договор",
+  "Contract",
+  "Shartnoma"
+ ],
+ [
+  "Действует до",
+  "Valid until",
+  "Amal qilish muddati"
+ ],
+ [
+  "Без заказа",
+  "No order",
+  "Buyurtmasiz"
+ ],
+ [
+  "Контракты",
+  "Contracts",
+  "Shartnomalar",
+  "Договоры"
+ ],
+ [
+  "Договоры",
+  "Contracts",
+  "Shartnomalar"
+ ],
+ [
+  "Из реестра · {0}",
+  "From register · {0}",
+  "Reyestrdan · {0}"
+ ],
+ [
+  "Договоры клиента",
+  "Customer contracts",
+  "Mijoz shartnomalari"
+ ],
+ [
+  "Привязать к заказу",
+  "Link to order",
+  "Buyurtmaga bog‘lash"
+ ],
+ [
+  "Добавить договор",
+  "Add contract",
+  "Shartnoma qo‘shish"
+ ],
+ [
+  "Найдите договор в Gmail или добавьте его из файла. В карточке можно отметить подписание и срок действия.",
+  "Find a contract in Gmail or upload a file. Set its signing status and validity period in the contract details.",
+  "Gmail’dan shartnomani toping yoki fayldan yuklang. Shartnoma tafsilotlarida imzolash holati va amal qilish muddatini ko‘rsating."
+ ],
+ [
+  "Номер, клиент или договор…",
+  "Number, customer or contract…",
+  "Raqam, mijoz yoki shartnoma…"
+ ],
+ [
+  "Поиск контрактов",
+  "Search contracts",
+  "Shartnomalarni qidirish",
+  "Поиск договоров"
+ ],
+ [
+  "Все статусы",
+  "All statuses",
+  "Barcha holatlar"
+ ],
+ [
+  "Статус договора",
+  "Contract status",
+  "Shartnoma holati"
+ ],
+ [
+  "Открыть оригинал",
+  "Open original",
+  "Asl nusxani ochish"
+ ],
+ [
+  "Удалить договор",
+  "Delete contract",
+  "Shartnomani o‘chirish"
+ ],
+ [
+  "Отвязать",
+  "Unlink",
+  "Bog‘lanishni uzish"
+ ],
+ [
+  "Номер",
+  "Number",
+  "Raqam"
+ ],
+ [
+  "Дата договора",
+  "Contract date",
+  "Shartnoma sanasi"
+ ],
+ [
+  "Источник",
+  "Source",
+  "Manba"
+ ],
+ [
+  "Имя файла",
+  "File name",
+  "Fayl nomi"
+ ],
+ [
+  "Условия",
+  "Terms",
+  "Shartlar"
+ ],
+ [
+  "Текст договора",
+  "Contract text",
+  "Shartnoma matni"
+ ],
+ [
+  "Сначала укажите клиента в деталях заказа.",
+  "Set the customer in the order details first.",
+  "Avval buyurtma tafsilotlarida mijozni ko‘rsating."
+ ],
+ [
+  "К списку",
+  "Back to list",
+  "Ro‘yxatga qaytish"
+ ],
+ [
+  "Назад",
+  "Back",
+  "Orqaga"
+ ],
+ [
+  "Изменить договор",
+  "Edit contract",
+  "Shartnomani tahrirlash"
+ ],
+ [
+  "Новый договор",
+  "New contract",
+  "Yangi shartnoma"
+ ],
+ [
+  "Текст для разбора",
+  "Text to analyze",
+  "Tahlil uchun matn"
+ ],
+ [
+  "Вставьте условия, загрузите файл или заполните поля вручную",
+  "Paste the terms, upload a file or fill in the fields manually",
+  "Shartlarni kiriting, fayl yuklang yoki maydonlarni qo‘lda to‘ldiring"
+ ],
+ [
+  "Объём, стоимость, ограничения и критерии приёмки",
+  "Volume, cost, constraints and acceptance criteria",
+  "Hajm, narx, cheklovlar va qabul mezonlari"
+ ],
+ [
+  "В реестре сохранится только текст. PDF с текстовым слоем, DOCX или TXT до 8 МБ.",
+  "Only the text is saved in the register. Use a searchable PDF, DOCX or TXT file up to 8 MB.",
+  "Reyestrda faqat matn saqlanadi. Matnli PDF, DOCX yoki TXT fayli 8 MB gacha bo‘lishi mumkin."
+ ],
+ [
+  "Заполнить через LLM",
+  "Autofill with AI",
+  "AI yordamida to‘ldirish",
+  "Заполнить через ИИ"
+ ],
+ [
+  "Текст будет передан в OpenAI",
+  "The text will be sent to OpenAI",
+  "Matn OpenAI’ga yuboriladi"
+ ],
+ [
+  "Название",
+  "Name",
+  "Nomi"
+ ],
+ [
+  "Договор на сбор данных",
+  "Data collection agreement",
+  "Ma’lumot yig‘ish shartnomasi"
+ ],
+ [
+  "Номер договора",
+  "Contract number",
+  "Shartnoma raqami"
+ ],
+ [
+  "Дата подписания",
+  "Signing date",
+  "Imzolash sanasi"
+ ],
+ [
+  "Ссылка на оригинал или письмо",
+  "Link to original or email",
+  "Asl nusxa yoki xatga havola"
+ ],
+ [
+  "Сохранить договор",
+  "Save contract",
+  "Shartnomani saqlash"
+ ],
+ [
+  "Заказ больше не доступен.",
+  "This order is no longer available.",
+  "Bu buyurtma endi mavjud emas."
+ ],
+ [
+  "Укажите название клиента.",
+  "Enter the customer name.",
+  "Mijoz nomini kiriting."
+ ],
+ [
+  "Клиент отличается от клиента заказа.",
+  "The customer differs from the one on the order.",
+  "Mijoz buyurtmadagi mijozdan farq qiladi."
+ ],
+ [
+  "Договор больше не доступен.",
+  "This contract is no longer available.",
+  "Bu shartnoma endi mavjud emas."
+ ],
+ [
+  "У клиента уже есть такой договор — {0}",
+  "This customer already has this contract — {0}",
+  "Mijozda bu shartnoma bor — {0}"
+ ],
+ [
+  "Договор обновлён",
+  "Contract updated",
+  "Shartnoma yangilandi"
+ ],
+ [
+  "Договор добавлен",
+  "Contract added",
+  "Shartnoma qo‘shildi"
+ ],
+ [
+  "Договоры из Gmail",
+  "Contracts from Gmail",
+  "Gmail’dagi shartnomalar"
+ ],
+ [
+  "Поиск в Gmail, например from:example.com has:attachment",
+  "Search Gmail, e.g. from:example.com has:attachment",
+  "Gmail’dan qidiring, masalan from:example.com has:attachment"
+ ],
+ [
+  "Поиск в Gmail",
+  "Search Gmail",
+  "Gmail’dan qidirish"
+ ],
+ [
+  "Найти",
+  "Search",
+  "Qidirish"
+ ],
+ [
+  "Пустой запрос найдёт договоры, соглашения и NDA.",
+  "Leave blank to find contracts, agreements and NDAs.",
+  "Shartnomalar, kelishuvlar va NDA hujjatlarini topish uchun bo‘sh qoldiring."
+ ],
+ [
+  "· открыть в Gmail",
+  "· open in Gmail",
+  "· Gmail’da ochish"
+ ],
+ [
+  "Без темы",
+  "No subject",
+  "Mavzusiz"
+ ],
+ [
+  "Взять текст письма",
+  "Use email text",
+  "Xat matnini olish"
+ ],
+ [
+  "Писем по этому запросу нет. Уточните поиск в Gmail.",
+  "No matching emails. Refine your Gmail search.",
+  "Mos xatlar topilmadi. Gmail qidiruvini aniqlashtiring."
+ ],
+ [
+  "Показать ещё",
+  "Show more",
+  "Yana ko‘rsatish"
+ ],
+ [
+  "Ищем договоры в Gmail…",
+  "Searching Gmail for contracts…",
+  "Gmail’dan shartnomalar qidirilmoqda…"
+ ],
+ [
+  "Загрузка…",
+  "Loading…",
+  "Yuklanmoqda…"
+ ],
+ [
+  "Не найден текст. Откройте письмо в Gmail и проверьте вложения.",
+  "No text found. Open the email in Gmail and check attachments.",
+  "Matn topilmadi. Xatni Gmail’da ochib, ilovalarni tekshiring."
+ ],
+ [
+  "Письмо",
+  "Email",
+  "Xat"
+ ],
+ [
+  "Отправитель связан с другой компанией. Проверьте стороны.",
+  "The sender belongs to another company. Check the parties.",
+  "Yuboruvchi boshqa kompaniyaga bog‘langan. Tomonlarni tekshiring."
+ ],
+ [
+  "Проверьте клиента, найденного по домену.",
+  "Check the customer matched by domain.",
+  "Domen orqali topilgan mijozni tekshiring."
+ ],
+ [
+  "Проверьте клиента и условия.",
+  "Review the customer and terms.",
+  "Mijoz va shartlarni tekshiring."
+ ],
+ [
+  "Показаны первые 100 000 символов.",
+  "Showing the first 100,000 characters.",
+  "Dastlabki 100 000 ta belgi ko‘rsatilgan."
+ ],
+ [
+  "Читаем документ…",
+  "Reading document…",
+  "Hujjat o‘qilmoqda…"
+ ],
+ [
+  "Текст изменился. Выберите файл ещё раз.",
+  "The text changed. Select the file again.",
+  "Matn o‘zgardi. Faylni qayta tanlang."
+ ],
+ [
+  "Загружен файл «{0}». Проверьте реквизиты и ссылку на оригинал.",
+  "Uploaded “{0}”. Review the details and link to the original.",
+  "«{0}» fayli yuklandi. Rekvizitlar va asl nusxaga havolani tekshiring."
+ ],
+ [
+  "Заменить текущий текст содержимым файла? Остальные поля сохранятся.",
+  "Replace the text with the file contents? Other fields will be kept.",
+  "Matn fayl mazmuni bilan almashtirilsinmi? Boshqa maydonlar saqlanadi."
+ ],
+ [
+  "Вставьте текст договора или добавьте файл.",
+  "Paste the contract text or attach a file.",
+  "Shartnoma matnini kiriting yoki fayl qo‘shing."
+ ],
+ [
+  "Извлекаем реквизиты…",
+  "Extracting contract details…",
+  "Rekvizitlar olinmoqda…"
+ ],
+ [
+  "Текст изменился. Запустите разбор ещё раз.",
+  "The text changed. Run the analysis again.",
+  "Matn o‘zgardi. Tahlilni qayta boshlang."
+ ],
+ [
+  "Сверьте с документом — {0}",
+  "Check against the document — {0}",
+  "Hujjat bilan solishtiring — {0}"
+ ],
+ [
+  "В документе указан клиент «{0}».",
+  "The document names “{0}” as the customer.",
+  "Hujjatda mijoz sifatida «{0}» ko‘rsatilgan."
+ ],
+ [
+  "Проверьте реквизиты. Подписание отмечается вручную.",
+  "Review the details. Mark the contract as signed manually.",
+  "Rekvizitlarni tekshiring. Imzolanganini qo‘lda belgilang."
+ ],
+ [
+  "Отменить несохранённые изменения договора?",
+  "Discard unsaved contract changes?",
+  "Shartnomadagi saqlanmagan o‘zgarishlar bekor qilinsinmi?"
+ ],
+ [
+  "Отключить Gmail? Сохранённые договоры останутся в реестре.",
+  "Disconnect Gmail? Saved contracts will remain in the register.",
+  "Gmail uzilsinmi? Saqlangan shartnomalar reyestrda qoladi."
+ ],
+ [
+  "Отключить",
+  "Disconnect",
+  "Uzish"
+ ],
+ [
+  "Gmail отключён",
+  "Gmail disconnected",
+  "Gmail uzildi"
+ ],
+ [
+  "Передать текст договора в OpenAI для заполнения реквизитов?",
+  "Send the contract text to OpenAI to fill in the details?",
+  "Rekvizitlarni to‘ldirish uchun shartnoma matni OpenAI’ga yuborilsinmi?"
+ ],
+ [
+  "Заполнить",
+  "Fill in",
+  "To‘ldirish"
+ ],
+ [
+  "Договор привязан",
+  "Contract linked",
+  "Shartnoma bog‘landi"
+ ],
+ [
+  "Отвязать договор от заказа? Он сохранится в реестре.",
+  "Unlink the contract from the order? It will remain in the register.",
+  "Shartnoma buyurtmadan ajratilsinmi? U reyestrda qoladi."
+ ],
+ [
+  "Договор отвязан",
+  "Contract unlinked",
+  "Shartnoma ajratildi"
+ ],
+ [
+  "Удалить договор «{0}» из реестра? Оригинал останется у вас.",
+  "Delete “{0}” from the register? You will keep the original.",
+  "«{0}» shartnomasi reyestrdan o‘chirilsinmi? Asl nusxa sizda qoladi."
+ ],
+ [
+  "Удалить",
+  "Delete",
+  "O‘chirish"
+ ],
+ [
+  "Договор удалён",
+  "Contract deleted",
+  "Shartnoma o‘chirildi"
+ ],
+ [
+  "Категории",
+  "Categories",
+  "Toifalar"
+ ],
+ [
+  "Локации",
+  "Locations",
+  "Lokatsiyalar"
+ ],
+ [
+  "Текст и файл",
+  "Text and file",
+  "Matn va fayl"
+ ],
+ [
+  "Расчёт",
+  "Estimate",
+  "Hisob-kitob"
+ ],
+ [
+  "Категория, процесс или материал",
+  "Category, process or material",
+  "Toifa, jarayon yoki material"
+ ],
+ [
+  "Локация, город или агент",
+  "Location, city or agent",
+  "Lokatsiya, shahar yoki agent"
+ ],
+ [
+  "Поиск в конструкторе",
+  "Search the order builder",
+  "Buyurtma tuzuvchida qidirish"
+ ],
+ [
+  "Все L1",
+  "All L1 categories",
+  "Barcha L1 toifalari",
+  "Все категории L1"
+ ],
+ [
+  "Фильтр L1",
+  "L1 filter",
+  "L1 filtri"
+ ],
+ [
+  "С локациями",
+  "With locations",
+  "Lokatsiyalari bor"
+ ],
+ [
+  "Зафиксировано больше часов, чем в заказе.",
+  "Locked hours exceed the order total.",
+  "Qulflangan soatlar buyurtma hajmidan oshib ketdi."
+ ],
+ [
+  "Снимите фиксацию хотя бы с одной строки.",
+  "Unlock at least one row.",
+  "Kamida bitta qator qulfini oching."
+ ],
+ [
+  "Не хватает часов для всех строк. Увеличьте объём или снимите фиксацию.",
+  "Too few hours for all rows. Increase the total or unlock some rows.",
+  "Barcha qatorlarga soat yetmaydi. Hajmni oshiring yoki qatorlar qulfini oching."
+ ],
+ [
+  "Для части строк нет вместимости. Задайте их часы вручную или выберите «Поровну».",
+  "Some rows have no capacity. Enter hours manually or choose Equally.",
+  "Ayrim qatorlar uchun sig‘im yo‘q. Soatlarni qo‘lda kiriting yoki teng taqsimlang."
+ ],
+ [
+  "На одну строку можно указать до 1 000 000 ч.",
+  "Enter up to 1,000,000 hours per row.",
+  "Har qatorga 1 000 000 soatgacha kiriting."
+ ],
+ [
+  "Разница с объёмом заказа — {0}",
+  "Difference from order total — {0}",
+  "Buyurtma hajmidan farq — {0}"
+ ],
+ [
+  "Выбирайте категории и локации в конструкторе.",
+  "Select categories and locations in the order builder.",
+  "Buyurtma tuzuvchida toifalar va lokatsiyalarni tanlang."
+ ],
+ [
+  "Задайте общий объём или заполните часы в строках.",
+  "Set the total volume or enter hours per row.",
+  "Umumiy hajmni belgilang yoki qatorlarga soat kiriting."
+ ],
+ [
+  "Часы с замком не меняются при распределении.",
+  "Locked hours stay fixed during allocation.",
+  "Taqsimlashda qulflangan soatlar o‘zgarmaydi."
+ ],
+ [
+  "Доли зависят от вместимости подходящих площадок.",
+  "Shares depend on the capacity of matching sites.",
+  "Ulushlar mos lokatsiyalar sig‘imiga bog‘liq."
+ ],
+ [
+  "Добавить процесс «{0}»",
+  "Add process “{0}”",
+  "«{0}» jarayonini qo‘shish"
+ ],
+ [
+  "{0} устр.",
+  "{0} devices",
+  "{0} ta qurilma"
+ ],
+ [
+  "Нужно найти",
+  "Location needed",
+  "Joy topish kerak"
+ ],
+ [
+  "Убрать · {0}",
+  "Remove · {0}",
+  "Olib tashlash · {0}"
+ ],
+ [
+  "Добавить · {0}",
+  "Add · {0}",
+  "Qo‘shish · {0}"
+ ],
+ [
+  "Локации · {0}",
+  "Locations · {0}",
+  "Lokatsiyalar · {0}"
+ ],
+ [
+  "По этим условиям ничего не найдено. Измените поиск или ограничения заказа.",
+  "No matches. Change the search or order constraints.",
+  "Mos natija yo‘q. Qidiruv yoki buyurtma cheklovlarini o‘zgartiring."
+ ],
+ [
+  "Объедините одинаковые требования.",
+  "Merge duplicate requirements.",
+  "Bir xil talablarni birlashtiring."
+ ],
+ [
+  "Проверьте часы, лимиты и ставку.",
+  "Check hours, limits and rate.",
+  "Soatlar, limitlar va stavkani tekshiring."
+ ],
+ [
+  "· Резерв",
+  "· Backup",
+  "· Zaxira"
+ ],
+ [
+  "· Не хватает",
+  "· Shortfall",
+  "· Yetishmaydi"
+ ],
+ [
+  "Выбрано · {0}",
+  "Selected · {0}",
+  "Tanlandi · {0}"
+ ],
+ [
+  "Сбор с резервом",
+  "Collection including backup",
+  "Zaxira bilan yig‘ish"
+ ],
+ [
+  "Есть строки без объёма. Расчёт по заполненным часам.",
+  "Some rows are blank. Only entered hours are included.",
+  "Ayrim qatorlar bo‘sh. Faqat kiritilgan soatlar hisobga olindi."
+ ],
+ [
+  "Выберите категории или локации для расчёта.",
+  "Select categories or locations to calculate the estimate.",
+  "Hisoblash uchun toifalar yoki lokatsiyalarni tanlang."
+ ],
+ [
+  "Заполните часы по всем требованиям.",
+  "Enter hours for every requirement.",
+  "Har bir talab uchun soat kiriting."
+ ],
+ [
+  "Сначала укажите часы.",
+  "Enter hours first.",
+  "Avval soatlarni kiriting."
+ ],
+ [
+  "В одном заказе до {0} требований.",
+  "An order can contain up to {0} requirements.",
+  "Bitta buyurtmada ko‘pi bilan {0} ta talab bo‘lishi mumkin."
+ ],
+ [
+  "Сообщение Slack",
+  "Slack message",
+  "Slack xabari"
+ ],
+ [
+  "Из выгрузки Slack",
+  "From Slack export",
+  "Slack eksportidan"
+ ],
+ [
+  "Бриф заказа",
+  "Order brief",
+  "Buyurtma brifi"
+ ],
+ [
+  "Добавить бриф",
+  "Add brief",
+  "Brif qo‘shish"
+ ],
+ [
+  "К брифу",
+  "Back to brief",
+  "Brifga qaytish"
+ ],
+ [
+  "Исходник",
+  "Source",
+  "Manba"
+ ],
+ [
+  "Требования клиента",
+  "Customer requirements",
+  "Mijoz talablari"
+ ],
+ [
+  "Выбрать файл",
+  "Choose file",
+  "Faylni tanlash"
+ ],
+ [
+  "Копия для разбора. Исходное сообщение Slack сохранится.",
+  "A copy for analysis. The original Slack message will be kept.",
+  "Tahlil uchun nusxa. Asl Slack xabari saqlanadi."
+ ],
+ [
+  "PDF с текстом, DOCX, XLSX, CSV, TSV, TXT, MD или JSON · до 8 МБ",
+  "Searchable PDF, DOCX, XLSX, CSV, TSV, TXT, MD or JSON · up to 8 MB",
+  "Matnli PDF, DOCX, XLSX, CSV, TSV, TXT, MD yoki JSON · 8 MB gacha"
+ ],
+ [
+  "Разобрать локально",
+  "Analyze locally",
+  "Qurilmada tahlil qilish"
+ ],
+ [
+  "Разобрать через LLM",
+  "Analyze with AI",
+  "AI bilan tahlil qilish",
+  "Разобрать через ИИ"
+ ],
+ [
+  "При выборе LLM текст выше и категории отправятся в OpenAI.",
+  "AI analysis sends the text above and the categories to OpenAI.",
+  "AI tahlilida yuqoridagi matn va toifalar OpenAI’ga yuboriladi.",
+  "Для анализа через ИИ текст выше и категории отправятся в OpenAI."
+ ],
+ [
+  "Локальный разбор работает без сети. Для LLM откройте «Подключения» в главном меню слева.",
+  "Local analysis works offline. To use AI, open Connections in the left menu.",
+  "Qurilmada tahlil internet talab qilmaydi. AI uchun chap menyuda «Ulanishlar»ni oching.",
+  "Локальный разбор работает без сети. Для ИИ откройте «Подключения» в главном меню слева."
+ ],
+ [
+  "Что нужно собрать и какие условия важны для клиента?",
+  "What should be collected and what conditions matter to the customer?",
+  "Nimani yig‘ish kerak va mijoz uchun qaysi shartlar muhim?"
+ ],
+ [
+  "Текст заказа",
+  "Order text",
+  "Buyurtma matni"
+ ],
+ [
+  "Вставьте запрос или перетащите сюда файл Например Клиент — название компании Ремонт авто — 80 ч Перетяжка мебели — 40 ч",
+  "Paste the request or drop a file here. Example — Customer name, auto repair 80 h, furniture reupholstery 40 h",
+  "So‘rovni kiriting yoki faylni shu yerga tashlang. Masalan, mijoz nomi, avtomobil ta’miri 80 soat, mebel qoplamasini almashtirish 40 soat"
+ ],
+ [
+  "Оригинал сохранится отдельно",
+  "The original will be saved separately",
+  "Asl nusxa alohida saqlanadi"
+ ],
+ [
+  "Уточнить часы",
+  "Clarify hours",
+  "Soatlarni aniqlashtirish"
+ ],
+ [
+  "Проверить подбор",
+  "Review matches",
+  "Tanlovni tekshirish"
+ ],
+ [
+  "Добавить категории",
+  "Add categories",
+  "Toifalar qo‘shish"
+ ],
+ [
+  "Добавить строки",
+  "Add rows",
+  "Qatorlar qo‘shish"
+ ],
+ [
+  "Заменить поля и строки",
+  "Replace fields and rows",
+  "Maydon va qatorlarni almashtirish"
+ ],
+ [
+  "Поля заполнены · проверьте заказ",
+  "Fields filled in · review the order",
+  "Maydonlar to‘ldirildi · buyurtmani tekshiring"
+ ],
+ [
+  "Результат разбора",
+  "Analysis results",
+  "Tahlil natijasi"
+ ],
+ [
+  "Эти требования уже есть в заказе.",
+  "These requirements are already in the order.",
+  "Bu talablar buyurtmada bor."
+ ],
+ [
+  "Заменить требования и поля текущего черновика?",
+  "Replace the requirements and fields in this draft?",
+  "Qoralamadagi talab va maydonlar almashtirilsinmi?"
+ ],
+ [
+  "Вставьте текст или выберите файл.",
+  "Paste text or choose a file.",
+  "Matn kiriting yoki fayl tanlang."
+ ],
+ [
+  "Разбираем запрос через LLM…",
+  "Analyzing the request with AI…",
+  "So‘rov AI yordamida tahlil qilinmoqda…",
+  "Разбираем запрос через ИИ…"
+ ],
+ [
+  "Читаем требования…",
+  "Reading requirements…",
+  "Talablar o‘qilmoqda…"
+ ],
+ [
+  "Разобрано через LLM.",
+  "Analyzed with AI.",
+  "AI yordamida tahlil qilindi.",
+  "Разобрано через ИИ."
+ ],
+ [
+  "Разобрано локально.",
+  "Analyzed locally.",
+  "Qurilmada tahlil qilindi."
+ ],
+ [
+  "Не удалось разобрать файл.",
+  "Couldn’t analyze the file.",
+  "Faylni tahlil qilib bo‘lmadi."
+ ],
+ [
+  "Читаем файл…",
+  "Reading file…",
+  "Fayl o‘qilmoqda…"
+ ],
+ [
+  "Файл прочитан. Выберите способ разбора.",
+  "File read. Choose an analysis method.",
+  "Fayl o‘qildi. Tahlil usulini tanlang."
+ ],
+ [
+  "Не удалось прочитать файл.",
+  "Couldn’t read the file.",
+  "Faylni o‘qib bo‘lmadi."
+ ],
+ [
+  "Входящие Slack",
+  "Slack inbox",
+  "Slack xabarlari"
+ ],
+ [
+  "Для примеров внешние подключения недоступны.",
+  "External connections are unavailable in demo mode.",
+  "Namuna rejimida tashqi ulanishlar ishlamaydi."
+ ],
+ [
+  "Запустите локальный сервис из комплекта.",
+  "Start the bundled local service.",
+  "Paketdagi mahalliy xizmatni ishga tushiring."
+ ],
+ [
+  "Нет связи с локальным сервисом. Проверьте, что он запущен.",
+  "Can’t reach the local service. Check that it is running.",
+  "Mahalliy xizmatga ulanib bo‘lmadi. U ishlayotganini tekshiring."
+ ],
+ [
+  "Не удалось выполнить запрос.",
+  "Request failed.",
+  "So‘rovni bajarib bo‘lmadi."
+ ],
+ [
+  "Slack не подключён",
+  "Slack is not connected",
+  "Slack ulanmagan"
+ ],
+ [
+  "Получаем сообщения…",
+  "Fetching messages…",
+  "Xabarlar olinmoqda…"
+ ],
+ [
+  "Повтор через {0} с",
+  "Retrying in {0} s",
+  "{0} soniyadan keyin qayta urinish"
+ ],
+ [
+  "Загрузка истории продолжается",
+  "Loading message history",
+  "Xabarlar tarixi yuklanmoqda"
+ ],
+ [
+  "Обновлено {0}",
+  "Updated {0}",
+  "Yangilandi · {0}"
+ ],
+ [
+  "Ожидаем синхронизацию",
+  "Waiting for sync",
+  "Sinxronlash kutilmoqda"
+ ],
+ [
+  "Запустите сервис из нового комплекта EGOX.",
+  "Start the service from the updated EGOX package.",
+  "Yangi EGOX paketidagi xizmatni ishga tushiring."
+ ],
+ [
+  "Обновить сейчас",
+  "Refresh now",
+  "Hozir yangilash"
+ ],
+ [
+  "Поиск по сообщениям",
+  "Search messages",
+  "Xabarlardan qidirish"
+ ],
+ [
+  "Импорт JSON",
+  "Import JSON",
+  "JSON importi"
+ ],
+ [
+  "Нужна ручная проверка. Откройте текст в конструкторе.",
+  "Manual review needed. Open the text in the order builder.",
+  "Qo‘lda tekshirish kerak. Matnni buyurtma tuzuvchida oching."
+ ],
+ [
+  "Неразбитый остаток распределён поровну для оценки.",
+  "The unallocated balance was split equally for this estimate.",
+  "Hisoblash uchun qolgan hajm teng taqsimlandi."
+ ],
+ [
+  "Есть заказ",
+  "Order created",
+  "Buyurtma bor"
+ ],
+ [
+  "Уточнить запрос",
+  "Clarify request",
+  "So‘rovni aniqlashtirish"
+ ],
+ [
+  "Нужно добрать",
+  "More hours needed",
+  "Yana soat kerak"
+ ],
+ [
+  "Проверить резерв",
+  "Check backup",
+  "Zaxirani tekshirish"
+ ],
+ [
+  "Хватает",
+  "Sufficient",
+  "Yetarli"
+ ],
+ [
+  "Открыть заказ",
+  "Open order",
+  "Buyurtmani ochish"
+ ],
+ [
+  "В конструктор",
+  "Open builder",
+  "Buyurtma tuzuvchini ochish"
+ ],
+ [
+  "Исходное сообщение",
+  "Original message",
+  "Asl xabar"
+ ],
+ [
+  "· Проверьте разбор",
+  "· Review analysis",
+  "· Tahlilni tekshiring"
+ ],
+ [
+  "В Slack",
+  "Open in Slack",
+  "Slack’da ochish"
+ ],
+ [
+  "Пока нет сообщений",
+  "No messages yet",
+  "Hozircha xabarlar yo‘q"
+ ],
+ [
+  "Заявки из Slack",
+  "Requests from Slack",
+  "Slack so‘rovlari"
+ ],
+ [
+  "После синхронизации здесь появятся сообщения выбранных каналов.",
+  "Messages from selected channels will appear here after sync.",
+  "Sinxronlashdan so‘ng tanlangan kanallardagi xabarlar shu yerda ko‘rinadi."
+ ],
+ [
+  "Подключите каналы или импортируйте JSON из Slack, чтобы увидеть, какие часы можно собрать.",
+  "Connect channels or import Slack JSON to estimate available hours.",
+  "Yig‘ish mumkin bo‘lgan soatlarni ko‘rish uchun kanallarni ulang yoki Slack JSON faylini import qiling."
+ ],
+ [
+  "Настройки",
+  "Settings",
+  "Sozlamalar"
+ ],
+ [
+  "Подключить Slack",
+  "Connect Slack",
+  "Slack’ni ulash"
+ ],
+ [
+  "Добрать",
+  "Collect more",
+  "Qo‘shimcha yig‘ish"
+ ],
+ [
+  "Уточнить",
+  "Clarify",
+  "Aniqlashtirish"
+ ],
+ [
+  "По кнопке «Разобрать через LLM» текст выбранного сообщения и категории отправятся в OpenAI.",
+  "Analyze with AI sends the selected message and categories to OpenAI.",
+  "«AI bilan tahlil qilish» bosilganda tanlangan xabar va toifalar OpenAI’ga yuboriladi.",
+  "По кнопке «Разобрать через ИИ» текст выбранного сообщения и категории отправятся в OpenAI."
+ ],
+ [
+  "Нет сообщений по выбранным условиям.",
+  "No messages match these filters.",
+  "Bu filtrlarga mos xabarlar yo‘q."
+ ],
+ [
+  "Дальше",
+  "Next",
+  "Keyingi"
+ ],
+ [
+  "Убрать импорт из входящих",
+  "Remove import from inbox",
+  "Importni kiruvchi xabarlardan olib tashlash"
+ ],
+ [
+  "Из файла · {0} · до закрытия вкладки",
+  "From file · {0} · until the tab closes",
+  "Fayldan · {0} · varaq yopilguncha"
+ ],
+ [
+  "Нужен JSON из Slack с массивом сообщений и полем text.",
+  "Use Slack JSON with a messages array and a text field.",
+  "Xabarlar massivi va text maydoni bor Slack JSON fayli kerak."
+ ],
+ [
+  "Синхронизация запрошена",
+  "Sync requested",
+  "Sinxronlash so‘raldi"
+ ],
+ [
+  "Отключить Slack и удалить кэш сообщений на этом устройстве? Заказы сохранятся.",
+  "Disconnect Slack and clear cached messages on this device? Orders will be kept.",
+  "Slack uzilib, qurilmadagi xabarlar keshi tozalansinmi? Buyurtmalar saqlanadi."
+ ],
+ [
+  "Отключить модель до следующего подключения?",
+  "Disconnect the model until you reconnect it?",
+  "Model qayta ulanguncha uzilsinmi?"
+ ],
+ [
+  "Slack отключён",
+  "Slack disconnected",
+  "Slack uzildi"
+ ],
+ [
+  "OpenAI отключён",
+  "OpenAI disconnected",
+  "OpenAI uzildi"
+ ],
+ [
+  "Разделы заказа",
+  "Order sections",
+  "Buyurtma bo‘limlari"
+ ],
+ [
+  "Покрытие требований",
+  "Requirement coverage",
+  "Talablarning qoplanishi"
+ ],
+ [
+  "Стоимость с учётом резерва",
+  "Cost including backup",
+  "Zaxira bilan xarajat"
+ ],
+ [
+  "Основа {0}, резерв {1}, не хватает {2}",
+  "Primary {0}, backup {1}, shortfall {2}",
+  "Asosiy {0}, zaxira {1}, yetishmaydi {2}"
+ ],
+ [
+  "Открыть заказ «{0}» · {1}",
+  "Open order “{0}” · {1}",
+  "«{0}» buyurtmasini ochish · {1}"
+ ],
+ [
+  "Файл",
+  "File",
+  "Fayl"
+ ],
+ [
+  "Правки",
+  "Changes",
+  "O‘zgarishlar",
+  "Изменения"
+ ],
+ [
+  "Не удалось сохранить черновик. Сохраните копию данных.",
+  "Couldn’t save the draft. Save a copy of your data.",
+  "Qoralama saqlanmadi. Ma’lumotlar nusxasini saqlang."
+ ],
+ [
+  "Добавьте клиента, описание или требования.",
+  "Add a customer, description or requirements.",
+  "Mijoz, tavsif yoki talablar qo‘shing."
+ ],
+ [
+  "Черновик сохранён на этом устройстве. Закрыть конструктор.",
+  "Draft saved on this device. Close the builder.",
+  "Qoralama shu qurilmada saqlandi. Buyurtma tuzuvchini yoping."
+ ],
+ [
+  "Не удалось сохранить черновик. Проверьте свободное место в браузере.",
+  "Couldn’t save draft. Check available browser storage.",
+  "Qoralama saqlanmadi. Brauzerdagi bo‘sh joyni tekshiring."
+ ],
+ [
+  "Не удалось сохранить черновик. Проверьте поля и хранилище браузера.",
+  "Couldn’t save draft. Check the fields and browser storage.",
+  "Qoralama saqlanmadi. Maydonlar va brauzer xotirasini tekshiring."
+ ],
+ [
+  "В черновики",
+  "Move to drafts",
+  "Qoralamalarga"
+ ],
+ [
+  "Сохранить черновик и закрыть",
+  "Save draft and close",
+  "Qoralamani saqlash va yopish"
+ ],
+ [
+  "Этот черновик уже закрыт.",
+  "This draft is already closed.",
+  "Bu qoralama allaqachon yopilgan."
+ ],
+ [
+  "Заказ с тех пор изменился. Открыть правки как отдельный заказ?",
+  "The order has changed. Open your changes as a separate order?",
+  "Buyurtma o‘zgardi. O‘zgarishlar alohida buyurtma sifatida ochilsinmi?"
+ ],
+ [
+  "Открыть копию",
+  "Open copy",
+  "Nusxani ochish"
+ ],
+ [
+  "Проверьте недостающие площадки в базе локаций.",
+  "Check for missing sites in Locations.",
+  "Yetishmayotgan joylarni lokatsiyalar bazasida tekshiring."
+ ],
+ [
+  "Удалить черновик из недавних? Сохранённые заказы останутся в реестре.",
+  "Remove draft from Recent? Saved orders will remain in the register.",
+  "Qoralama oxirgilar ro‘yxatidan o‘chirilsinmi? Saqlangan buyurtmalar reyestrda qoladi."
+ ],
+ [
+  "Удалить черновик",
+  "Delete draft",
+  "Qoralamani o‘chirish"
+ ],
+ [
+  "Черновик удалён",
+  "Draft deleted",
+  "Qoralama o‘chirildi"
+ ],
+ [
+  "Изменения только в этой вкладке.",
+  "Changes are limited to this tab.",
+  "O‘zgarishlar faqat shu varaqda."
+ ],
+ [
+  "Изменения только в этой вкладке. Скачайте копию данных.",
+  "Changes are limited to this tab. Download a copy of the data.",
+  "O‘zgarishlar faqat shu varaqda. Ma’lumotlar nusxasini yuklab oling."
+ ],
+ [
+  "Черновик сохранён в «Недавних»",
+  "Draft saved in Recent",
+  "Qoralama oxirgilar ro‘yxatida saqlandi"
+ ],
+ [
+  "Закрыть конструктор? Несохранённые правки будут потеряны.",
+  "Close the builder? Unsaved changes will be lost.",
+  "Buyurtma tuzuvchi yopilsinmi? Saqlanmagan o‘zgarishlar yo‘qoladi."
+ ],
+ [
+  "Сохранить черновик",
+  "Save draft",
+  "Qoralamani saqlash"
+ ],
+ [
+  "Заказ уже запущен или не взят в работу.",
+  "The order has already started or is still in the queue.",
+  "Buyurtma allaqachon boshlangan yoki hali navbatda."
+ ],
+ [
+  "Назначьте владельца в карточке заказа перед запуском.",
+  "Assign an owner in the order details before starting.",
+  "Boshlashdan oldin buyurtma tafsilotlarida mas’ulni tayinlang.",
+  "Перед запуском назначьте ответственного в карточке заказа."
+ ],
+ [
+  "Укажите даты начала и окончания сбора.",
+  "Enter collection start and end dates.",
+  "Yig‘ish boshlanishi va tugash sanalarini kiriting."
+ ],
+ [
+  "Конец сбора не может быть раньше начала.",
+  "Collection cannot end before it starts.",
+  "Yig‘ish boshlanishidan avval tugashi mumkin emas."
+ ],
+ [
+  "Завершите сбор не позднее срока сдачи заказа.",
+  "Finish collection by the order deadline.",
+  "Yig‘ishni buyurtma muddatigacha yakunlang."
+ ],
+ [
+  "Подтвердите запуск с задачами на проверку или поиск локаций.",
+  "Confirm starting with tasks to verify or find locations.",
+  "Lokatsiyalarni tekshirish yoki qidirish vazifalari bilan boshlashni tasdiqlang."
+ ],
+ [
+  "Проверьте требования и распределение часов в заказе.",
+  "Check order requirements and hour allocation.",
+  "Buyurtma talablari va soatlar taqsimotini tekshiring."
+ ],
+ [
+  "План недоступен",
+  "Plan unavailable",
+  "Reja mavjud emas"
+ ],
+ [
+  "Выберите другой заказ в списке планов.",
+  "Select a different order in the plan list.",
+  "Rejalar ro‘yxatida boshqa buyurtmani tanlang."
+ ],
+ [
+  "Все планы",
+  "All plans",
+  "Barcha rejalar"
+ ],
+ [
+  "Выгрузить план и факт в CSV",
+  "Export plan and actuals to CSV",
+  "Reja va natijalarni CSV formatida yuklab olish"
+ ],
+ [
+  "Распределение по локациям",
+  "Allocation by location",
+  "Lokatsiyalar bo‘yicha taqsimot"
+ ],
+ [
+  "Найти локации",
+  "Find locations",
+  "Lokatsiyalarni topish"
+ ],
+ [
+  "ч/день",
+  "h/day",
+  "soat/kun"
+ ],
+ [
+  "Открыть расчёт",
+  "View estimate",
+  "Hisob-kitobni ochish"
+ ],
+ [
+  "План сбора выполнен",
+  "Collection target reached",
+  "Yig‘ish rejasi bajarildi"
+ ],
+ [
+  "Срок сбора истёк",
+  "Collection deadline passed",
+  "Yig‘ish muddati tugadi"
+ ],
+ [
+  "С начала сбора нужно",
+  "Target since start",
+  "Yig‘ish boshidan kerak"
+ ],
+ [
+  "Нужно",
+  "Required",
+  "Kerak"
+ ],
+ [
+  "Проверить",
+  "Check",
+  "Tekshirish"
+ ],
+ [
+  "Найти локации · {0}",
+  "Find locations · {0}",
+  "Lokatsiyalarni topish · {0}"
+ ],
+ [
+  "На старте",
+  "At launch",
+  "Boshlanishida"
+ ],
+ [
+  "Подбор изменился. Актуальные площадки указаны в заказе.",
+  "Selection changed. See the order for current locations.",
+  "Tanlov o‘zgardi. Hozirgi lokatsiyalar buyurtmada ko‘rsatilgan."
+ ],
+ [
+  "Собрано",
+  "Collected",
+  "Yig‘ildi"
+ ],
+ [
+  "Принято",
+  "Accepted",
+  "Qabul qilindi"
+ ],
+ [
+  "Осталось собрать",
+  "Remaining to collect",
+  "Yig‘ish uchun qoldi"
+ ],
+ [
+  "План и факт",
+  "Plan vs. actual",
+  "Reja va natija"
+ ],
+ [
+  "Ввод факта откроется {0}",
+  "Actuals can be entered from {0}",
+  "Natijalarni {0} dan kiritish mumkin"
+ ],
+ [
+  "Укажите итог с начала сбора по каждому требованию. Принятые часы подтверждает клиент.",
+  "Enter cumulative totals for each requirement. The customer confirms accepted hours.",
+  "Har bir talab bo‘yicha yig‘ish boshidan jami natijani kiriting. Qabul qilingan soatlarni mijoz tasdiqlaydi."
+ ],
+ [
+  "Сохранить факт",
+  "Save actuals",
+  "Natijani saqlash"
+ ],
+ [
+  "Выйти без сохранения фактических часов?",
+  "Leave without saving actual hours?",
+  "Haqiqiy soatlarni saqlamasdan chiqasizmi?"
+ ],
+ [
+  "Выйти без сохранения дат и условий плана?",
+  "Leave without saving plan dates and conditions?",
+  "Reja sanalari va shartlarini saqlamasdan chiqasizmi?"
+ ],
+ [
+  "Учёт часов доступен с начала сбора.",
+  "Hours can be logged once collection starts.",
+  "Yig‘ish boshlanganda soatlarni kiritish mumkin."
+ ],
+ [
+  "Проверьте строки плана.",
+  "Check the plan rows.",
+  "Reja qatorlarini tekshiring."
+ ],
+ [
+  "Укажите число от 0 до 1 000 000 с точностью до сотых часа.",
+  "Enter 0 to 1,000,000 hours with up to two decimal places.",
+  "0 dan 1 000 000 gacha bo‘lgan soatni yuzdan bir aniqlikda kiriting."
+ ],
+ [
+  "Перед возвратом в очередь откройте план и нажмите «Изменить план».",
+  "Open the plan and select Edit plan before returning to the queue.",
+  "Navbatga qaytarishdan oldin rejani oching va «Rejani tahrirlash»ni bosing."
+ ],
+ [
+  "Пришли новые отметки операторов. Обновите данные смены перед сохранением.",
+  "New operator updates received. Refresh the shift before saving.",
+  "Operatorlardan yangi ma’lumotlar keldi. Saqlashdan oldin smenani yangilang."
+ ],
+ [
+  "Данные не изменились",
+  "No changes",
+  "Ma’lumotlar o‘zgarmadi"
+ ],
+ [
+  "Факт обновлён",
+  "Actuals updated",
+  "Natija yangilandi"
+ ],
+ [
+  "План, факт и текущий подбор выгружены в CSV",
+  "Plan, actuals and current selection exported to CSV",
+  "Reja, natija va joriy tanlov CSV formatida yuklab olindi"
+ ],
+ [
+  "Подбор локаций выгружен в CSV",
+  "Location selection exported to CSV",
+  "Lokatsiyalar tanlovi CSV formatida yuklab olindi"
+ ]
+]

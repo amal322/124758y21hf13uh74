@@ -1,12 +1,22 @@
 /* Each L2 at a venue inherits the default collection settings unless the
    local team explicitly specifies different supervision or yield. */
 const modeDefs11={
- high:['Автономный · 5+ ч','Площадка сама ведёт сбор. Одно устройство записывает не менее 5 часов за смену.','zap'],
- short:['Автономный · <5 ч','Площадка сама ведёт сбор. Одно устройство записывает меньше 5 часов за смену.','clock-3'],
- assisted:['С сопровождением','Оператор остаётся на площадке и следит за записью всю смену.','user-round'],
- unknown:['Не указан','Выберите режим по тому, нужно ли оператору оставаться на площадке.','circle-dashed']
+ high:['A · Самостоятельно > 5 ч','Партнёр работает самостоятельно. Одно устройство записывает более 5 часов за смену.','zap'],
+ short:['B · Самостоятельно < 5 ч','Партнёр работает самостоятельно. Одно устройство записывает менее 5 часов за смену.','clock-3'],
+ assisted:['C · С сопровождением','Оператор остаётся на площадке и следит за записью всю смену.','user-round'],
+ unknown:['Не указан','Для самостоятельного сбора укажите часы. Если оператор остаётся на площадке, выберите C.','circle-dashed']
 };
-const modeOptions11=()=>Object.entries(modeDefs11).map(([k,[label]])=>[k,label]);
+// Keep the stored dispatch bands unchanged. In older plans 'high' also
+// covered exactly five hours. That case is independent but has no A/B class.
+const partnerDefs28={...modeDefs11,boundary:['Без класса · ровно 5 ч','Партнёр работает самостоятельно. При ровно 5 часах класс A или B не назначается.','circle-dashed']};
+function partnerClass28(l,i){
+ const mode=modeKey11(l,i);
+ return mode==='high'&&collection19(l,i)?.hours===5?'boundary':mode
+}
+const partnerJob28=j=>j.partnerClass==='boundary'&&j.mode==='high'?partnerDefs28.boundary[0]:
+ j.mode==='high'&&!j.partnerClass?'Самостоятельно · уточнить класс':modeDefs11[j.mode]?.[0]||'Класс не указан';
+const partnerKeys28=['high','short','assisted','boundary','unknown'];
+const modeOptions11=()=>partnerKeys28.map(k=>[k,partnerDefs28[k][0]]);
 const modeBand11=h=>h>=5?'high':'short';
 function validCollection19(c){
  if(!c||typeof c!=='object'||Array.isArray(c))return false;
@@ -43,8 +53,8 @@ function displayMode19(l,l2){
 function modeLabel11(l,l2){
  const i=displayMode19(l,l2);
  if(i==='mixed')return 'По категориям L2';
- const k=modeKey11(l,i);
- return k==='unknown'?'':modeDefs11[k][0]
+ const k=partnerClass28(l,i);
+ return k==='unknown'?'':partnerDefs28[k][0]
 }
 const modeRank11=(l,l2)=>Object.keys(modeDefs11).indexOf(modeKey11(l,l2));
 function modeMetric11(l,l2){
@@ -59,42 +69,43 @@ function modeText11(l,l2){
 function modeBadge11(l,l2){
  const i=displayMode19(l,l2);
  if(i==='mixed')return '<span class="modeTag11" title="'+esc(modeText11(l))+'">'+ico('layers',13)+'<span>По категориям L2</span></span>';
- const k=modeKey11(l,i);
+ const k=partnerClass28(l,i);
  if(k==='unknown')return '';
- const [label,hint,icon]=modeDefs11[k];
- return '<span class="modeTag11 '+k+'" title="'+esc([hint,modeMetric11(l,i)].filter(Boolean).join(' '))+'">'+ico(icon,13)+'<span>'+esc(label)+'</span></span>'
+ const [label,hint,icon]=partnerDefs28[k];
+ return '<span class="modeTag11 '+k+'" title="'+esc([hint,modeMetric11(l,i)].filter(Boolean).join(' · '))+'">'+ico(icon,13)+'<span>'+esc(label)+'</span></span>'
 }
 function modeButton11(l,css,l2){
  const metric=modeMetric11(l,l2);
  const body=modeBadge11(l,l2)||'<span class="modeTag11 unknown">'+ico('circle-dashed',13)+'Не указан</span>';
- return btn('modeEdit11',l.id,'<span>'+body+(metric?'<small>'+esc(metric)+'</small>':'')+'</span>'+(css==='propbtn'?ico('pencil',12):''),css+' modeBtn11','Режим сбора · '+modeText11(l,l2)+' · '+l.name)
+ return btn('modeEdit11',l.id,'<span>'+body+(metric?'<small>'+esc(metric)+'</small>':'')+'</span>'+(css==='propbtn'?ico('pencil',12):''),css+' modeBtn11','Класс партнёра · '+modeText11(l,l2)+' · '+l.name)
 }
 function modeRow19(l,i){
  const base=i==null,c=base?l.collection:l.collectionByL2?.[i];
- const k=c?modeKey11({collection:c}):base?'unknown':'inherit';
- const suffix=base?'':'_'+i,label=base?'Режим сбора':TAX[i][1];
+ const k=c?partnerClass28({collection:c}):base?'unknown':'inherit';
+ const suffix=base?'':'_'+i,label=base?'Класс партнёра':TAX[i][1];
  const choices=base?modeOptions11():[['inherit','Как на локации'],...modeOptions11().filter(([k])=>k!=='unknown')];
  return '<div class="modeFields11 span2"'+(base?'':' data-mode-l2="'+i+'"')+'>'+
- field(esc(label),sel('collectionMode'+suffix,choices,k,undefined,'aria-label="'+esc(base?label:'Режим сбора · '+label)+'"'))+
+ field(esc(label),sel('collectionMode'+suffix,choices,k,undefined,'aria-label="'+esc(base?label:'Класс партнёра · '+label)+'"'))+
  field(base?'Часов на устройство за смену':'Часов на устройство',inp('collectionHours'+suffix,String(c?.hours??'').replace('.',','),k==='inherit'?'Как на локации':'По желанию',
-  'aria-label="Часов на устройство за смену'+(base?'':' · '+esc(label))+'" inputmode="decimal" autocomplete="off" maxlength="8" '+(!c?'disabled':'')))+
- '<small class="modeHint11 span2" aria-live="polite">'+(base?esc(modeDefs11[k][1]):'')+'</small></div>'
+  'aria-label="Часов на устройство за смену'+(base?'':' · '+esc(label))+'" inputmode="decimal" autocomplete="off" maxlength="8" '+(k==='inherit'?'disabled':'')))+
+ '<small class="modeHint11 span2" aria-live="polite">'+(base?esc(partnerDefs28[k][1]):'')+'</small></div>'
 }
 function modeFields11(l){
  const cats=l.cats||[],custom=!!Object.keys(l.collectionByL2||{}).length;
  return modeRow19(l)+'<details class="modeCats19 span2"'+(custom?' open':cats.length<2?' hidden':'')+'>'+
- '<summary>Режим по категориям L2</summary><p>Задайте отличия от общего режима локации. Они применятся к плану и симулятору.</p>'+
+ '<summary>Класс по категориям L2</summary><p>Для отдельных категорий можно изменить класс и часы. План и симулятор учтут эти отличия.</p>'+
  cats.map(i=>modeRow19(l,i)).join('')+'</details>'
 }
 function readMode11(d){
  const k=d.collectionMode;
- if(k==='unknown')return {};
- if(!['assisted','high','short'].includes(k))return {error:'Выберите режим сбора из списка.'};
+ if(!Object.hasOwn(partnerDefs28,k))return {error:'Выберите класс партнёра из списка.'};
  const raw=String(d.collectionHours??'').trim().replace(',','.');
  const hours=raw===''?null:Number(raw);
  if(hours!==null&&(!/^\d{1,2}(?:\.\d{1,2})?$/.test(raw)||hours>24))return {error:'Укажите от 0 до 24 часов за смену, максимум два знака после запятой.'};
+ if(k==='unknown'&&hours===null)return {};
+ if(k==='boundary'&&hours!==5)return {error:'Для этого варианта укажите ровно 5 часов.'};
  const self=k!=='assisted';
- if(self&&hours!==null&&modeBand11(hours)!==k)return {error:'Часы не соответствуют режиму. Уточните среднее или очистите поле часов.'};
+ if(self&&k!=='unknown'&&hours!==null&&hours!==5&&modeBand11(hours)!==k)return {error:'Часы не соответствуют классу. Уточните среднее или очистите поле часов.'};
  return {collection:{type:self?'self':'assisted',hours,band:self&&hours===null?k:''}}
 }
 function readModes19(d,cats,old){
@@ -109,7 +120,7 @@ function readModes19(d,cats,old){
   }
   if(d[key]==='inherit')continue;
   const row=readMode11({collectionMode:d[key],collectionHours:d[hours]});
-  if(!row.collection)return {error:TAX[i][1]+' · '+(row.error||'Выберите режим или «Как на локации».'),field:hours};
+  if(!row.collection)return {error:TAX[i][1]+' · '+(row.error||'Выберите класс или «Как на локации».'),field:hours};
   by[i]=row.collection
  }
  if(Object.keys(by).length)data.collectionByL2=by;
@@ -127,21 +138,28 @@ function modeChanges19(a,b){
   const one=describe(prev,base),two=describe(next,base);
   if(one!==two)changes.push(name+' · '+one+' → '+two)
  }
- compare('Режим сбора',a.collection,b.collection,true);
+ compare('Класс партнёра',a.collection,b.collection,true);
  for(const key of uniq([...Object.keys(a.collectionByL2||{}),...Object.keys(b.collectionByL2||{})]))
   compare(TAX[key][1],a.collectionByL2?.[key],b.collectionByL2?.[key]);
  return changes.join(', ')
 }
 function bindModeRow19(box,select,input,base){
  function sync(event){
-  const text=input.value.trim().replace(',','.');
   const label=$('.modeHint11',box),inherit=select.value==='inherit';
-  input.disabled=select.value==='unknown'||inherit;
   if(!base)input.placeholder=inherit?'Как на локации':'По желанию';
-  if(inherit)input.value='';
-  if(event.target===input&&['high','short'].includes(select.value)&&/^\d{1,2}(?:\.\d{1,2})?$/.test(text)&&+text<=24)select.value=modeBand11(+text);
+  if(event.target===select){
+   if(inherit||select.value==='unknown')input.value='';
+   if(select.value==='boundary')input.value='5';
+   if(['high','short'].includes(select.value)&&Number(input.value.replace(',','.'))===5)input.value=''
+  }
+  const text=input.value.trim().replace(',','.');
+  if(event.target===input&&select.value!=='assisted'&&!inherit){
+   if(/^\d{1,2}(?:\.\d{1,2})?$/.test(text)&&+text<=24)select.value=+text===5?'boundary':modeBand11(+text);
+   if(base&&!text&&select.value==='boundary')select.value='unknown'
+  }
+  input.disabled=inherit;
   const {error}=inherit?{}:readMode11({collectionMode:select.value,collectionHours:text});
-  label.textContent=error||(base?modeDefs11[select.value][1]:'');
+  label.textContent=error||(base||select.value==='boundary'?partnerDefs28[select.value][1]:'');
   label.classList.toggle('modeWarning11',!!error);
   if(error)input.setAttribute('aria-invalid','true');else input.removeAttribute?.('aria-invalid');
  }
@@ -181,7 +199,7 @@ function modeEdit11(key,el){
  if(!l||!anchor)return;
  const form=document.createElement('form');
  form.className='rate5 modeEdit11';
- form.setAttribute('aria-label','Режим сбора · '+l.name);
+ form.setAttribute('aria-label','Класс партнёра · '+l.name);
  form.trigger=el;
  form.innerHTML=modeFields11(l)+'<div class="rate5bottom"><button type="button" class="txt" data-cancel>Отмена</button><button type="submit" class="btn violet">Сохранить</button></div>';
  anchor.after(form);
@@ -195,9 +213,9 @@ function modeEdit11(key,el){
   const changes=modeChanges19(l,data);
   if(!changes)return closeInlineRate();
   applyModes19(l,data);
-  log('loc',l.id,l.name,'Режим сбора изменён',changes);
+  log('loc',l.id,l.name,'Класс партнёра изменён',changes);
   if(f.mode&&!filtered().some(site=>site.id===l.id))f.mode='';
-  groupRows=null;commit('Режим сбора сохранён')
+  groupRows=null;commit('Класс партнёра сохранён')
  });
  form.elements.collectionMode.focus({preventScroll:true});
  form.scrollIntoView({block:'nearest',inline:'nearest'})

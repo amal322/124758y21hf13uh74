@@ -43,7 +43,7 @@ def route(store, method, url, read_json):
         if path == BASE and 'revision' in q:
             _strict(q, 'scope', 'revision')
             rev = _one(q, 'revision')
-            if not re.fullmatch(r'[1-9][0-9]{0,14}', rev):
+            if not re.fullmatch(r'[1-9][0-9]{0,15}', rev):
                 _invalid()
             return store.get(scope, int(rev))
         _strict(q, 'scope')
@@ -74,7 +74,7 @@ def route(store, method, url, read_json):
                 _invalid()
             return store.put_photo(body['key'], body['mime'], blob)
         _strict(body, 'scope', 'expected', 'data')
-        if body['scope'] not in ('live','training') or type(body['expected']) is not int or not 0 <= body['expected'] < 10**15:
+        if body['scope'] not in ('live','training') or type(body['expected']) is not int or not 0 <= body['expected'] < 2**53 - 1:
             _invalid()
         return store.put(body['scope'], body['expected'], body['data'])
     raise WorkspaceError(404, "Метод базы не найден.")

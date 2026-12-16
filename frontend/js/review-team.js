@@ -1,5 +1,5 @@
-/* Individual intervals use the original itinerary. The last arrival starts
-   one shared setup. Assign recorded hours in hundredths as in HR and Payroll. */
+/* Use the original itinerary and never mix personal setup with the crew
+   preparation window. Assign recorded hours in hundredths as in Payroll. */
 function rvTeamRows22(visits,items=[]){
  const rows=new Map(),signals=new Map(),seen=new Set();
  const clock=n=>Number.isInteger(n)&&n>=0&&n<=1440;
@@ -34,7 +34,10 @@ function rvTeamRows22(visits,items=[]){
     if(!x.pid||x.pid===id||['issue','photo','start','done'].includes(x.event?.type))person.alerts.set(x.id,x)
    }
    const warnings=[];
-   const road=pair(depart,arrive),setup=pair(meet,start),time=pair(depart,release);
+   const road=pair(depart,arrive),prep=pair(meet,start),time=pair(depart,release);
+   const own=r.setup25===true?l.setup25:null;
+   const setup=own?own.minutes===null?null:pair(own.start,own.end):prep;
+   if(own?.warning&&!halted)warnings.push(own.warning);
    const attended=clock(depart)||clock(arrive);
    if(!clock(depart)&&(clock(arrive)||closed||j.state==='recording'))warnings.push('Нет отметки выезда');
    if(!clock(arrive)&&(closed||j.state==='recording'))warnings.push('Нет отметки прибытия');
@@ -42,14 +45,14 @@ function rvTeamRows22(visits,items=[]){
    if(closed&&!clock(done))warnings.push('Нет отметки завершения');
    if(halted&&attended&&!clock(release))warnings.push('Неизвестно время отмены');
    if(closed&&units===null)warnings.push('Не указан объём сбора');
-   if(clock(arrive)&&clock(depart)&&!road||clock(start)&&clock(meet)&&!setup||
+   if(clock(arrive)&&clock(depart)&&!road||clock(start)&&clock(meet)&&!prep||
       clock(depart)&&clock(release)&&!time||clock(start)&&clock(done)&&done<start)warnings.push('Нарушен порядок отметок');
    const personal=log.filter(e=>e.personId===id||e.personId===lead&&['start','done','issue','photo'].includes(e.type));
    if(['depart','arrive','start','done'].some(type=>personal.filter(e=>e.type===type).length>1))warnings.push('Повторные отметки');
    const sources=uniq(personal.map(e=>({telegram:'Telegram',manual:'Вручную',demo:'Учебные данные'})[e.source]||'Журнал смены'));
-   person.visits.push({v,date:r.date,leg:l,mobile,meet,start,release,attended,halted,closed,warnings,sources,road,setup,time,
+   person.visits.push({v,date:r.date,leg:l,mobile,meet,start,release,attended,halted,closed,warnings,sources,road,setup,time,own,
     planRoad:pair(original.depart,original.arrive),planSetup:pair(base.start-(base.setup??j.setup),base.start),planTime:pair(original.depart,planEnd),
-    wait:rvMin17(arrive,meet),watch:!mobile?rvMin17(start,done):null,
+    wait:own?own.warning?null:rvMin17(arrive,own.start):rvMin17(arrive,meet),watch:!mobile?rvMin17(start,done):null,
     units:units===null?null:split(units,legs.length,index),quota:lifeNumber8(j.hours)?split(lifeUnits8(j.hours),legs.length,index):null})
   }
  }
@@ -79,15 +82,18 @@ function rvTeamRows22(visits,items=[]){
   row.open=row.alerts.size;
   row.critical=[...row.alerts.values()].filter(x=>x.priority==='bad').length;
   row.road=compare(list,'road','planRoad');
-  row.setup=compare(list,'setup','planSetup');
+  const individual=list.filter(v=>v.own);
+  row.personal25=individual.length;
+  row.setup=compare(individual.length?individual:list,'setup','planSetup');
   row.time=compare(list,'time','planTime');
   row.done=list.filter(v=>v.closed).length;
   row.share=list.some(v=>v.units!==null)?list.reduce((sum,v)=>sum+(v.units??0),0)/100:null;
   row.warn=list.filter(v=>v.warnings.length).length;
   row.orders=uniq(list.map(x=>x.v.r.orderId)).length;
   row.shifts=uniq(list.map(x=>x.date+'-'+shiftNo18(x.v.r))).length;
-  row.arrivals=list.filter(x=>Number.isInteger(x.leg.arrive)&&Number.isInteger(x.leg.original.arrive)).length;
-  row.timely=list.filter(x=>Number.isInteger(x.leg.arrive)&&Number.isInteger(x.leg.original.arrive)&&x.leg.arrive<=x.leg.original.arrive).length;
+  const arrivals=list.filter(x=>x.road&&clock(x.leg.original.arrive));
+  row.arrivals=arrivals.length;
+  row.timely=arrivals.filter(x=>x.leg.arrive<=x.leg.original.arrive).length;
   list.sort((a,b)=>b.date.localeCompare(a.date)||(a.leg.depart??a.leg.original.depart)-(b.leg.depart??b.leg.original.depart))
  }
  return [...rows.values()].sort((a,b)=>b.critical-a.critical||b.open-a.open||b.warn-a.warn||a.name.localeCompare(b.name,'ru'))
@@ -105,21 +111,21 @@ function rvTeamDetail22(row){
  return '<div class="rvtDetail22"><div class="rvtInfo22">'+
   '<span>Прибытия в срок <b>'+(row.arrivals?row.timely+' из '+row.arrivals:'—')+'</b></span>'+
   '<span>Измерено время <b>'+row.time.count+' из '+row.visits.length+'</b></span>'+
+  (row.personal25?'<span>Личных замеров настройки <b>'+row.setup.count+' из '+row.personal25+'</b></span>':'')+
   '<span>Открыто сигналов <b>'+row.open+'</b></span></div>'+
   row.visits.map(x=>{
    const {v,leg}=x,{j,r}=v;
    const kind=x.halted?'Выезд прерван':x.mobile?'Автономно':'С сопровождением';
    const trip=esc(leg.p.from||'Место выезда')+' → '+esc(j.name);
    const phase=!x.attended&&x.halted?'Без выезда':esc(opStates15[j.state]||j.state);
-   const staffed=j.crew.length>1,shared=staffed?' бригады':'';
    return '<article class="rvtTrip22"><div class="rvtHead22"><div><b>'+trip+'</b>'+
     '<small>'+dt(r.date)+' · '+shiftLabel18(r)+' · '+esc(v.order?.name||'Заказ')+' · '+kind+(x.sources.length?' · '+esc(x.sources.join(' · ')):'')+'</small></div>'+
     '<span class="rvTag17">'+phase+'</span>'+rvOpen17(v,'Выезд')+'</div>'+
     '<div class="rvtSplit22">'+
     title('Дорога',actual(x,'road'),times(x,'planRoad',leg.depart,leg.arrive))+
-    title('Настройка'+shared,actual(x,'setup'),times(x,'planSetup',x.meet,x.start))+
+    title(x.own?'Личная настройка':'Подготовка бригады',actual(x,'setup'),times(x,'planSetup',x.own?x.own.start:x.meet,x.own?x.own.end:x.start))+
     title('Всего на выезде',actual(x,'time'),times(x,'planTime',leg.depart,x.attended?x.release:null))+
-    title(x.mobile?'Ожидание бригады':'Сопровождение',rvTeamTime22(x.mobile?x.wait:x.watch),x.mobile?'До настройки':'Во время записи')+
+    title(x.mobile?'Ожидание':'Сопровождение',rvTeamTime22(x.mobile?x.wait:x.watch),x.mobile?'До настройки':'Во время записи')+
     title('Доля сбора',x.units===null?'—':hr7(x.units/100),x.quota===null?'':'План '+hr7(x.quota/100))+
     '</div>'+(x.warnings.length?'<div class="rvtWarn22">'+ico('circle-alert',13)+esc(x.warnings.join(' · '))+'</div>':'')+'</article>'
   }).join('')+'</div>'
@@ -128,12 +134,12 @@ function rvTeam22(visits,items=[]){
  const rows=rvTeamRows22(visits,items),people=new Map((f.demoReview17?[]:db.people||[]).map(p=>[p.id,p]));
  if(!rows.length)return '<div class="rvBlank17">'+ico('users-round',22)+'<b>Нет назначенных операторов</b><small>Выберите другую смену или измените фильтры.</small></div>';
  const cell=(label,value,sub='',cls='')=>'<span class="rvtVal22 '+cls+'"><small>'+label+'</small><b>'+value+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
- const metric=(label,m)=>{
+ const metric=(label,m,tag='')=>{
   const diff=m.delta===null?'':m.delta===0?'По плану':(m.delta>0?'+':'−')+rvTeamTime22(Math.abs(m.delta));
   const hint=m.plan===null?'':m.actual===null?'План '+rvTeamTime22(m.plan):diff;
-  return cell(label,rvTeamTime22(m.actual),hint,m.delta>0?'over':m.delta<0?'under':'')
+  return cell(label,rvTeamTime22(m.actual),[tag,hint].filter(Boolean).join(' · '),m.delta>0?'over':m.delta<0?'under':'')
  };
- return '<section class="rvt22"><div class="rvtLegend22">Факт и отклонение от плана по выездам с отметками. Прочерк означает, что замера нет.</div>'+
+ return '<section class="rvt22"><div class="rvtLegend22">Суммарное время и отклонение от исходного плана по выездам с отметками. Прочерк означает, что замера нет.</div>'+
   '<div class="rvtGrid22 rvtLabels22"><span>Оператор</span><span>Завершено</span><span>Дорога</span><span>Настройка</span><span>Всё время</span><span>Доля сбора</span><span>Сигналы</span><span></span></div>'+
   rows.map(row=>{
    const expanded=f.rvMember22===row.id;
@@ -141,12 +147,12 @@ function rvTeam22(visits,items=[]){
    return btn('rv22Member',row.id,
     '<span class="rvtName22">'+avatar20(person,30)+'<span><b>'+label+'</b><small>'+count(row.orders,'заказ','заказа','заказов')+' · '+count(row.shifts,'смена','смены','смен')+'</small></span></span>'+
     cell('Завершено',row.done+' из '+row.visits.length,row.warn?'Сверить · '+row.warn:'',row.warn?'over':'')+
-    metric('Дорога',row.road)+metric('Настройка',row.setup)+metric('Всё время',row.time)+
+    metric('Дорога',row.road)+metric('Настройка',row.setup,row.personal25?'Личная':'Бригада')+metric('Всё время',row.time)+
     cell('Доля сбора',row.share===null?'—':hr7(row.share))+
     '<span class="rvtAlerts22 '+(row.critical?'critical':row.open?'active':'')+'">'+(row.open?ico('bell',12):'')+row.open+'</span>'+
     ico(expanded?'chevron-down':'chevron-right',14),'rvtGrid22 rvtButton22','Выезды · '+row.name,'aria-expanded="'+expanded+'"')+
     (expanded?rvTeamDetail22(row):'')
   }).join('')+
-  '<div class="rvtLegend22">Настройка общая для бригады и начинается после прибытия всех участников. Для автономного сбора время оператора заканчивается на старте записи, для сопровождения — по завершении. Собранные часы делятся поровну между участниками.</div></section>'
+  '<div class="rvtLegend22">Личная настройка учитывается по двум отметкам оператора. Если в периоде есть такие смены, общая подготовка из прежних смен видна только в деталях. Время на автономном выезде заканчивается при запуске записи, с сопровождением — при её завершении. Часы сбора делятся поровну между участниками.</div></section>'
 }
 

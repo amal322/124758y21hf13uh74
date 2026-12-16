@@ -3,7 +3,7 @@
 const providers13=[
  {id:'gmail',name:'Gmail',auth:'Google OAuth',icon:'lock-keyhole',desc:'Поиск договоров в письмах и импорт выбранных вложений.',group:'Почта'},
  {id:'slack',name:'Slack',auth:'Bot Token',icon:'key-round',desc:'Заявки из каналов с разбивкой по категориям и часам.',group:'Сообщения'},
- {id:'telegram',name:'Telegram',auth:'Bot Token',icon:'key-round',desc:'Маршруты операторов, фото с площадки и статусы смены.',group:'Сообщения'},
+ {id:'telegram',name:'Telegram',auth:'Bot Token',icon:'key-round',desc:'Задачи сотрудников, маршруты, фото и отметки выездов.',group:'Сообщения'},
  {id:'openai',name:'OpenAI',auth:'API Key',icon:'key-round',desc:'Разбор заказов, оценка рисков и подбор замены при сбоях.',group:'Модели'}
 ];
 if(typeof modelTasks10!=='undefined'&&!modelTasks10.some(([key])=>key==='dispatch'))modelTasks10.push(['dispatch','Замены и анализ смен']);
@@ -35,7 +35,7 @@ function connStatus13(id){
  return active13(id)?dot13('Подключено','ok'):dot13('Не подключено')
 }
 function connEnv13(id){
- if(typeof isTraining16==='function'&&isTraining16())return '<div class="cnEnv13"><div><b>Учебная база</b><p>В этом режиме внешние сервисы отключены. Для настройки перейдите в рабочую базу.</p></div>'+btn('training16Toggle','','Рабочая база','btn')+'</div>';
+ if(typeof isTraining16==='function'&&isTraining16())return '<div class="cnEnv13"><div><b>Пример смены</b><p>Внешние сервисы недоступны для примеров.</p></div></div>';
  if(integr8.available&&!apiErr8)return '';
  return '<div class="cnEnv13">'+ico('monitor-smartphone',17)+'<div><b>'+(integr8.available?'Связь с сервисом прервана':'Локальный запуск')+'</b>'+
  '<p>Для авторизации запустите '+(typeof navigator!=='undefined'&&/Win/.test(navigator.platform)?'Start.bat':'Start.command на Mac или Start.bat на Windows')+' из архива.</p></div>'+
@@ -44,7 +44,7 @@ function connEnv13(id){
 function connOverview13(){
  const n=providers13.filter(p=>active13(p.id)).length;
  const set=providers13.filter(p=>!f.linked13||active13(p.id));
- return header('Подключения',providers13.length,null,'<div class="cnLocal13">'+(integr8.available&&!apiErr8?dot13('Сервис запущен','ok'):dot13(integr8.available?'Связь прервана':'Автономный режим'))+'</div>')+
+ return header('Сервисы',providers13.length,null,'<div class="cnLocal13">'+(integr8.available&&!apiErr8?dot13('Сервис запущен','ok'):dot13(integr8.available?'Связь прервана':'Автономный режим'))+'</div>')+
  '<div class="bodyScroll cnScroll13"><section class="cnMain13"><div class="cnFilter13">'+
  [['','Все',providers13.length],['on','Подключённые',n]].map(([key,label,size])=>btn('conn13Filter',key,label+'<span class="ncount">'+size+'</span>','pill '+(key===(f.linked13||'')?'on':''),'','aria-pressed="'+(key===(f.linked13||''))+'"')).join('')+'</div>'+
  (set.length?'<div class="cnGrid13">'+set.map(p=>'<article class="cnCard13"><div class="cnTop13"><span class="cnBrand13">'+brand13(p.id)+'</span>'+connStatus13(p.id)+'</div><h2>'+p.name+'</h2><p>'+p.desc+'</p>'+

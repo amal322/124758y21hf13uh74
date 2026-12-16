@@ -103,10 +103,8 @@ function trainingDb16(){
  return data
 }
 
-// The mode is fixed for one document lifetime. An edited hash alone must
-// never enable a connector or change the persistence target of an open form.
-// Keep training resets local to the selected workspace. A reset is also
-// a boundary for previous versions of that database and its preferences.
+// Retain legacy fixture isolation for offline tests and validation of backups.
+// Startup only reads the original live key, even for an old bookmarked URL.
 function previousStorage19(training,suffix){
  if(training&&localStorage.getItem(trainingKey16+'-reset17'))return null;
  for(const version of [16,15,14,13,12,11,10]){
@@ -118,65 +116,13 @@ function previousStorage19(training,suffix){
  return null
 }
 function trainingMode16(){return KEY===trainingKey16}
-function initialize16(){
- if(typeof location==='undefined'||typeof location.hash!=='string')return;
- const route=location.hash;
- const training=route==='#training'||(!hadWorkspace16&&(!route||route==='#planning'||route==='#hr'||route==='#payroll'||route==='#reviews'));
- if(training){
-  KEY=trainingKey16;pref=KEY+'-view';readError=false;storable=true;
-  db=trainingPayroll21(trainingTeam20(trainingDb16()));prefs=defaultPrefs();
-  try{
-   const raw=onCloud23?null:localStorage.getItem(KEY)||previousStorage19(true,'');
-   if(raw){
-    const previous=normalize(JSON.parse(raw));
-    if(previous?.training16!==true||!valid(previous))throw Error('data');
-    db=previous
-   }
-  }catch{readError=true;storable=false}
-  try{
-   const stored=JSON.parse(localStorage.getItem(pref)||previousStorage19(true,'-view')||'null');
-   if(stored)prefs=sanePrefs(stored)
-  }catch{}
- }
- restoreRegistry23(training)
-}
-function restoreRegistry23(training){
- // The registry initializes before the startup route. Keep its layout local
- // to the chosen database as well, including the preceding workspace version.
+function sample25(){return tasksSeed25(financeSeed25(trainingPayroll21(trainingTeam20(trainingDb16()))))}
+function restoreRegistry23(){
  if(typeof registerPrefs9!=='undefined'){
-  if(training)Object.assign(registerPrefs9,{mode:'list',sort:''});
   try{
    const settings=JSON.parse(localStorage.getItem(pref+'-registry9')||
-    previousStorage19(training,'-view-registry9')||(!training&&localStorage.getItem('egox.network.01-9-view-registry9'))||'null');
+    previousStorage19(false,'-view-registry9')||localStorage.getItem('egox.network.01-9-view-registry9')||'null');
    if(settings)Object.assign(registerPrefs9,{mode:settings.mode==='board'?'board':'list',sort:['due','gap','volume','name'].includes(settings.sort)?settings.sort:''})
   }catch{}
  }
 }
-function trainingAction16(a,k,el){
- const training=trainingMode16();
- if(a==='training16Toggle'){
-  const switchMode=()=>{location.hash=training?'#workspace':'#training';location.reload()};
-  if(!storable)return askInline('При переключении страницы изменения, которые остались только в этой вкладке, будут потеряны. Сначала можно скачать резервную копию.','Переключить без сохранения',switchMode,'discard');
-  return switchMode()
- }
- if(a!=='training16Reset'||!training)return;
- return askInline('Учебные заказы, смены и отметки будут заменены исходным примером. Рабочая база останется без изменений.',
-  'Сбросить учебную базу',()=>{
-   if(!trainingMode16())return;
-   if(onServer23){
-    const fresh=trainingPayroll21(trainingTeam20(trainingDb16()));
-    return replace23({db:fresh,reviews:{entries:{}}})
-   }
-   try{
-    localStorage.setItem(trainingKey16+'-reset17','1');
-    localStorage.removeItem(trainingKey16+'-reviews17');
-    localStorage.removeItem(trainingKey16);
-    localStorage.removeItem(trainingKey16+'-view');
-    localStorage.removeItem(trainingKey16+'-view-registry9')
-   }catch{
-    if(storable)return toast('Не удалось сбросить учебную базу. Проверьте доступ к хранилищу.')
-   }
-   location.hash='#training';location.reload()
-  },'replace')
-}
-

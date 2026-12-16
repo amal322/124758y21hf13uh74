@@ -54,6 +54,7 @@ function planCrew13(o,p,openOnly=true){
    }
    const row=sites.get(s.id);
    const cats=planModeCats19(l,line.r||o.requirements?.[index],o.maxRate);
+   row.classes=uniq([...(row.classes||[]),...(cats.length?cats.map(k=>partnerClass28(l,k)):['unknown'])]);
    row.modes=uniq([...row.modes,...(cats.length?cats.map(k=>modeKey11(l,k)):['unknown'])]);
    // Count a shared crew only once. Budget a full shift if any open
    // requirement needs it, even when the first one is autonomous.
@@ -83,14 +84,14 @@ function planUsage11(o,p){
  const shown=(n,missing)=>n==null||(!n&&missing)?'Уточнить':(missing?'от ':'')+number(n);
  const supervised=c.rows.some(x=>x.mode==='assisted');
  const row=x=>'<div class="crewLine13" role="row"><span role="rowheader">'+esc(x.name)+'<small>'+hr7(x.units/100)+' по плану'+(x.reserve?' · <em class="reserve7">Резерв</em>':'')+'</small></span>'+
-  '<span role="cell">'+esc(x.size||'Не указано')+'</span><span role="cell" class="'+x.mode+'">'+x.modes.map(k=>esc(modeDefs11[k][0])).join('<br>')+'</span>'+
+  '<span role="cell">'+esc(x.size||'Не указано')+'</span><span role="cell" class="'+x.mode+'">'+x.classes.map(k=>esc(partnerDefs28[k][0])).join('<br>')+'</span>'+
   '<b role="cell">'+shown(x.crew)+'</b><b role="cell">'+shown(x.shift)+'</b></div>';
  return '<details class="planModes11"'+(!done&&c.rows.length<=5&&(supervised||c.launch)?' open':'')+'><summary>'+
   ico('users',14)+'Наши операторы'+(done?' · Стартовый план':'')+
   '<span>Одновременный выезд <b>'+shown(c.launch,c.sizeUnknown)+'</b></span>'+
   '<span>Из них на всю смену <b>'+shown(c.shift,c.shiftUnknown)+'</b></span></summary>'+
   '<div role="table" aria-label="Наши операторы по локациям"><div class="crewLine13 crewHead13" role="row">'+
-  ['Локация','Помещение','Режим сбора','Выезд','Вся смена'].map(label=>'<span role="columnheader">'+label+'</span>').join('')+'</div>'+
+  ['Локация','Помещение','Класс партнёра','Выезд','Вся смена'].map(label=>'<span role="columnheader">'+label+'</span>').join('')+'</div>'+
   c.rows.map(row).join('')+'</div>'+
   (supervised?'<p>Оператор нужен на всю смену только при сборе с постоянным наблюдением.</p>':'')+
   '<p>Каждая локация с выделенными часами учтена один раз, включая резерв. '+
@@ -106,7 +107,7 @@ function planSide11(){
  return start+opSide15()+planStages11.map(([key,label,icon])=>{
   const ls=rows.filter(r=>r.stage===key);
   return ls.length?navsection('pl'+key,label+' · '+ls.length,ls.map(({o,late})=>
-   btn('ordToPlan',o.id,ico(late?'calendar-clock':icon,15,late?'late7':'')+'<span class="clip">'+esc(o.name)+'</span>',
+   btn('ordToPlan',o.id,ico(late?'calendar-clock':icon,15,late?'late7':'')+'<span class="clip" translate="no">'+esc(o.name)+'</span>',
      'navline '+(o.id===f.orderId&&!['scenario','night'].includes(f.opTab)?'sel':''),o.name+(o.owner?' · '+o.owner:''))).join('')):''
  }).join('')+dailySide15()
 }
@@ -131,7 +132,7 @@ function planList11(rows){
  const hd=['Заказ','Этап','Владелец','Срок','Собрано','Принято','Выполнение',''];
  return '<div class="pvList11"><div class="pvRow11 hd">'+hd.map(t=>'<span>'+t+'</span>').join('')+'</div>'+rows.map(r=>{
  const {o,t}=r;
- return btn('ordToPlan',o.id,'<span class="pvTitle11"><b class="clip">'+esc(o.name)+'</b><small class="clip">'+esc(ordRegion(o))+' · '+hr7(t.target)+'</small></span>'+
+ return btn('ordToPlan',o.id,'<span class="pvTitle11"><b class="clip" translate="no">'+esc(o.name)+'</b><small class="clip">'+esc(ordRegion(o))+' · '+hr7(t.target)+'</small></span>'+
   planStageView11(r)+regOwner9(o)+planTime11(r)+'<span class="pvFact11" data-label="Собрано">'+(o.plan?hr7(t.collected):'—')+'</span>'+
   '<span class="pvFact11" data-label="Принято">'+(o.plan?hr7(t.accepted):'—')+'</span><span class="pvProgress11">'+planProgress11(r)+'</span>'+ico('chevron-right',14),
   'pvRow11 tr',planBrief11(r))
@@ -176,7 +177,7 @@ function planGantt11(rows){
   const due=deadline&&deadline>=first&&deadline<=last?'<i class="pvDue11'+(r.late?' late':'')+'" style="grid-column:'+monthDay(deadline)+'"></i>':'';
   const jump=bar||due?'':!r.end?'<span class="pvOutside11">Выбрать даты</span>':
      '<span class="pvOutside11">'+(r.end<first?'← '+dt(r.end):dt(from||r.end)+' →')+'</span>';
-  return btn('ordToPlan',o.id,'<span class="pvTitle11"><b class="clip">'+esc(o.name)+'</b><small>'+title+'</small></span>'+
+  return btn('ordToPlan',o.id,'<span class="pvTitle11"><b class="clip" translate="no">'+esc(o.name)+'</b><small>'+title+'</small></span>'+
    '<span class="pvDayGrid11">'+bar+due+jump+'</span>','pvTimeRow11',planBrief11(r))
  }).join('');
  return heading+'<div class="pvTimeWrap11"><div class="pvTime11" style="--days:'+n+';min-width:'+(230+n*23)+'px">'+
@@ -206,8 +207,8 @@ function planner11(){
  if(o&&['review','active'].includes(o.stage))return flowPage16(o);
  if(o)return planningView9(o);
  const n=planOrders11().length;
- if(!n)return header('Планирование',0)+'<div class="bodyScroll pvEmpty11">'+empty('Планов пока нет','Возьмите заказ в работу или откройте учебную базу с заполненными площадками и командой.',btn('training16Toggle','','Учебная база','btn violet')+btn('op15Demo','',ico('chart-gantt',14)+'Пример смены','btn'),'calendar-range')+'</div>';
- return header('Планирование',n,null,'<label class="pvSearch11">'+ico('search',14)+inp('plSearch11',f.plSearch||'','Заказ или владелец','id="plSearch11" type="search" aria-label="Поиск планов" maxlength="180"')+'</label>')+
+ if(!n)return header('Планы смен',0)+'<div class="bodyScroll pvEmpty11">'+empty('Планов пока нет','Откройте заказ и возьмите его в работу. Здесь можно будет рассчитать смену и назначить операторов.',btn('go','orders','Открыть заказы','btn violet')+btn('op15Demo','',ico('chart-gantt',14)+'Пример смены','btn'),'calendar-range')+'</div>';
+ return header('Планы смен',n,null,'<label class="pvSearch11">'+ico('search',14)+inp('plSearch11',f.plSearch||'','Заказ или владелец','id="plSearch11" type="search" aria-label="Поиск планов" maxlength="180"')+'</label>')+
   '<div id="pvContent11">'+planTable11()+'</div>'
 }
 document.addEventListener('input',e=>{

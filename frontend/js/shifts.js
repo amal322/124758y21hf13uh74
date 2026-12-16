@@ -1,9 +1,9 @@
 /* Shift records live alongside orders. The order's original launch split stays
    immutable; day assignments are an operational journal with a separate baseline. */
 const opDefaults15={greenReserve:1,yellowReserve:3,smallCrew:1,mediumCrew:1,largeCrew:2,devices:50,setup:5,speed:25,factor:1.3,buffer:5,baseId:'',start:480,end:1080,wage:4,kmRate:0.3,yieldPct:90,target:0,team:[]};
-const opTypes15=['depart','arrive','photo','start','issue','done'];
+const opTypes15=['depart','arrive','setupStart','setupEnd','photo','start','issue','done'];
 const opStates15={planned:'К выезду',enroute:'В пути',arrived:'На месте',ready:'Фото принято',recording:'Идёт запись',issue:'Проблема',done:'Завершено',cancelled:'Снято'};
-const opLabels15={depart:'Выезд',arrive:'На месте',photo:'Фото',start:'Начало записи',issue:'Проблема',done:'Завершение'};
+const opLabels15={depart:'Выезд',arrive:'На месте',setupStart:'Начало настройки',setupEnd:'Настройка завершена',photo:'Фото',start:'Начало записи',issue:'Проблема',done:'Завершение'};
 const opNum15=n=>Number.isFinite(n)&&n>=0&&n<=1e9;
 const opId15=s=>typeof s==='string'&&/^[a-zA-Z0-9._:-]{1,180}$/.test(s);
 const opStrings15=a=>Array.isArray(a)&&a.every(v=>typeof v==='string');
@@ -31,6 +31,36 @@ function opValidCfg15(c){
  return !!c&&(c.shift18===undefined||[1,2].includes(c.shift18))&&logicValid15({...logicInitial15.values,...Object.fromEntries(Object.keys(logicDefs15).filter(k=>k in c).map(k=>[k,c[k]]))})&&opStrings15(c.team)&&c.team.every(opId15)&&typeof c.baseId==='string'&&Number.isInteger(c.start)&&Number.isInteger(c.end)&&c.start>=0&&c.start<c.end&&c.end<=1440&&
   Object.entries(opNumRules15).every(([key,[,lo,hi,step]])=>Number.isFinite(c[key])&&c[key]>=lo&&c[key]<=hi&&(step!==1||Number.isInteger(c[key])))
 }
+// New shifts track each operator's own setup interval. Legacy shifts may
+// have a photo without these marks and must keep their original workflow.
+const opIsSetup25=type=>type==='setupStart'||type==='setupEnd';
+function validSetupLog25(r){
+ if(r.setup25===undefined)return !r.events.some(e=>opIsSetup25(e.type));
+ if(r.setup25!==true)return false;
+ const jobs=new Map(r.jobs.map(j=>[j.id,{j,people:new Map(),started:false,latest:-1}]));
+ for(const e of r.events){
+  const lane=jobs.get(e.jobId),lead=e.personId===lane.j.crew[0].personId;
+  const person=lane.people.get(e.personId)||{step:'depart',at:-1};
+  if(e.minute<person.at)return false;
+  if(e.type!=='issue'){
+   if(e.type!==person.step||(!lead&&['photo','start','done'].includes(e.type)))return false;
+   if(lane.started&&e.type!=='done'||e.type==='photo'&&!e.photo)return false;
+   if(e.type==='start'){
+    if(e.minute<lane.latest)return false;
+    lane.started=true
+   }
+   person.step=({depart:'arrive',arrive:'setupStart',setupStart:'setupEnd',setupEnd:'photo',photo:'start',start:'done'})[e.type]
+  }else if(!lead||lane.started)return false;
+  person.at=e.minute;lane.people.set(e.personId,person);lane.latest=Math.max(lane.latest,e.minute)
+ }
+ for(const {j,people} of jobs.values()){
+  if(!opActive15(j))continue;
+  const lead=people.get(j.crew[0].personId);
+  const state=lead?({depart:'planned',arrive:'enroute',setupStart:'arrived',setupEnd:'arrived',photo:'arrived',start:'ready',done:'recording'})[lead.step]||'done':'planned';
+  if(j.state!==state)return false
+ }
+ return true
+}
 function validRuns15(x){
  if(!logicLogValid15(x))return false;
  if(typeof validScenarios15==='function'&&!validScenarios15(x))return false;
@@ -43,7 +73,8 @@ function validRuns15(x){
   const clock=t=>Number.isInteger(t)&&t>=0&&t<=1440;
   if(!Number.isSafeInteger(r.rev)||r.rev<0||![r.target,r.hours,r.devices,r.available,r.unfilled].every(opNum15)||r.logicVersion!==undefined&&(!Number.isSafeInteger(r.logicVersion)||r.logicVersion<1))return false;
   const check=j=>opId15(j.id)&&opId15(j.siteId)&&typeof j.name==='string'&&Object.hasOwn(opStates15,j.state)&&Number.isInteger(j.line)&&!!o.plan.lines[j.line]&&
-   ['green','yellow'].includes(j.status)&&Object.hasOwn(modeDefs11,j.mode)&&opStrings15(j.blockers)&&opStrings15(j.issues)&&
+   ['green','yellow'].includes(j.status)&&Object.hasOwn(modeDefs11,j.mode)&&
+   (j.partnerClass===undefined||j.partnerClass===j.mode||j.mode==='high'&&j.partnerClass==='boundary')&&opStrings15(j.blockers)&&opStrings15(j.issues)&&
    [j.start,j.end,j.setup].every(clock)&&j.start>=j.setup&&j.end>=j.start&&typeof j.process==='string'&&
    [j.hours,j.devices,j.rate,j.actual].every(opNum15)&&Number.isInteger(j.devices)&&j.actual<=j.hours&&
    Array.isArray(j.crew)&&j.crew.length&&j.crew.every(p=>opId15(p.personId)&&typeof p.name==='string'&&typeof p.from==='string'&&[p.arrive,p.depart,p.free].every(clock)&&p.depart<=p.arrive&&p.arrive<=j.start&&p.free>=j.start&&p.free<=j.end&&opNum15(p.km)&&opNum15(p.rate)&&(p.projectedFree===undefined||opNum15(p.projectedFree)))&&
@@ -51,7 +82,7 @@ function validRuns15(x){
   if(r.earlier15!==undefined&&(!Array.isArray(r.earlier15)||!r.earlier15.every(h=>Number.isSafeInteger(h.at)&&h.at>=0&&h.at<8640000000000000&&Number.isSafeInteger(h.logicVersion)&&Array.isArray(h.jobs)&&h.jobs.every(check))))return false;
   if(r.rejected15!==undefined&&(!Array.isArray(r.rejected15)||!r.rejected15.every(x=>opId15(x.id)&&Number.isFinite(x.at)&&typeof x.reason==='string')))return false;
   if(!r.jobs.every(check)||!r.baseline.every(check)||new Set(r.jobs.map(j=>j.id)).size!==r.jobs.length)return false;
-  return new Set(r.events.map(e=>e.id)).size===r.events.length&&r.events.every(e=>opId15(e.id)&&e.scope===r.id&&r.jobs.some(j=>j.id===e.jobId&&j.crew.some(p=>p.personId===e.personId))&&opTypes15.includes(e.type)&&Number.isFinite(e.at)&&clock(e.minute)&&e.minute<1440&&(e.type!=='done'||lifeNumber8(e.hours))&&(e.type!=='issue'||Number.isInteger(e.free)&&e.free>0&&opNum15(e.moved))&&(!e.photo||typeof e.photo==='string'))
+  return new Set(r.events.map(e=>e.id)).size===r.events.length&&r.events.every(e=>opId15(e.id)&&e.scope===r.id&&r.jobs.some(j=>j.id===e.jobId&&j.crew.some(p=>p.personId===e.personId))&&opTypes15.includes(e.type)&&Number.isFinite(e.at)&&clock(e.minute)&&e.minute<1440&&(e.type!=='done'||lifeNumber8(e.hours))&&(e.type!=='issue'||Number.isInteger(e.free)&&e.free>0&&opNum15(e.moved))&&(!e.photo||typeof e.photo==='string'))&&validSetupLog25(r)
  })
 }
 function opDate15(o){
@@ -165,7 +196,7 @@ function withDemo15(fn){
  const real=db;
  opDemoDb15??=makeDemo15();db=opDemoDb15;
  try{
-  if(!db.runs15.length)opStore15(opPreview15(db.orders[0],db.orders[0].plan.start,{...opDefaults15,overrides16:[{siteId:'example0',people:[],priority:'high'}]}));
+  if(!db.runs15.length)opStore15({...opPreview15(db.orders[0],db.orders[0].plan.start,{...opDefaults15,overrides16:[{siteId:'example0',people:[],priority:'high'}]}),setup25:true});
   return fn(db.orders[0],db.runs15[0])
  }finally{db=real}
 }

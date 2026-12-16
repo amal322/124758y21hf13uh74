@@ -30,7 +30,7 @@ function treeRows12(){
   const description=[o.name,label,meta].filter(Boolean).join(' · ');
   const duplicate=occurrences.get(o.name)>1;
   return btn('ordOpen',o.id,ico(icon,14,'s12Stage '+stage)+
-   '<span class="s12Text"><span class="clip">'+esc(o.name)+'</span>'+
+   '<span class="s12Text"><span class="clip" translate="no">'+esc(o.name)+'</span>'+
    (duplicate?'<small class="clip">'+esc(meta||label)+'</small>':'')+'</span>',
    'navline s12Order'+(active?' sel':''),description,active?'aria-current="page"':'')
  }).join('')

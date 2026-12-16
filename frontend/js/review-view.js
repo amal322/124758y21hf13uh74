@@ -1,7 +1,7 @@
 /* The five views share the same shift scope. Inbox-specific filters do
    not hide a shift in the timeline, personnel view or audit trail. */
 const rvBtn22=(a,k,icon,label,c='txt',title='')=>btn(a,k,(icon?ico(icon,14):'')+'<span>'+esc(label)+'</span>',c,title||label);
-const rvWords22={time:'clock-alert',volume:'chart-no-axes-combined',reserve:'shield-alert',route:'route',telegram:'send-horizontal'};
+const rvWords22={time:'clock-alert',marks:'clock',volume:'chart-no-axes-combined',reserve:'shield-alert',route:'route',telegram:'send-horizontal'};
 function rvSelect22(key,label,options){
  const values=new Map(options.filter(v=>v[0]));
  if(f[key]&&!values.has(f[key]))values.set(f[key],'Нет в выборке');
@@ -64,6 +64,10 @@ function rvInsight22(x){
  }else if(x.category22==='volume'){
   cells=box('План выезда',hr7(j.hours))+box('Факт',j.state==='done'?hr7(j.actual):'—')+
    box('Осталось',j.state==='done'?hr7(Math.max(0,lifeUnits8(j.hours)-lifeUnits8(j.actual))/100):'—')
+ }else if(x.personal25){
+  const s=t.legs.find(l=>l.p.personId===x.pid)?.setup25;
+  cells=box('Начало настройки',rvClock17(s?.start))+box('Окончание',rvClock17(s?.end))+
+    box('План → факт',(t.setupPlan??'—')+' → '+(s?.minutes??'—')+' мин')
  }else if(x.category22==='time'&&e&&['arrive','start'].includes(e.type)){
   const l=t.legs.find(l=>l.p.personId===e.personId),road=e.type==='arrive';
   const plan=road?l?.plan:t.setupPlan,actual=road?l?.road:t.setup;
@@ -77,15 +81,16 @@ function rvLog22(x){
  if(!list.length)return '';
  const ops=list.slice().sort((a,b)=>a.minute-b.minute);
  return '<section class="rcSection22"><h3>Ход выезда</h3><div class="rcPath22">'+ops.map(e=>{
-  const name=rvWho17(x.visit,e.personId),ev=rvEvent17(e,x.visit.r,x.visit.j,x.visit.base);
+  const name=rvWho17(x.visit,e.personId),ev=rvEvent17(e,x.visit.r,x.visit.j,x.visit.base,x.visit.timings);
+  const elapsed=e.type==='setupEnd'&&x.visit.timings?.legs.find(l=>l.p.personId===e.personId)?.setup25?.minutes;
   return '<div class="'+(x.event===e?'focused':'')+'"><time>'+rvClock17(e.minute)+'</time><i></i><span>'+esc(ev.title)+
-   (e.type==='done'?' · '+hr7(e.hours):'')+'<small>'+esc(name)+' · '+rvSource22(e)+'</small></span>'+
+   (e.type==='done'?' · '+hr7(e.hours):Number.isInteger(elapsed)?' · '+elapsed+' мин':'')+'<small>'+esc(name)+' · '+rvSource22(e)+'</small></span>'+
    (ev.delay?'<b>+'+ev.delay+' мин</b>':Number.isInteger(ev.expected)?'<small>План '+rvClock17(ev.expected)+'</small>':'')+'</div>'
  }).join('')+'</div></section>'
 }
 function rvTrail22(h){
  return '<div class="rcTrail22"><div><b>'+esc(rvStatusText22[h.action])+'</b>'+(h.ownerName?' · '+esc(h.ownerName):'')+'</div><small>'+rvMoment22(h.at)+'</small>'+
-  (h.note?'<p>'+esc(h.note)+'</p>':'')+'</div>'
+  (h.note?'<p translate="no">'+esc(h.note)+'</p>':'')+'</div>'
 }
 function rvInspector22(x,m){
  const v=x.visit,j=v.j,closed=x.status==='resolved';
@@ -94,7 +99,7 @@ function rvInspector22(x,m){
   act('rv22Resolve','check','Решить','btn violet'));
  const place=[dt(v.r.date),journalShift18(v.r),v.order?.name].filter(Boolean).join(' · ');
  const subtitle=j?[j.name,j.process].filter(Boolean).join(' · '):v.order?.name;
- const names=j?.crew.map(l=>l.name).join(', ')||(x.pid?rvWho17(v,x.pid):'');
+ const names=x.personal25?rvWho17(v,x.pid):j?.crew.map(l=>l.name).join(', ')||(x.pid?rvWho17(v,x.pid):'');
  const meta=(icon,k,txt)=>'<div class="rcLine22">'+ico(icon,14)+'<small>'+k+'</small><span>'+txt+'</span></div>';
  const fact=x.category22==='volume'&&x.text===('Собрано '+hr7(x.event?.hours||0)+' из '+hr7(j?.hours||0))?'':x.text;
  return '<article class="rcDetail22" aria-label="Детали сигнала"><div class="rcDetailHead22">'+
@@ -103,7 +108,7 @@ function rvInspector22(x,m){
  '<span class="spacer"></span>'+(x.status==='new'?ib('rv17Seen',x.id,'check-check','Отметить прочитанным','',15):'')+
  rvOpen17(v,j?'К выезду':'К смене')+'</div><h2>'+esc(x.title)+'</h2><p>'+esc(place)+'</p></div>'+
  '<div class="rcDetailBody22">'+
- (subtitle?meta('map-pin',j?'Локация':'Заказ',esc(subtitle)):'')+(names?meta('users-round','Бригада',esc(names)):'')+
+ (subtitle?meta('map-pin',j?'Локация':'Заказ',esc(subtitle)):'')+(names?meta('users-round',x.personal25?'Оператор':'Бригада',esc(names)):'')+
  meta('user-round','Ответственный',closed?esc(x.ownerName||'Не назначен'):act('rv22Assign',x.ownerName?'pencil':'user-round-plus',x.ownerName||'Назначить','txt link'))+
  rvInsight22(x)+(fact?'<p class="rcText22">'+esc(fact)+'</p>':'')+
  (!closed&&x.advice22?'<div class="rcAdvice22">'+ico('arrow-right',15)+'<span>'+esc(x.advice22)+'</span></div>':'')+
@@ -120,7 +125,7 @@ function rvPane22(m){
  const {feed,list,selected,signals,jobs,events,decisions,status}=m,limit=f.rvLimit17||100;
  const more=rows=>rows.length>limit?btn('rv17More','','Показать ещё · '+(rows.length-limit),'txt link rvMore17'):'';
  if(status==='team')return rvTeam22(jobs,signals);
- if(status==='metrics')return jobs.length?'<div class="rvLegend17">План → факт. Время настройки общее для бригады, с прибытия последнего оператора до запуска записи. Скорость рассчитана по плановому расстоянию. Прочерк означает, что замера нет.</div>'+
+ if(status==='metrics')return jobs.length?'<div class="rvLegend17">План → факт. Личная настройка измеряется по отметкам каждого оператора. Подготовка бригады длится от последнего прибытия до запуска записи. Скорость рассчитана по плановому расстоянию. Прочерк означает, что замера нет.</div>'+
    jobs.slice(0,limit).map(rvVisit17).join('')+more(jobs):rvBlank22(m,'Выездов не найдено','Измените фильтр выездов.');
  if(status==='events')return events.length?events.slice(0,limit).map(rvTransaction17).join('')+more(events):rvBlank22(m,'Нет отметок','Попробуйте выбрать другую смену.');
  if(status==='decisions')return decisions.length?decisions.slice(0,limit).map(h=>'<article class="rcDecision22">'+

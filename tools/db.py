@@ -12,15 +12,10 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from service.workspace import WorkspaceError, WorkspaceStore, verify_snapshot
+from service.workspace import WorkspaceError, publish_snapshot, verify_snapshot
 
 
 NAME = "operations.sqlite3"
-# name, SQLite type, position within primary key. All columns are NOT NULL.
-REVISIONS = (("scope", "TEXT", 1), ("revision", "INTEGER", 2), ("updated_ms", "INTEGER", 0),
-             ("raw_bytes", "INTEGER", 0), ("digest", "BLOB", 0), ("payload", "BLOB", 0))
-PHOTOS = (("key", "TEXT", 1), ("mime", "TEXT", 0), ("digest", "BLOB", 0), ("payload", "BLOB", 0))
-INVALID = "Выберите резервную копию базы EGOX в формате SQLite."
 OCCUPIED = "Для восстановления укажите через --data-dir новую или пустую папку без ссылок."
 
 
@@ -36,21 +31,6 @@ def checked(path: Path, *, standalone=False):
         db.execute("PRAGMA query_only=ON")
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("BEGIN")
-        version, = db.execute("PRAGMA user_version").fetchone()
-        if (db.execute("PRAGMA application_id").fetchone() != (int.from_bytes(b"EGOX", "big"),)
-                or version not in (1, 2)):
-            raise ValueError(INVALID)
-        tables = {"workspace_revisions": REVISIONS}
-        if version == 2:
-            tables["workspace_photos"] = PHOTOS
-        objects = set(db.execute("SELECT type, name FROM sqlite_master"))
-        if objects != {("table", table) for table in tables}:
-            raise ValueError(INVALID)
-        for table, expected in tables.items():
-            columns = list(db.execute(f"PRAGMA table_info({table})"))
-            actual = tuple((row[1], row[2], row[5]) for row in columns)
-            if actual != expected or not all(row[3] for row in columns):
-                raise ValueError(INVALID)
         verify_snapshot(db)
         yield db
 
@@ -124,9 +104,11 @@ def cli(argv=None):
         elif args.cmd == "status":
             status(path)
         else:
-            with checked(path):
-                pass
-            print(f"Резервная копия проверена · {WorkspaceStore(path).backup()}")
+            # Reuse the same read-only snapshot. Opening WorkspaceStore here would
+            # migrate v1 and change permissions on the very file being protected.
+            with checked(path) as source:
+                target = publish_snapshot(source, path.parent / "backups")
+            print(f"Резервная копия проверена · {target}")
     except (WorkspaceError, ValueError) as exc:
         print(f"Ошибка. {exc}", file=sys.stderr)
         return 1

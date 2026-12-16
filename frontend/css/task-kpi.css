@@ -1,0 +1,64 @@
+/* Personal status changes in the task card and their HR summary. */
+.tkActions31,.tkHistory31 li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tkActions31>small{margin-right:auto}
+#tkDialog25 .tkActions31 button{background:#2a2a30;color:#dedee6}
+#tkDialog25 .tkActions31 button:hover{background:#36363f}
+.tkHistory31{color:#afafb8;font-size:var(--type-caption)}
+.tkHistory31 summary,.tmNote31 summary{cursor:pointer;width:fit-content}
+.tkHistory31 ul{list-style:none;padding:0;margin:5px 0 0;max-height:165px;overflow:auto}
+.tkHistory31 li{align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.tkHistory31 li>span:first-child{min-width:134px}
+.tkHistory31 li>span:last-child{flex:1;color:#dedee6;min-width:118px;overflow-wrap:anywhere}
+.tkHistory31 small{display:block}
+#taskKpi31{--sub31:#a2a2ab;line-height:1.45;color:#dddde3;font-size:var(--type-body);font-variant-numeric:tabular-nums}
+.tmGrid31 small,.tmTask31 small{display:block;margin-top:2px;color:var(--sub31);font-size:var(--type-caption);line-height:1.35}
+.tmGrid31 b,.tmTask31 b,.tmEmpty31 b{font-weight:var(--weight-medium);color:#eeeef3}
+.tmTop31,.tmLabel31,.tmManager31{display:flex;align-items:center;gap:8px;min-width:0}
+.tmTop31{padding:12px 20px 6px;font-size:var(--type-caption);color:var(--sub31)}
+.tmManager31{padding:5px 9px;border:1px solid #313134;border-radius:7px;font-size:var(--type-caption);color:#ceced6;white-space:nowrap}
+.tmManager31:hover,.tmGroup31 summary:hover,.tmTask31:hover{background:var(--hover)}
+.tmNote31{padding:0 20px 16px;color:var(--sub31);font-size:var(--type-caption)}
+#taskKpi31 .tmNote31 p{margin:8px 0 0;max-width:900px}
+.tmGrid31,.tmTask31{display:grid;align-items:center;gap:9px;grid-template-columns:minmax(155px,2.2fr) repeat(6,minmax(0,1fr));padding:12px 20px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}
+.tmHeader31{position:sticky;top:0;z-index:1;background:#19191a;padding-block:8px;color:var(--sub31);font-size:var(--type-caption);border-top:1px solid var(--line)}
+.tmLabel31,.tmHeader31>span:first-child{text-align:left}
+.tmLabel31 .ico{color:var(--sub31);flex:none}
+.tmGroup31 summary{cursor:pointer;list-style:none}
+.tmGroup31 summary::-webkit-details-marker{display:none}
+.tmGroup31[open] summary{background:#1b1b1d}
+.tmGroup31[open] summary .tmLabel31>.ico{transform:rotate(90deg)}
+.tmTask31{width:100%;grid-template-columns:minmax(150px,2.35fr) repeat(2,minmax(95px,1fr)) minmax(78px,.8fr) minmax(111px,1.1fr) 14px;background:#101011;padding-left:40px;font-size:var(--type-caption);color:#d4d4de}
+.tmTask31>svg{color:var(--sub31)}
+#taskKpi31 .tmTask31 small{margin-block:0 2px;font-size:var(--type-micro)}
+.tmTask31 .tmLabel31{align-items:baseline}
+.tmLate31{color:#ef9796}
+.tmGood31{color:#83ceb2}
+.tmNone31 .tmLabel31>.ico{visibility:hidden}
+.tmNone31>span:last-child{grid-column:2/-1;color:var(--sub31);font-size:var(--type-caption)}
+.tmEmpty31{max-width:490px;display:flex;align-items:center;flex-direction:column;text-align:center;margin:clamp(26px,12vh,144px) auto;gap:10px;padding:20px;color:var(--sub31)}
+.tmEmpty31 b{font-size:var(--type-heading)}
+.tmEmpty31 button{margin-top:7px}
+@container pane5 (width < 830px){
+ .tmGrid31,.tmNote31,.tmTop31{padding-inline:14px}
+ .tmGrid31{grid-template-columns:minmax(130px,1.75fr) repeat(6,minmax(0,1fr));font-size:var(--type-caption);gap:6px}
+ .tmTask31{padding-inline:14px}
+}
+@container pane5 (width < 760px){
+ .tmHeader31{display:none}
+ .tmGrid31{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:left}
+ .tmGrid31{border-top:1px solid var(--line);border-bottom:0}
+ .tmGrid31 .tmLabel31{grid-column:1/-1}
+ .tmGrid31>span[data-label]:before{content:attr(data-label);display:block;font-size:var(--type-micro);color:var(--sub31);margin-bottom:3px}
+ .tmTask31{grid-template-columns:repeat(4,minmax(0,1fr));text-align:left;position:relative}
+ .tmTask31>.tmLabel31{grid-column:1/-1;padding-right:18px}
+ .tmTask31>svg{position:absolute;top:14px;right:14px}
+ .tmNone31{display:flex;justify-content:space-between}
+ .tmNone31>span:last-child{white-space:nowrap}
+}
+@container pane5 (width < 490px){
+ .tmTask31,.tmGrid31:not(.tmNone31){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#tkDialog25 .tkBotActions31{display:grid;gap:7px;padding:10px 12px;border-radius:8px;background:#212125}
+#tkDialog25 .tkBotActions31>div{display:flex;gap:6px;flex-wrap:wrap}
+#tkDialog25 .tkBotActions31 [data-send31]{background:#303037;color:#e2e2ec}
+#tkDialog25 .tkBotActions31 [data-send31]:hover{background:#3b3b47}

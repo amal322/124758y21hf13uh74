@@ -15,7 +15,7 @@ import tempfile
 
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCE = PROJECT / "frontend"
-OUTPUT = PROJECT / "EGOX-Operations-v17.html"
+OUTPUT = PROJECT / "EGOX-Operations-v29.html"
 TOKEN = re.compile(
     r"\{\{(?:(styles|scripts)|(text|base64):([\w./-]+))\}\}"
     r'|__egoxJSON\("([\w./-]+)"\)'
@@ -30,6 +30,9 @@ def read(name: str) -> bytes:
 
 
 def build() -> bytes:
+    import sys
+    sys.path.insert(0,str(PROJECT/'service'))
+    from money.appearance import themed, table
     manifest = json.loads(read("manifest.json"))
 
     def substitute(match: re.Match) -> str:
@@ -40,7 +43,13 @@ def build() -> bytes:
             paths = manifest[group]
             if not paths or len(set(paths)) != len(paths):
                 raise ValueError(f"Empty group or duplicate entry: {group}")
-            return "".join(TOKEN.sub(substitute, read(p).decode("utf-8")) for p in paths)
+            def compile_part(p):
+                return TOKEN.sub(substitute,read(p).decode("utf-8"))
+            if group=='styles':
+                themed_parts = [p for p in paths if p.startswith('css/') and p!='css/fonts.css']
+                vendor = ''.join(compile_part(p) for p in paths if p not in themed_parts)
+                return vendor+themed(''.join(map(compile_part,themed_parts)))+read('appearance.css').decode('utf-8')+read('executive.css').decode('utf-8')+read('typography.css').decode('utf-8')
+            return ''.join(map(compile_part,paths))
         payload = read(path)
         if kind == "base64":
             return base64.b64encode(payload).decode("ascii")
@@ -53,6 +62,9 @@ def build() -> bytes:
         return source
 
     page = TOKEN.sub(substitute, read("index.html").decode("utf-8"))
+    page=page.replace('/*LANG_TABLE*/[]',table(SOURCE))
+    from money.client import money_page
+    page=page.replace('MONEY_EMPTY_PORTAL_32',base64.b64encode(money_page(True)).decode('ascii'))
     if TOKEN.search(page):
         raise ValueError("Unresolved template reference")
     return page.encode("utf-8")

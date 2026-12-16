@@ -21,6 +21,7 @@ import urllib.request
 PHOTO_LIMIT = 4 * 1024 * 1024
 TOKEN_RE = re.compile(r"[0-9]{3,20}:[a-zA-Z0-9_-]{20,120}")
 PERSON_RE = re.compile(r"[a-zA-Z0-9_-]{1,80}")
+WORK_ID_RE = re.compile(r"[a-zA-Z0-9_-]{1,100}")
 INVITE_TTL = 900
 
 
@@ -65,7 +66,8 @@ def _request(path, payload=None, timeout=12):
         with exc:
             if exc.code == 429:
                 try:
-                    retry = max(1, int(json.loads(exc.read(8192))["parameters"]["retry_after"]))
+                    retry = min(int(threading.TIMEOUT_MAX / 2),
+                                max(1, int(json.loads(exc.read(8192))["parameters"]["retry_after"])))
                 except (KeyError, TypeError, ValueError, OSError, OverflowError, RecursionError, http.client.HTTPException):
                     retry = 30
         status, text = {
@@ -111,6 +113,7 @@ class Telegram:
         self.cv = threading.Condition()
         self.revision = 0
         self.changing = False
+        self.money_card = None  # Optional local approval-queue callback. No ledger writes.
         self._reset()
 
     def _reset(self):
@@ -122,6 +125,9 @@ class Telegram:
         self.people = {}
         self.assigned = {}
         self.versions = {}
+        self.work_tasks = {}
+        self.work_buttons = {}
+        self.work_versions = set()
         self.briefs = {}
         self.launched = set()
         self.withdrawn = {}
@@ -131,6 +137,7 @@ class Telegram:
         self.photos = {}
         self.outbox = []
         self.chat_ready = {}
+        self.send_ready = 0.
 
     def _need(self):
         if not self.token:
@@ -139,6 +146,7 @@ class Telegram:
     def status(self):
         with self.cv:
             self._prune_failed()
+            self.outbox = [a for a in self.outbox if self._relevant(a)]
             error = next((msg for msg, _ in self.failed.values()), "")
             return {"telegram": bool(self.token), "telegramBot": self.name,
                     "telegramPaired": sorted(self.people), "telegramLastSync": self.last,
@@ -211,6 +219,9 @@ class Telegram:
                 return
             self.prompts.pop(chat, None)
             self.outbox = [item for item in self.outbox if item["chat"] != chat]
+            for job, task in list(self.work_tasks.items()):
+                if task["personId"] == person:
+                    self._drop_work(job)
             for batch in self.briefs.values():
                 row = batch["rows"].get(person)
                 if row:
@@ -232,6 +243,90 @@ class Telegram:
     def events(self):
         with self.cv:
             return {**self.status(), "events": list(self.inbox.values())[:200]}
+
+    def work(self, data):
+        """Dispatch or revoke a single human task, independent of any shift."""
+        job, token = data.get("id"), data.get("token")
+        withdraw = data.get("withdraw", False)
+        if (not all(isinstance(s, str) and WORK_ID_RE.fullmatch(s) for s in (job, token))
+                or type(withdraw) is not bool):
+            raise TelegramError(400, "Проверьте номер и версию задачи.")
+        if not withdraw:
+            person, stage = _person(data), data.get("stage")
+            title, due = data.get("title"), data.get("due")
+            if (stage not in ("new", "work") or not isinstance(title, str) or not title.strip()
+                    or len(title) > 500 or not isinstance(due, str)):
+                raise TelegramError(400, "Проверьте название, срок и статус задачи.")
+            try:
+                title.encode()
+                if due and date.fromisoformat(due).isoformat() != due:
+                    raise ValueError()
+            except ValueError:
+                raise TelegramError(400, "Проверьте кодировку названия и дату задачи.") from None
+        with self.cv:
+            self._need()
+            if data.get("demo") or data.get("training"):
+                raise TelegramError(409, "В учебном режиме рассылка недоступна.")
+            if withdraw:
+                # Remember a withdrawal even if the send request is delayed.
+                self.work_versions.add((job, token))
+                if self.work_tasks.get(job, {}).get("token") == token:
+                    self._drop_work(job)
+                return {"queued": 0}
+            if (job, token) in self.work_versions:
+                return {"queued": 0}
+            if person not in self.people:
+                raise TelegramError(409, "Сначала привяжите сотрудника к Telegram.")
+            self._drop_work(job)
+            self.work_versions.add((job, token))
+            self.work_tasks[job] = dict(personId=person, token=token, stage=stage,
+                                        title=title.strip(), due=due)
+            self._work_card(job)
+            return {"queued": 1}
+
+    def _drop_work(self, job):
+        task = self.work_tasks.pop(job, None)
+        if task:
+            self._expire_work_button(task)
+
+    def _expire_work_button(self, task):
+        nonce = task.get("nonce")
+        if nonce:
+            self.work_buttons.pop(nonce, None)
+            self.outbox = [item for item in self.outbox if item["nonce"] != nonce]
+
+    def _work_card(self, job, at=None):
+        task = self.work_tasks[job]
+        self._expire_work_button(task)
+        # The dispatch token stays in EGOX. A one-use nonce identifies the
+        # current button and has a prefix that a visit nonce cannot contain.
+        nonce = task["nonce"] = "w." + secrets.token_urlsafe(12)
+        self.work_buttons[nonce] = job
+        pending = task["stage"] == "new"
+        action, label = ("taskStart", "Начать работу") if pending else ("taskEnd", "Завершить задачу")
+        header = "Новая задача" if pending else "Задача в работе"
+        if at is not None:
+            header += " · " + self._clock(at)
+        due = "Срок · " + date.fromisoformat(task["due"]).strftime("%d.%m.%Y") if task["due"] else "Без срока"
+        self._say(task["personId"], f"{header}\n\n{task['title']}\n\n{due}",
+                  [[{"text": label, "callback_data": nonce + ":" + action}]], nonce=nonce)
+
+    def _work_action(self, nonce, action, person, at):
+        job = self.work_buttons.get(nonce)
+        task = self.work_tasks.get(job)
+        if not task or task["personId"] != person or task["nonce"] != nonce:
+            return "Задача недоступна. Откройте /plan."
+        if action != ("taskStart" if task["stage"] == "new" else "taskEnd"):
+            return "Действие недоступно. Откройте /plan."
+        event_id = secrets.token_hex(16)
+        self.inbox[event_id] = dict(id=event_id, scope="work_" + job, jobId=job, personId=person,
+                                    token=task["token"], type=action, source="telegram", at=at)
+        if action == "taskStart":
+            task["stage"] = "work"
+            self._work_card(job, at)
+            return "Начало работы отмечено"
+        self._drop_work(job)
+        return "Задача завершена · " + self._clock(at)
 
     def ack(self, data):
         ids = data.get("ids")
@@ -288,6 +383,21 @@ class Telegram:
             raise TelegramError(400, "Неверная кодировка задания.") from None
         task = dict(id=job, personId=person, text=text.strip(), status=status, devices=count, lead=lead,
                     notice=notice.strip())
+        # These fields come solely from the dispatch, never from /card text.
+        # Older clients may omit them. Preserve the rest of the shift flow.
+        for name in ("order", "location", "operator"):
+            value = raw.get(name)
+            if isinstance(value, str) and 0 < len(value.strip()) <= 180:
+                task[name] = value.strip()
+        # Older shifts do not require personal setup confirmations. Keep
+        # absence distinct from 0 (a tracked setup that has not begun).
+        if "setup25" in raw:
+            setup = raw["setup25"]
+            if (type(setup) is not int or not 0 <= setup <= 2
+                    or (status in ("planned", "enroute") and setup != 0)
+                    or (lead and status in ("ready", "recording", "done") and setup != 2)):
+                raise TelegramError(400, "Проверьте личные отметки настройки и этап выезда.")
+            task["setup25"] = setup
         if "date" in raw:
             try:
                 day = date.fromisoformat(raw["date"])
@@ -498,7 +608,7 @@ class Telegram:
             incoming[key] = task
         for key, task in incoming.items():
             lead = incoming.get(leaders.get(key[1]))
-            if not lead or any(task.get(k) != lead.get(k) for k in ("devices", "date", "assisted")):
+            if not lead or any(task.get(k) != lead.get(k) for k in ("devices", "date", "assisted", "order", "location")):
                 raise TelegramError(400, "Проверьте старшего, дату, устройства и режим выезда у всей бригады.")
         digest = hashlib.sha256(json.dumps(list(incoming.values()), sort_keys=True).encode()).digest() if version is not None else None
         with self.cv:
@@ -560,20 +670,28 @@ class Telegram:
                     continue
                 if key[2] not in self.people or leaders[key[1]][2] not in self.people:
                     continue
-                self.withdrawn.pop(key, None)
                 if not task["lead"]:
                     state = self.assigned[leaders[key[1]]]["task"]["status"]
                     if state in self._terminal or state == "recording":
                         task["status"] = state
                 entry, new = self.assigned.get(key), task["status"]
+                progress = entry or self.withdrawn.get(key)
+                if progress:
+                    previous = progress["task"]
+                    if new not in self._terminal and self._stages.index(new) < self._stages.index(previous["status"]):
+                        unchanged += 1
+                        continue
+                    # Both personal confirmations keep the status "arrived".
+                    # A delayed browser snapshot may update e.g. the device
+                    # count, but must not re-enable an already used button.
+                    if "setup25" in previous:
+                        task["setup25"] = max(previous["setup25"], task.get("setup25", 0))
+                self.withdrawn.pop(key, None)
                 if entry:
                     current = entry["task"]
                     closed = current["status"] in self._terminal
                     changed_notice = task["notice"] and current["notice"] != task["notice"]
                     if closed and (new != current["status"] or not (entry.get("hold") or changed_notice)):
-                        unchanged += 1
-                        continue
-                    if self._stages.index(new) < self._stages.index(current["status"]):
                         unchanged += 1
                         continue
                     # A resolved dependency alone must not invalidate a pending
@@ -615,8 +733,8 @@ class Telegram:
         # Keep only the progress fence, never chat data or the destination.
         # Reopening an out-of-date browser after a withdrawal must not
         # duplicate a departure or a completed assignment.
-        if old["lead"] and (old["status"] != "planned" or entry.get("hold")):
-            fence = self.withdrawn[key] = {"task": {k: old[k] for k in ("devices", "status")}}
+        if (old["lead"] or "setup25" in old) and (old["status"] != "planned" or entry.get("hold")):
+            fence = self.withdrawn[key] = {"task": {k: old[k] for k in ("devices", "status", "setup25") if k in old}}
             if "remaining" in entry:
                 fence["remaining"] = entry["remaining"]
         if old["status"] not in self._terminal:
@@ -655,6 +773,10 @@ class Telegram:
             buttons = [("depart", "Начать работу · выезжаю")]
         elif stage == "enroute":
             buttons = [("arrive", "Я на месте")]
+        elif stage == "arrived" and task.get("setup25") == 0:
+            buttons = [("setupStart", "Начать настройку")]
+        elif stage == "arrived" and task.get("setup25") == 1:
+            buttons = [("setupEnd", "Завершить настройку")]
         elif not task["lead"]:
             return []
         elif stage == "arrived":
@@ -686,10 +808,22 @@ class Telegram:
         note = labels[task["status"]]
         if not task["lead"] and task["status"] in ("arrived", "ready"):
             note = "Вы на месте. Фото, запуск и часы подтверждает старший выезда."
+        if task["status"] == "arrived" and "setup25" in task:
+            note = (
+                "Нажмите «Начать настройку», когда приступите к работе с устройствами.",
+                "Настройка начата. Как закончите свою часть, нажмите «Завершить настройку».",
+                "Ваша часть готова. Проверьте готовность бригады и пришлите фото без лиц и личных данных."
+                if task["lead"] else "Ваша часть готова. Дождитесь подтверждения записи старшим."
+            )[task["setup25"]]
+        if task["status"] == "ready" and task["lead"] and "setup25" in task:
+            note += " Уточните, все ли отметили настройку. После старта личные отметки закроются."
         if not task["lead"] and task["status"] == "recording":
             note = "Старший подтвердил начало записи. " + (
                 "Оставайтесь до окончания сопровождения." if task["assisted"]
                 else "Переходите к следующему заданию по маршруту.")
+        if (callable(self.money_card) and task["status"] in ("recording", "done")
+                and task.get("date") and task.get("order") and task.get("location")):
+            note += "\nПередайте объём каждой карты отдельно. Инструкция — /card."
         if task["status"] == "issue" and task["notice"] and not entry.get("hold"):
             note = "Этот выезд отменён. Проверьте актуальные назначения через /plan."
         if entry.get("hold"):
@@ -728,17 +862,27 @@ class Telegram:
         if kind == "issue":
             entry["hold"] = True
             entry["remaining"] = task["devices"] - fields["free"]
-        if kind != "issue" or entry["remaining"] == 0:
+        if kind in ("setupStart", "setupEnd"):
+            task["setup25"] = 1 if kind == "setupStart" else 2
+        elif kind != "issue" or entry["remaining"] == 0:
             task["status"] = state[kind]
         event_id = secrets.token_hex(16)
         self.inbox[event_id] = {"id": event_id, "scope": key[0], "jobId": key[1], "personId": key[2],
                                 "type": kind, "at": at, "source": "telegram", **fields}
         self.prompts.pop(self.people[key[2]], None)
-        self._card(key, {"depart": "Выезд отмечен", "arrive": "Прибытие отмечено", "photo": "Настройка",
-                         "start": "Старт зафиксирован", "issue": "Проблема зарегистрирована",
-                         "done": f"Факт · {fields.get('hours', 0):g} ч"}[kind])
+        title = {"depart": "Выезд отмечен", "arrive": "Прибытие отмечено", "photo": "Настройка",
+                 "setupStart": "Настройка начата", "setupEnd": "Настройка завершена",
+                 "start": "Старт зафиксирован", "issue": "Проблема зарегистрирована",
+                 "done": f"Факт · {fields.get('hours', 0):g} ч"}[kind]
+        if "setup25" in task:
+            title += " · " + self._clock(at)
+        self._card(key, title)
         if kind in ("issue", "start", "done"):
             self._crew_update(key)
+
+    @staticmethod
+    def _clock(at):
+        return time.strftime("%H:%M", time.gmtime(at / 1000 + 18000))
 
     @staticmethod
     def _on_date(task, at):
@@ -785,6 +929,8 @@ class Telegram:
     def _action(self, query, person, chat, at):
         data = query.get("data", "")
         nonce, _, kind = data.partition(":")
+        if nonce.startswith("w."):
+            return self._work_action(nonce, kind, person, at)
         key = self.buttons.get(nonce)
         if not key or key[2] != person:
             return "Задание недоступно. Откройте /plan."
@@ -801,19 +947,24 @@ class Telegram:
                 return "Завершите текущий ввод или отправьте /cancel."
             self.prompts.pop(chat, None)
         if kind in ("photo", "done", "issue"):
-            self.prompts[chat] = (key, nonce, kind, time.monotonic() + 900)
+            # The start of the prompt is the stop time, but only a valid
+            # report commits it. A retry must not extend the recording.
+            finished = at if kind == "done" and "setup25" in task else None
+            self.prompts[chat] = (key, nonce, kind, time.monotonic() + 900, finished)
             n = task["devices"]
             text = {"photo": "Отправьте одно фото настройки как фотографию. Не включайте в кадр лица и личные данные.",
                     "done": "Введите суммарные часы записи за выезд одним числом. Например, 12,5. Для остановки без данных введите 0.",
                     "issue": f"Сколько устройств освободилось? Если запуск невозможен, введите {n}. Если есть 15 из 20 работников, введите 5. Можно добавить причину после числа."}[kind]
+            if finished is not None:
+                text = f"Окончание записи в {self._clock(finished)} сохранится после ввода часов. " + text
             self._say(person, task["text"] + "\n\n" + text + "\nДля отмены ввода отправьте /cancel.", nonce=nonce)
             return "Ответьте в чате."
         self._progress(key, kind, at)
         return "Отмечено"
 
     def _reply(self, person, chat, message, at):
-        key, nonce, kind, expiry = self.prompts[chat]
-        if time.monotonic() > expiry or self.buttons.get(nonce) != key:
+        key, nonce, kind, expiry, finished = self.prompts[chat]
+        if time.monotonic() >= expiry or self.buttons.get(nonce) != key:
             self.prompts.pop(chat, None)
             self._say(person, "Запрос устарел. Нажмите кнопку ещё раз или откройте /plan.")
             return
@@ -847,7 +998,10 @@ class Telegram:
             if not re.fullmatch(r"\d{1,7}(?:\.\d{1,2})?", value) or not 0 <= float(value) <= maximum:
                 self._say(person, f"Укажите число от 0 до {maximum:g} с точностью до сотых долей часа.")
                 return
-            self._progress(key, kind, at, hours=float(value))
+            if finished is not None:
+                self._progress(key, kind, finished, hours=float(value), reportedAt=at)
+            else:
+                self._progress(key, kind, at, hours=float(value))
 
     def _handle(self, update):
         query = update.get("callback_query")
@@ -875,14 +1029,22 @@ class Telegram:
         at = int(time.time() * 1000)
         if query:
             return self._action(query, person, chat, at)
+        if text.lower().startswith("/card"):
+            from money import field
+            if field.COMMAND.match(text):
+                self._say(person, field.handle(self, person, message, text))
+                return
         if text.split("@")[0] in ("/plan", "/start", "/cancel", "/help"):
             self.prompts.pop(chat, None)
             jobs = [k for k, e in self.assigned.items() if k[2] == person
                     and e["task"]["status"] not in self._terminal and self._on_date(e["task"], at)]
-            if jobs:
+            work = [job for job, task in self.work_tasks.items() if task["personId"] == person]
+            if jobs or work:
                 jobs.sort(key=lambda k: self.assigned[k]["task"].get("depart", 1440))
                 for key in jobs:
                     self._card(key, "Ваш план")
+                for job in sorted(work, key=lambda k: self.work_tasks[k]["due"] or "9999-12-31"):
+                    self._work_card(job)
             elif any(b["rows"].get(person, {}).get("state") == "sent" and b["date"] >= self._today().isoformat()
                      for b in self.briefs.values()):
                 self._say(person, "Расписание уже отправлено. Отметки откроются после запуска смены диспетчером.")
@@ -940,9 +1102,16 @@ class Telegram:
                     delay = min(delay * 2, 60)
 
     def _relevant(self, item):
+        # A route delayed by an outage can be stale even if no newer
+        # revision was published. Leave undated work and recalls intact.
+        key = self.buttons.get(item["nonce"])
+        if key:
+            task = self.assigned[key]["task"]
+            if "date" in task and task["date"] < self._today().isoformat():
+                return False
         return (self.people.get(item["person"]) == item["chat"]
                 and (not item.get("brief") or self._brief_row(item) is not None)
-                and (not item["nonce"] or item["nonce"] in self.buttons)
+                and (not item["nonce"] or item["nonce"] in self.buttons or item["nonce"] in self.work_buttons)
                 and item["withdrawn"] not in self.assigned)
 
     def _prune_failed(self):
@@ -952,6 +1121,9 @@ class Telegram:
         # Coalesce replaced messages while respecting chat and global limits.
         now = time.monotonic()
         self.outbox = [a for a in self.outbox if self._relevant(a)]
+        if self.outbox and self.send_ready > now:
+            self.cv.wait(timeout=self.send_ready - now)
+            return None
         for i, item in enumerate(self.outbox):
             if self.chat_ready.get(item["chat"], 0) <= now:
                 return self.outbox.pop(i)
@@ -985,6 +1157,10 @@ class Telegram:
                 with self.cv:
                     if rev != self.revision:
                         return
+                    # Even a superseded card or a final failed retry can
+                    # trigger the provider's global sending limit.
+                    if exc.status == 429:
+                        self.send_ready = time.monotonic() + (exc.retry or 30)
                     if not self._relevant(item):
                         continue
                     if item["brief"] and exc.status in (400, 401, 403, 404, 429):
@@ -996,7 +1172,6 @@ class Telegram:
                     if (exc.status == 429 or exc.status == 502 and not item["brief"]) and item["attempt"] < 6:
                         self.outbox.insert(0, item)
                         self.chat_ready[chat] = time.monotonic() + (exc.retry or 2 ** item["attempt"])
-                        pause = exc.retry or pause
                     elif item["brief"]:
                         row = self._brief_row(item)
                         if row:

@@ -45,7 +45,7 @@ async function serverRequest23(path,data){
 }
 function validated23(data,scope){
  const normalized=normalize(data?.db);
- if(!['live','training'].includes(scope)||!valid(normalized)||!!normalized.training16!==(scope==='training'))throw Error('Эта копия не соответствует формату выбранной базы.');
+ if(!['live','training'].includes(scope)||!valid(normalized)||!!normalized.training16!==(scope==='training'))throw Error('Эта копия не соответствует формату базы EGOX.');
  const reviews=data.reviews?.entries;
  if(!reviews||typeof reviews!=='object'||Array.isArray(reviews)||Object.values(reviews).some(e=>!e||typeof e!=='object'||Array.isArray(e)))
   throw Error('Не удалось проверить историю Reviews.');
@@ -90,28 +90,24 @@ function localOptions23(){
  try{return JSON.parse(localStorage.getItem(rvScope17()+'-bell')||'{}')||{}}catch{return {}}
 }
 function loadServer23(){
- const explicit=location.hash==='#training',route=location.hash;
- let record=explicit?null:localCommit23('/api/workspace?scope=live');
- // Use local v16 records only on the first run of that specific scope.
- if(!explicit&&!record.revision)loadData();
- else hadWorkspace16=!!record?.revision;
- if(readError)throw Error('Не удалось проверить прежнюю локальную базу. Сохраните исходные данные перед переносом.');
- const train=explicit||(!hadWorkspace16&&['','#reviews','#hr','#payroll','#planning'].includes(route));
- if(train)record=localCommit23('/api/workspace?scope=training');
- KEY=train?trainingKey16:workspaceKey16;pref=KEY+'-view';
+ // Never select a storage scope from a URL or by the absence of live data.
+ // Older training revisions remain in SQLite and in full backups untouched.
+ KEY=workspaceKey16;pref=KEY+'-view';
+ const record=localCommit23(endpoint23());
  store23.scope=scope23();
  if(record.revision){
   const restored=validated23(record.data,scope23());
   db=restored.db;
   Object.assign(store23,{revision:record.revision,updatedAt:record.updatedAt,dbRaw:JSON.stringify(db),reviewsRaw:JSON.stringify(restored.reviews)});
-  try{prefs=sanePrefs(JSON.parse(localStorage.getItem(pref)||previousStorage19(train,'-view')||'null')||defaultPrefs())}catch{prefs=defaultPrefs()}
-  restoreRegistry23(train)
+  try{prefs=sanePrefs(JSON.parse(localStorage.getItem(pref)||previousStorage19(false,'-view')||'null')||defaultPrefs())}catch{prefs=defaultPrefs()}
  }else{
-  initialize16();
+  // Only migrate existing local data on the first server start.
+  loadData();
   if(readError)throw Error('Ошибка чтения данных из браузера. Прежняя база не изменена.');
   const data=validated23({db,reviews:oldReview23()},scope23());
   serviceSave23(JSON.stringify(data.db),JSON.stringify(data.reviews))
  }
+ restoreRegistry23();
  if(typeof window.setInterval==='function'){
   window.setInterval(async()=>{
    if(document.hidden||store23.conflict)return;
@@ -143,7 +139,7 @@ function replace23(data){
  try{
   const value=validated23(data,scope23());
   serviceSave23(JSON.stringify(value.db),JSON.stringify(value.reviews),true);
-  location.hash=trainingMode16()?'#training':'#workspace';location.reload();
+  location.hash='#home';location.reload();
  }catch(e){if(e.status===409)notice23(e,false);else toast(e.message)}
 }
 async function history23(){
@@ -152,19 +148,18 @@ async function history23(){
   if(fly!=='data')return;
   const rows=info.versions.map(v=>'<div class="version23"><span><b>Версия '+v.revision+'</b><small>'+formatTime23(v.updatedAt)+' · '+Math.ceil(v.bytes/1024)+' КБ</small></span>'+
    (v.revision===store23.revision?'<small>Открыта</small>':btn('ws23Restore',String(v.revision),'Восстановить','btn'))+'</div>').join('');
-  modal('data','История версий','<p class="bodytext">'+(trainingMode16()?'Учебная':'Рабочая')+' база · время Ташкента. Хранятся последние 15 версий. Восстановление создаст новую запись.</p>'+
+  modal('data','История версий','<p class="bodytext">Время указано по Ташкенту. Хранятся последние 15 версий. Восстановление создаст новую запись.</p>'+
    '<div class="datalinks">'+choice('data','','К резервным копиям','arrow-left')+'</div>'+rows,'')
  }catch(e){toast(e.message)}
 }
 function data23(){
- const train=trainingMode16();
- const details='<div class="status23">'+ico('database',17)+'<span><b>'+(train?'Учебная':'Рабочая')+' база · '+storeName23+'</b><small>Версия '+store23.revision+' · '+formatTime23(store23.updatedAt)+'</small></span></div>';
- modal('data','Данные и резервные копии',cloudAccount23()+(onCloud23&&cloudUser23?.role==='owner'?'<div class="datalinks">'+choice('access24List','','Доступ к системе','key-round')+choice('sync24Run','','Синхронизировать с WorldSense','refresh-cw')+'</div>'+
-  '<p class="bodytext">'+(sync24.at?'WorldSense: синхронизировано '+formatTime23(sync24.at)+(sync24.report?.conflicts?.length?' · расхождений '+sync24.report.conflicts.length:''):sync24.state==='error'?'WorldSense: '+esc(sync24.error):'WorldSense: синхронизация раз в 5 минут, пока открыта вкладка владельца.')+'</p>':'')+details+
+ const details='<div class="status23">'+ico('database',17)+'<span><b>'+(onCloud23?'Облачная база EGOX':'Локальная база · SQLite')+'</b><small>Версия '+store23.revision+' · '+formatTime23(store23.updatedAt)+'</small></span></div>';
+ modal('data','Данные и резервные копии',cloudAccount23()+details+(onCloud23&&cloudUser23?.role==='owner'?'<div class="datalinks">'+choice('access24List','','Доступ к системе','key-round')+choice('sync24Run','','Синхронизировать с WorldSense','refresh-cw')+'</div>'+
+  '<p class="bodytext">'+(sync24.at?'WorldSense: синхронизировано '+formatTime23(sync24.at)+(sync24.report?.conflicts?.length?' · расхождений '+sync24.report.conflicts.length:''):sync24.state==='error'?'WorldSense: '+esc(sync24.error):'WorldSense: синхронизация раз в 5 минут, пока открыта вкладка владельца.')+'</p>':'')+
   (store23.error?'<p class="bodytext late7">'+esc(store23.error)+'</p>':'')+
-  '<p class="bodytext">'+(onCloud23?'Обе базы хранятся в облаке EGOX и общие для команды. Копия в облаке сохраняет обе базы на этот момент, фото выездов хранятся отдельно и не удаляются.':'На этом компьютере хранятся обе базы. Копия SQLite включает историю версий и фотографии, загруженные диспетчером.')+'</p>'+
+  '<p class="bodytext">'+(onCloud23?'База хранится в облаке EGOX и общая для команды. Копия в облаке сохраняет её на этот момент, фото выездов хранятся отдельно и не удаляются.':'Копия SQLite включает все данные EGOX из локальной базы, историю версий и фотографии, загруженные диспетчером.')+'</p>'+
   '<div class="datalinks">'+choice('ws23Backup','',onCloud23?'Создать копию в облаке':'Создать копию SQLite','database')+choice('ws23History','','История версий','history')+'</div><p class="bodytext" id="ws23Result" role="status"></p>'+
-  '<p class="bodytext">JSON переносит выбранную базу вместе с Reviews, без фото выездов. В нём есть контакты и данные о выплатах.</p>'+
+  '<p class="bodytext">Копия JSON содержит записи, решения Reviews, контакты и данные о выплатах. Фотографии выездов в неё не входят.</p>'+
   '<div class="datalinks">'+choice('ws23Download','','Скачать копию в JSON','download')+choice('import','','Восстановить из JSON','upload')+
   choice('import','registry','Обновить локации и агентов из JSON','map-pin')+choice('csv','','Локации в CSV · '+filtered().length,'file-spreadsheet')+'</div>','')
 }

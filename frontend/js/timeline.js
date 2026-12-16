@@ -64,8 +64,7 @@ function timeline15(mode,run,o){
  const status=j=>'<span class="tlState tlIcon '+state(j)[2]+'">'+ico(state(j)[1],13)+state(j)[0]+'</span>';
  const process=j=>j.process||((o?.requirements?.[j.line]&&reqName7(o.requirements[j.line]))||'Требование '+(j.line+1));
  const team=j=>j.crew.map(p=>p.name).join(', ')||'Нет оператора';
- const modeName=j=>modeDefs11[j.mode]?.[0]||'Режим не указан';
- const runTitle=j=>j.name+' · '+process(j)+' · '+span(j.start,j.end)+' · '+team(j)+' · '+devices(j.devices)+' · '+state(j)[0];
+ const runTitle=j=>j.name+' · '+process(j)+' · '+partnerJob28(j)+' · '+span(j.start,j.end)+' · '+team(j)+' · '+devices(j.devices)+' · '+state(j)[0];
  const jobBtn=(j,html,cls,title=runTitle(j),attrs='')=>btn('op15Job',j.id,html,cls,title,attrs+(f.opJob===j.id?' aria-current="true"':''));
  const failed=j=>j.state==='cancelled'||j.state==='issue';
  const revised=j=>{
@@ -74,7 +73,7 @@ function timeline15(mode,run,o){
    base&&base.start!==j.start?'Старт с '+time(base.start)+' на '+time(j.start):''].filter(Boolean).join(' · ')
  };
  const alarm=j=>(j.blockers?.length?'Требует проверки · '+j.blockers[0]:j.issues?.[0])||'';
- const next=j=>({planned:'Подтвердить выезд',enroute:'Подтвердить прибытие',arrived:'Приложить фото',ready:'Начать запись',recording:'Внести факт',issue:'Проверить замену',cancelled:'Задание снято',done:hours(j.actual||0)+' собрано'})[j.state];
+ const next=j=>({planned:'Подтвердить выезд',enroute:'Подтвердить прибытие',arrived:run.setup25?(['Начать настройку','Завершить настройку','Приложить фото'][opSetup25(run,j,j.crew[0].personId)]):'Приложить фото',ready:'Начать запись',recording:'Внести факт',issue:'Проверить замену',cancelled:'Задание снято',done:hours(j.actual||0)+' собрано'})[j.state];
  const baseline=j=>j.fromJob?0:(j.originalHours??j.hours);
  const current=j=>failed(j)?(j.actual||0):j.hours;
  const actual=j=>j.actual||0;
@@ -89,13 +88,15 @@ function timeline15(mode,run,o){
  for(const x of operators)x.legs.sort((a,b)=>a.p.depart-b.p.depart);
  const initial=x=>'<i aria-hidden="true" class="avatar av'+([...String(x.id)].reduce((s,c)=>s+c.charCodeAt(0),0)%6)+'">'+esc(x.name.trim().split(/\s+/).slice(0,2).map(v=>v[0]).join('').toUpperCase())+'</i>';
  const who=(x,text)=>'<span class="tlIdentity">'+initial(x)+'<span>'+label(x.name)+sub(text)+'</span></span>';
- const release18=p=>p.handoff18?.end??p.free;
+ // Show the same delayed availability and the return leg used in dispatch.
+ const projected=p=>Math.max(p.free,p.projectedFree??0);
+ const release18=p=>Math.max(projected(p),p.handoff18?.end??0);
  const handoffLabel18=p=>p.handoff18?'Переезд к следующему заданию · '+span(p.handoff18.at,p.handoff18.end)+' → '+p.handoff18.to+' · '+p.handoff18.min+' мин':'';
  const legInfo=(p,j)=>{
   const wait=Math.max(0,j.start-j.setup-p.arrive);
   return [p.name+' · '+p.from+' → '+j.name,span(p.depart,p.arrive)+' · '+taxi(p)+' · '+km(p),
    wait?'Ожидание '+len(wait):'',span(j.start-j.setup,j.start)+' настройка',devices(j.devices),
-   failed(j)?'':p.handoff18?handoffLabel18(p):p.free>j.start?'Сопровождение до '+time(p.free):'Свободен с '+time(p.free),state(j)[0],revised(j),alarm(j)].filter(Boolean).join(' · ')
+   failed(j)?'':p.handoff18?handoffLabel18(p):p.free>j.start?'Сопровождение до '+time(projected(p)):'Свободен с '+time(projected(p)),state(j)[0],revised(j),alarm(j)].filter(Boolean).join(' · ')
  };
  const noJobs='<div class="tlEmpty">'+ico('calendar-clock',21)+'<b>Нет назначений на этот день</b><p>Проверьте доступность команды, часы работы площадок и остаток по заказу.</p></div>';
  function gantt(){
@@ -162,7 +163,7 @@ function timeline15(mode,run,o){
    const style='style="'+range(a,b)+'"';
    return j?jobBtn(j,fill,css,title,style):'<span class="'+css+'" '+style+' title="'+esc(title)+'">'+fill+'</span>'
   }
-  const trip=(p,j)=>[['Road',p.arrive-p.depart],['Wait',j.start-j.setup-p.arrive],['Setup',j.setup],['Watch',p.free-j.start],['Road',p.handoff18?.min||0]];
+  const trip=(p,j)=>[['Road',p.arrive-p.depart],['Wait',j.start-j.setup-p.arrive],['Setup',j.setup],['Watch',p.free-j.start],['Wait',projected(p)-p.free],['Road',p.handoff18?.min||0]];
   const stage=(k,text)=>'<span class="g17Stage '+k+'">'+esc(text)+'</span>';
   const track=(pin,body,kind='')=>'<div class="tlTrack '+kind+'">'+pin+'<div class="tlLane">'+body+'</div></div>';
   const details=(key,summary,body,css)=>'<details class="'+css+'" data-tl17="'+esc(key)+'" '+(view.open.has(key)?'open':'')+'><summary>'+
@@ -176,12 +177,14 @@ function timeline15(mode,run,o){
   }).join(''),'g17Compare');
   function operator(j,p,i,potential){
    const watch=p.free>j.start,wait=j.start-j.setup-p.arrive;
-   const title=[p.name,p.from+' → '+j.name,span(p.depart,p.arrive),taxi(p),km(p),'Настройка '+len(j.setup),watch?'Сопровождение до '+time(p.free):'Свободен с '+time(release18(p)),handoffLabel18(p)].filter(Boolean).join(' · ');
+   const title=[p.name,p.from+' → '+j.name,span(p.depart,p.arrive),taxi(p),km(p),'Настройка '+len(j.setup),watch?'Сопровождение до '+time(projected(p)):'Свободен с '+time(release18(p)),handoffLabel18(p)].filter(Boolean).join(' · ');
+   const begin=potential?undefined:stamp(j,'setupStart',p),endSetup=stamp(j,'setupEnd',p);
+   const fact=begin===undefined?'':' · Факт '+time(begin)+(endSetup===undefined?(failed(j)||['recording','done'].includes(j.state)?' · нет конца':' · в работе'):'–'+time(endSetup)+' ('+len(endSetup-begin)+')');
    const person=who({name:p.name,id:p.personId},(i?'Помощник':'Старший')+' · '+time(p.depart)+' → '+time(p.arrive));
    const pin=potential?'<div class="tlPin">'+person+'</div>':jobBtn(j,person,'tlPin',title);
    const stages=stage('Road',time(p.depart)+' · Такси '+(p.arrive-p.depart)+' мин'+(p.km>0&&!p.unknown?' · '+km(p):''))+(wait>0?stage('Wait','Ожидание '+len(wait)):'')+
-     stage('Setup',time(j.start-j.setup)+' · Настройка '+len(j.setup))+
-     (watch?stage('Watch','Сопровождение до '+time(p.free)):p.handoff18?'':'<span>Свободен с '+time(p.free)+'</span>')+
+     stage('Setup',time(j.start-j.setup)+' · Настройка '+len(j.setup)+fact)+
+     (watch?stage('Watch','Сопровождение до '+time(projected(p))):p.handoff18?'':'<span>Свободен с '+time(projected(p))+'</span>')+
      (p.handoff18?stage('Road',handoffLabel18(p)):'');
    return track(pin,'<div class="g17Caps" title="'+esc(title)+'">'+(failed(j)?'<span class="tlBad">По исходному плану</span>':'')+
     stages+'</div>'+bar(potential?null:j,p.depart,release18(p),trip(p,j),title)+(potential?'':trace(j,p)),'g17Operator')
@@ -189,7 +192,7 @@ function timeline15(mode,run,o){
   function record(j,potential,partial){
    const off=failed(j),text=off?(j.state==='issue'?'Сбой · запись отменена':'Запись отменена'):potential?'Возможная запись':'Запись';
    const total=devices(off?j.originalDevices??j.devices:j.devices)+' · '+hours(off?j.originalHours??j.hours:j.hours);
-   const title=text+' · '+span(j.start,j.end)+' · '+total;
+   const title=text+' · '+partnerJob28(j)+' · '+span(j.start,j.end)+' · '+total;
    const body=ico('video',15)+'<span>'+label(text)+sub(total)+'</span>';
    const pin=potential?'<div class="tlPin">'+body+'</div>':jobBtn(j,body,'tlPin',title);
    const kind=off?'Alert':potential?'Backup':'Record';
@@ -205,9 +208,9 @@ function timeline15(mode,run,o){
    const body=choices.map((b,i)=>{
     const crew=legs(b),eta=crew.length?Math.max(...crew.map(p=>p.arrive)):null;
     const detailsText=eta!=null?'Прибытие '+time(eta):'Прибытие не рассчитано';
-    const caption=['Из «'+parent.name+'»',detailsText,devices(b.devices),hours(b.hours),km(b),b.blockers?.[0]].filter(Boolean).join(' · ');
+    const caption=['Из «'+parent.name+'»',partnerJob28(b),detailsText,devices(b.devices),hours(b.hours),km(b),b.blockers?.[0]].filter(Boolean).join(' · ');
     const key2=key+'-'+i;
-    return '<div class="g17Option"><div class="g17Title"><b>'+esc(b.name)+'</b><span>'+esc(caption)+'</span></div>'+
+    return '<div class="g17Option"><div class="g17Title"><b translate="no">'+esc(b.name)+'</b><span>'+esc(caption)+'</span></div>'+
      crew.map((p,n)=>operator(b,p,n,true)).join('')+
      (!crew.length?'<div class="g17NoTeam">Состав '+(Number.isInteger(b.crew)?'· '+crewCaption13(b.crew):'не указан')+' · имена уточните до выезда</div>':'')+
      (Number.isFinite(b.start)&&Number.isFinite(b.end)?record(b,true,false):'')+
@@ -219,7 +222,7 @@ function timeline15(mode,run,o){
    const level=depth(j),alerts=issues.get(j.id)||[],partial=!failed(j)&&(j.originalDevices>j.devices||alerts.length>0);
    const incident=j.state==='issue'||partial,at=stamp(j,'issue');
    const role=level?'Замена '+roman(level)+' · вместо № '+(num.get(j.fromJob)||'—'):'Основная';
-   const title=jobBtn(j,ref(j)+'<strong>'+esc(j.name)+'</strong><span class="g17Role">'+role+'</span>'+
+   const title=jobBtn(j,ref(j)+'<strong translate="no">'+esc(j.name)+'</strong><span class="g17Role">'+role+'</span>'+
      '<span class="tlClip">'+esc(process(j))+'</span><span class="spacer"></span>'+status(j)+ico('chevron-right',13),'g17Title',role+' · '+runTitle(j));
    const moved=alerts.reduce((n,e)=>n+(e.moved||0),0),free=alerts.reduce((n,e)=>n+(e.free||0),0);
    const note=incident?[partial?'Частичный сбой':'Сбой',at!=null?time(at):'',
@@ -240,11 +243,11 @@ function timeline15(mode,run,o){
   const row=({j,p})=>{
    const wait=j.start-j.setup-p.arrive, watch=p.free>j.start;
    const warn=alarm(j);
-   const assigned=j.crew[0]===p||failed(j)||j.state==='done'?j:{state:
+   const assigned=j.crew[0]===p||failed(j)||j.state==='done'||j.state==='recording'?j:{state:
     stamp(j,'arrive',p)!==undefined?'arrived':stamp(j,'depart',p)!==undefined?'enroute':'planned'};
    const stops='<span class="tlStops">'+ref(j)+'<span>'+sub(p.from+' →')+
      '<b class="tlStopName">'+badge(j.status)+label(j.name)+'</b>'+sub(process(j))+'</span></span>';
-   const actualTimes=[['Выезд',stamp(j,'depart',p)],['На месте',stamp(j,'arrive',p)],
+   const actualTimes=[['Выезд',stamp(j,'depart',p)],['На месте',stamp(j,'arrive',p)],['Начало настройки',stamp(j,'setupStart',p)],['Конец настройки',stamp(j,'setupEnd',p)],
       ['Фото',stamp(j,'photo',p)],['Старт',stamp(j,'start',p)],['Проблема',stamp(j,'issue',p)],['Финиш',stamp(j,'done',p)]]
       .filter(([,n])=>n!==undefined).sort((a,b)=>a[1]-b[1]);
    const facts=actualTimes.length?'<span class="tlLegFacts">'+ico('check-check',13)+'Факт · '+
@@ -253,7 +256,7 @@ function timeline15(mode,run,o){
     '<span data-title="В пути"><b>'+span(p.depart,p.arrive)+'</b>'+sub(taxi(p))+sub(km(p))+'</span>'+
     '<span data-title="Настройка"><b>'+span(j.start-j.setup,j.start)+'</b>'+sub(len(j.setup)+(wait>0?' · ожидание '+len(wait):''))+'</span>'+
     '<span data-title="Запись"><b>'+span(j.start,j.end)+'</b>'+sub(devices(j.devices)+' · '+hours(j.hours))+'</span>'+
-    '<span data-title="Свободен"><b>'+time(failed(j)?j.releasedAt:release18(p))+'</b>'+sub(failed(j)?state(j)[0]:p.handoff18?handoffLabel18(p):watch?'Сопровождение':j.mode==='unknown'?'Режим не указан':'Передача')+'</span>'+
+    '<span data-title="Свободен"><b>'+time(failed(j)?j.releasedAt:release18(p))+'</b>'+sub(failed(j)?state(j)[0]:p.handoff18?handoffLabel18(p):watch?'Сопровождение':j.mode==='unknown'?'Класс не указан':'Передача')+'</span>'+
     '<span data-title="Статус">'+status(assigned)+sub(revised(j)||(j.crew[0]===p?'Ответственный':'Помощник'))+'</span>'+ico('chevron-right',14)+
     facts+(warn?'<span class="tlRouteWarning tlWarn">'+ico('circle-alert',13)+esc(warn)+'</span>':''),
     'tlLeg tlLine',legInfo(p,j))
@@ -276,7 +279,7 @@ function timeline15(mode,run,o){
    const cards=set.map(j=>{
     const warn=alarm(j);
     return jobBtn(j,'<span class="tlCardWhen">'+ref(j)+time(first(j))+' → '+time(j.start)+'<span class="spacer"></span>'+badge(j.status)+'</span>'+
-      '<b>'+esc(j.name)+'</b><small>'+esc(process(j))+'</small>'+
+      '<b translate="no">'+esc(j.name)+'</b><small>'+esc(process(j))+'</small>'+
       '<span class="tlCardTeam">'+ico('users',13)+esc(team(j))+'</span>'+
       '<span class="tlIcon">'+ico('video',13)+span(j.start,j.end)+'</span><small>'+devices(j.devices)+' · '+hours(j.hours)+'</small>'+
       (revised(j)?'<small class="tlMoving">'+esc(revised(j))+'</small>':'')+

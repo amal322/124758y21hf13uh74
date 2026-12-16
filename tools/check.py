@@ -16,6 +16,8 @@ def main():
     env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1', PYTHON=sys.executable)
     for key in ('OPENAI_API_KEY','OPENAI_MODEL','SLACK_BOT_TOKEN','SLACK_CHANNELS'):
         env.pop(key,None)
+    for key in list(env):
+        if key.startswith(('EGOX_MONEY_', 'EGOX_SUPABASE_')):env.pop(key)
     def run(*cmd):
         print('>',*cmd,flush=True)
         subprocess.run(cmd,cwd=ROOT,env=env,check=True)
@@ -27,7 +29,9 @@ def main():
             raise SystemExit('Node.js 20+ required for --full')
         print('Python OK. JavaScript tests skipped (need Node 20+).')
         return
+    run(node,'checks/appearance.cjs')
     run(node,'checks/plan.cjs')
+    run(node,'checks/money.cjs')
     run(node,'checks/storage.cjs')
     print('All package checks passed.')
 

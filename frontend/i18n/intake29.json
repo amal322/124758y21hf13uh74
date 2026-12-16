@@ -1,0 +1,4 @@
+[
+ ["Заказ изменился или был удалён. Сохраните черновик и откройте его как копию.", "The order changed or was deleted. Save a draft and reopen it as a copy.", "Buyurtma o‘zgartirildi yoki o‘chirildi. Qoralamani saqlang va uni nusxa sifatida qayta oching."],
+ ["Город закреплённой локации не совпадает с городом заказа. Измените город или снимите привязку.", "The linked location is in another city. Change the order city or unlink the location.", "Biriktirilgan manzil boshqa shaharda. Buyurtma shahrini o‘zgartiring yoki manzilni ajrating."]
+]

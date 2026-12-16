@@ -1,7 +1,7 @@
 /* Toolbar and register share one surface. */
 .window{container:window5 / inline-size}
 .pane{container:pane5 / inline-size}
-.switch5{gap:6px;white-space:nowrap;flex:none;color:#ceced4;border-radius:7px;border:1px solid #343436;background:#1e1e20;padding:6px 10px;margin-left:7px;font-size:.92rem;font-weight:470}
+.switch5{gap:6px;white-space:nowrap;flex:none;color:#ceced4;border-radius:7px;border:1px solid #343436;background:#1e1e20;padding:6px 10px;margin-left:7px;font-size:var(--type-caption);font-weight:var(--weight-medium)}
 .switch5:hover,.bar [aria-expanded=true],.locrow [aria-expanded=true],.prop [aria-expanded=true]{background:#303033;color:#fff}
 .switch5 .ico{color:#acacb4}
 .head>.primaryAction{flex:none;white-space:nowrap}
@@ -16,7 +16,7 @@
 .colheads:has(.colname[data-key=permit]){min-height:42px}
 .colheads .colname[data-key=permit] svg{flex-shrink:0}
 .bar:has(.fltShort) .pill{padding-inline:10px;gap:5px}
-.statusHelp5{display:flex;align-items:center;gap:8px;color:#aaaab2;font-size:.89rem;line-height:1.47;margin:-3px 0 1px}
+.statusHelp5{display:flex;align-items:center;gap:8px;color:#aaaab2;font-size:var(--type-caption);line-height:1.47;margin:-3px 0 1px}
 @container siteSearch (width < 650px){
  .head:has(.switch5)>.s5search{order:10;flex:1 0 100%;margin-bottom:8px}
  .head:has(.switch5)>h1{line-height:41px}
@@ -24,8 +24,8 @@
 }
 @container siteSearch (width < 380px){
  .head:has(.switch5)>.tally{display:none}
- .head:has(.switch5)>.switch5{font-size:.87rem;padding:5px 8px}
- .head:has(.switch5)>.primaryAction{font-size:.87rem;padding-inline:2px}
+ .head:has(.switch5)>.switch5{font-size:var(--type-caption);padding:5px 8px}
+ .head:has(.switch5)>.primaryAction{font-size:var(--type-body);padding-inline:2px}
 }
 @container siteSearch (width < 320px){
  .head:has(.switch5)>h1{display:none}
@@ -33,7 +33,7 @@
 }
 @container fltBar (width < 506px){
  .bar:has(.fltShort) .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:1px}
- .bar:has(.fltShort) .pill{font-size:.87rem;padding:0 8px;flex:none}
+ .bar:has(.fltShort) .pill{font-size:var(--type-body);padding:0 8px;flex:none}
 }
 @container pane5 (width < 590px){
  .summary{min-height:32px;gap:6px;padding:0 11px;white-space:nowrap}
@@ -45,14 +45,14 @@
 /* Contextual controls live between rows, never over them. */
 #float:empty{display:none}
 .strip5{position:relative;min-width:0;flex:none;background:#19191b;border-block:1px solid #2b2b2e;scroll-margin-block:42px 7px}
-.strip5 .pop{position:static;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px 7px;box-sizing:border-box;min-width:0;width:100%;max-width:none;max-height:min(33dvh,295px);overflow-y:auto;padding:7px 12px;font-size:.93rem;box-shadow:none;background:none;border:none;border-radius:0;isolation:auto}
+.strip5 .pop{position:static;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px 7px;box-sizing:border-box;min-width:0;width:100%;max-width:none;max-height:min(33dvh,295px);overflow-y:auto;padding:7px 12px;font-size:var(--type-caption);box-shadow:none;background:none;border:none;border-radius:0;isolation:auto}
 .strip5 .choice{width:auto;white-space:normal;text-align:left;min-width:0;max-width:100%;padding:7px 10px;gap:7px}
 .strip5 .choice .ico{flex-shrink:0}
 .strip5 .pop hr{display:none}
 .stripClose5{margin-left:auto}
 .strip5 .statusMenu{gap:5px;align-items:stretch}
 .strip5 .statusMenu .choice{line-height:1.3;flex:1 1 215px;justify-content:flex-start}
-.strip5 .statusMenu small{font-size:.88em;display:block;color:#a1a1a9;line-height:1.35;margin-top:3px}
+.strip5 .statusMenu small{font-size:var(--type-caption);display:block;color:#a1a1a9;line-height:1.35;margin-top:3px}
 .strip5 .statusMenu .ico{color:#b4baff}
 .props>.strip5{margin:5px 0 8px;border:1px solid #303035;border-radius:8px;background:#1c1c20}
 .props>.strip5 .pop,.side>.strip5 .pop{padding:6px;gap:1px;align-items:center;max-height:min(46dvh,368px)}
@@ -81,20 +81,20 @@
 .strip5 .apLine{min-height:33px}
 .strip5 .apLine select{min-width:0}
 .strip5 .apFoot{padding:4px 10px}
-.strip5 .apCaption{font-size:.93em}
+.strip5 .apCaption{font-size:var(--type-caption)}
 .strip5 .apChip{background:#232325}
 .strip5 .apChip.lit{background:#38383d}
 .advanced5{display:flex;flex:none;min-height:0;border-block:1px solid #2a2a2d}
 .advanced5 .dialog,.dock5 .dialog{width:100%;max-width:none;max-height:none;border:none;background:none;box-shadow:none;border-radius:0}
 .advanced5 #modal{max-height:46dvh;overflow:auto;background:#19191b}
 .advanced5 .dhead,.advanced5 .dfoot{min-height:38px;padding:6px 14px;flex:none}
-.advanced5 h2{font-size:1rem}
+.advanced5 h2{font-size:var(--type-heading)}
 .advanced5 .dbody{padding:12px 18px;min-height:60px}
 .advanced5 .fltGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px 13px}
 .advanced5 .fltGrid .fld{grid-column:auto}
 .advanced5 .fltGrid .fld:has([name=q]){grid-column:span 2}
 @container pane5 (width < 432px){.advanced5 .fltGrid .fld:has([name=q]){grid-column:auto}}
-.check5{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:.94rem;flex:none;flex-wrap:wrap;padding:10px 15px;border-block:1px solid #433e34;background:#24231f;color:#e1d8bd;line-height:1.4}
+.check5{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:var(--type-caption);flex:none;flex-wrap:wrap;padding:10px 15px;border-block:1px solid #433e34;background:#24231f;color:#e1d8bd;line-height:1.4}
 .check5>div{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-left:auto}
 .check5 span{overflow-wrap:anywhere}
 /* Large forms only. Reuse the position of the location index. */
@@ -104,7 +104,7 @@
 .editing5 .mapArea{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .dock5 #modal{height:100%;max-height:none}
 .dock5 .dhead{padding:10px 15px;min-height:var(--h);flex:none}
-.dock5 .dhead h2{font-size:1.02rem}
+.dock5 .dhead h2{font-size:var(--type-subheading)}
 .dock5 .dbody{flex:1;min-height:0;padding:16px 17px}
 .dock5 .dfoot{padding:11px 15px;gap:6px}
 .dock5 .formgrid{gap:12px}
@@ -112,12 +112,12 @@
 .dock5 .fld>span{line-height:1.34}
 .dock5 .sectitle{gap:3px;flex-wrap:wrap}
 .dock5 .siteNav{padding:8px 10px;gap:3px;overflow:auto}
-.dock5 .siteNav button{font-size:.91rem;padding:4px 9px}
+.dock5 .siteNav button{font-size:var(--type-caption);padding:4px 9px}
 .dock5 .dbody .formgrid .pair{display:flex;flex-wrap:wrap}
 .dock5 .dbody .formgrid .pair input{flex:1 1 84px;min-width:0}
 .dock5 .memoDialog .dfoot,.dock5 .dfoot:has([data-act=memoGenerate]){flex-wrap:wrap;padding:10px 12px;gap:6px}
-.dock5 .memoDialog .dfoot .btn,.dock5 .dfoot:has([data-act=memoGenerate]) button{padding:5px 8px;font-size:.9rem}
-.dock5 .dbody .memoPaper{padding:6%;font-size:12px}
+.dock5 .memoDialog .dfoot .btn,.dock5 .dfoot:has([data-act=memoGenerate]) button{padding:5px 8px;font-size:var(--type-caption)}
+.dock5 .dbody .memoPaper{padding:6%;font-size:var(--type-caption)}
 .dock5 .memoSigns{grid-template-columns:minmax(0,1fr)}
 .dock5 .catadd{grid-template-columns:minmax(0,1fr)}
 .dock5 .err{flex:none}
@@ -125,7 +125,7 @@
  .dock5 .memoForm .formgrid{grid-template-columns:minmax(0,1fr)}
  .dock5 .memoForm .formgrid>div:empty{display:none}
  .dock5 .fld:has(.pair),.dock5 .fld:has([name=io]){grid-column:1/-1}
- .dock5 .fieldName,.dock5 .siteNav button{font-size:.9rem}
+ .dock5 .fieldName,.dock5 .siteNav button{font-size:var(--type-caption)}
 }
 @container edit5 (width < 340px){
  .dock5 .formgrid{grid-template-columns:minmax(0,1fr)}

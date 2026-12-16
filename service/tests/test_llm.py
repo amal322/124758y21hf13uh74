@@ -107,8 +107,27 @@ class TestExtraction(unittest.TestCase):
         result["requirements"][0]["hours"] = 1000.25
         result["requirements"][1]["hours"] = 1300
         out = self.call(response(result), "Bakery 1 000,25 h, repair 1.3k hours. "
-                        "Total 2,300.25 hours. Cap $3.50/h. 24h per device. 500h per site.")
+                        "Total 2,300.25 hours. Cap $3.50/h. 24h per device. 500h per site. Due Feb 15, 2027.")
         self.assertEqual(out, result)
+
+    def test_dates_and_clock_times_are_not_quantities(self):
+        result = dict(draft(), maxRate=2, hoursPerDevice=15, siteLimit=2027, totalHours=9, requirements=[])
+        for day in ("2027-02-15", "15 февраля 2027", "February 15th, 2027", "2027-yil 15-fevral"):
+            with self.subTest(day=day):
+                out = self.call(response(result), "Сдать к " + day + " 09:00")
+                self.assertEqual(out["due"], "2027-02-15")
+                for field in ("maxRate", "hoursPerDevice", "siteLimit", "totalHours"):
+                    self.assertIsNone(out[field])
+        out = self.call(response(), BRIEF.replace("2027-02-15", "2027-02-18"))
+        self.assertEqual(out["due"], "")
+        self.assertIn("Дата сдачи", out["warnings"][0])
+
+    def test_conflicting_duplicate_fields_are_not_silently_overwritten(self):
+        data = json.loads(response())
+        content = data["output"][-1]["content"][0]
+        content["text"] = '{"totalHours":1,' + content["text"][1:]
+        with self.assertRaises(llm.ExtractionError):
+            self.call(json.dumps(data).encode())
 
     def test_bad_input_costs_nothing(self):
         for args in [("", TAX, TEST_KEY), (" " * 150 + "a" * llm.MAX_TEXT, TAX, TEST_KEY),

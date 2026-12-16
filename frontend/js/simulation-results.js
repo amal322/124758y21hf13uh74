@@ -12,14 +12,14 @@ function simSupply17(ctx,v,r){
  const deadline=!r.deadline?'Выберите дедлайн для расчёта минимального состава.':
   !r.remaining?'Остаток не требует новых смен.':!w?'К сроку нет рабочих дней. Измените календарь.':
   'К сроку нужно '+simH15(r.must)+'/день. На смену '+
-   [count(w.people,'оператор','оператора','операторов'),count(r.required,'устройство','устройства','устройств'),sites(w.selfSites+w.staySites)].join(' · ')+'.';
+   [count(w.people,'оператор','оператора','операторов'),count(r.required,'устройство','устройства','устройств'),sites(w.sites)].join(' · ')+'.';
  const delta=w?[
   w.people>r.crew?'операторы +'+(w.people-r.crew):'',
   r.required>r.fleet?'устройства +'+(r.required-r.fleet):'',
-  w.selfSites>m.a.sites?'автономные точки +'+(w.selfSites-m.a.sites):'',
-  w.staySites>m.b.sites?'точки с дежурством +'+(w.staySites-m.b.sites):''
+  w.missingSelf?'автономные точки +'+w.missingSelf:'',
+  w.missingStay?'точки с дежурством +'+w.missingStay:''
  ].filter(Boolean):[];
- const profile=r.periods.length>1?'<div class="simWindows18">'+r.periods.map(x=>'<div><b>Смена '+x.number+'</b><span>'+simClock18(x)+'</span><span>'+x.used+' устр.</span><b>'+simH15(x.first)+'</b></div>').join('')+
+ const profile=r.periods.length>1?'<div class="simWindows18">'+r.periods.map(x=>'<div><b>Смена '+x.number+'</b><span>'+simClock18(x)+'</span><span>'+x.used+' устр. · '+sites(x.sites)+(x.gap?' <small class="simWarn">Не хватает ≈ '+x.gap+'</small>':'')+'</span><b>'+simH15(x.first)+'</b></div>').join('')+
   '</div><p>Первый полный день прогноза. Парк переходит между сменами. Один и тот же оператор может выполнять задания разных заказов в свободное время по графику HR.</p>':'';
  return simBox17('Ресурсы',resources+profile+
   '<div class="simAdvice17">'+ico('target',16)+'<span>'+deadline+(delta.length?'<b class="simWarn">Нужно добавить · '+delta.join(' · ')+'</b>':'')+'</span></div>'+
@@ -59,7 +59,7 @@ function simHours17(ctx){
   let active=0,recording=0;
   for(const j of run.jobs){
    if(['cancelled','issue'].includes(j.state))continue;
-   for(const p of j.crew)if(p.depart<to&&(p.projectedFree??p.free)>from)ids.add(p.personId);
+   for(const p of j.crew)if(p.depart<to&&Math.max(p.projectedFree??0,p.free,p.handoff18?.end??0)>from)ids.add(p.personId);
    const t=Math.max(0,Math.min(to,j.end)-Math.max(from,j.start));
    if(t>0){active+=j.devices;recording+=t*j.hours/(j.end-j.start)}
   }
@@ -78,6 +78,10 @@ function simRoutes18(ctx){
 }
 function simCompare17(ctx,v,r,ref){
  const table=(name,x,id,css,basis)=>{
+  // A saved variant can become infeasible after an HR or location change.
+  // Keep it available to open, fix, or remove.
+  if(x?.error&&id)return '<div class="simRow"><span>'+simButton15('open',esc(name),'simOpen','Загрузить вариант · '+name,id)+
+   '</span><span class="simWarn" style="grid-column:span 4">'+esc(x.error)+'</span>'+simButton15('delete',ico('trash-2',14),'ib','Удалить вариант · '+name,id)+'</div>';
   if(!x||x.error)return '';
   const label=esc(name)+'<small>'+count(x.periods.length,'смена','смены','смен')+' · '+x.crew+' оп. · '+x.fleet+' устр. · '+(basis==='net'?'принято':'собрано')+(x.calc.fromStart17?' · '+simH15(x.calc.volume17)+' с нуля':' · остаток')+'</small>';
   return '<div class="simRow '+css+'"><span>'+(id?simButton15('open',label,'simOpen','Загрузить вариант · '+name,id):label)+'</span><span>'+simH15(x.dayRate)+'</span>'+
@@ -94,7 +98,7 @@ function simResult15(ctx,v){
  const r=simProject17(ctx,v),ref=simProject17(ctx,{...base,...ctx.scope[v.fromStart17||0],fromStart17:v.fromStart17,volume17:v.volume17??d.target,basis:v.basis,deadline:v.deadline});
  if(r.error)return '<p class="simAttention" role="alert">'+esc(r.error)+'</p>'+simShift16(ctx);
  const kpi=(label,value,note,cls)=>'<div><small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b><small>'+note+'</small></div>';
- const finish=r.insufficient?'Нет команды':simEnd15(r);
+ const finish=simEnd15(r);
  const budget=ref.total!=null&&r.total!=null?simRound15(r.total-ref.total):null;
  const delta=!budget?(v.fromStart17?'На '+simH15(v.volume17):'По текущему остатку'):(budget>0?'+':'−')+simUSD15(Math.abs(budget))+' к базе';
  const timing=!r.deadline?'Без дедлайна':!r.days?'Сбор не требуется':r.slack<0?'Позже на '+Math.abs(r.slack)+' раб. дн.':r.slack?'Запас '+r.slack+' раб. дн.':'Точно в срок';
@@ -104,14 +108,14 @@ function simResult15(ctx,v){
   kpi('Локации на смену',number(r.sites),r.gap?'Не хватает ≈ '+r.gap:'В базе '+(r.formats.a.sites+r.formats.b.sites),r.gap?'simWarn':'')+
   kpi('Бюджет проекта',simUSD15(r.total),delta,budget<0?'simGood':'')+'</div>';
  const warning=[];
- if(r.periods.some(x=>x.first>0&&x.formats.unknown))warning.push('Для части заказа нет площадки с указанным форматом. В расчёте предусмотрено сопровождение. Уточните режим в «Локациях».');
+ if(r.periods.some(x=>x.first>0&&x.formats.unknown))warning.push('Для части заказа не указан класс партнёра. Пока в расчёт включено сопровождение. Уточните класс в «Локациях».');
  else if(r.periods.some(x=>x.first>0&&x.formats.unchecked))warning.push('Часть площадок требует проверки. Их места исключены из доступных ресурсов.');
  if(r.periods.some(x=>x.first>0&&x.formats.per+1e-6<Math.min(v.per,x.hours)))warning.push('Темп ограничен выработкой по категориям и временем работы площадок.');
  if(r.insufficient)warning.push('Для запуска нужны дополнительные операторы. Прогноз условный.');
  if(r.deficit>.005)warning.push('До дедлайна не хватит '+simH15(r.deficit)+'.');
  if(v.goal>r.cap)warning.push('Цель выше доступной мощности.');
  if(r.periods.some(x=>v.per>x.hours))warning.push('Часы на устройство ограничены длительностью смены.');
- if(r.active<r.fleet)warning.push('Команда обслужит '+r.active+' из '+r.fleet+' устройств. Для всего парка нужно '+r.full.people+' оп. за смену.');
+ if(r.active>0&&r.active<r.fleet)warning.push('Команда обслужит '+r.active+' из '+r.fleet+' устройств. Для всего парка нужно '+r.full.people+' оп. за смену.');
  if(r.gap)warning.push('Для такого темпа нужны дополнительные площадки. Дата условная.');
  if(r.fleet>run.cfg.devices)warning.push('Дополнительных устройств вне парка — '+(r.fleet-run.cfg.devices)+'.');
  if(v.date<day()||v.date<(ctx.o.plan?.start||''))warning.push('Начало раньше текущей даты или старта заказа.');

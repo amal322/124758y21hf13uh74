@@ -102,7 +102,7 @@ function dailyDetails15(r){
   const j=byId.get(e.jobId);if(!j)return '';
   const orig=base.get(j.id)||j.baseline||j,worker=j.crew.find(p=>p.personId===e.personId);
   const leg=orig.crew?.find(p=>p.personId===e.personId)||worker;
-  const planned={depart:leg?.depart,arrive:leg?.arrive,start:orig.start,done:orig.end}[e.type];
+  const planned={depart:leg?.depart,arrive:leg?.arrive,setupStart:orig.start-(orig.setup??j.setup),setupEnd:orig.start,start:orig.start,done:orig.end}[e.type];
   const delta=e.minute-planned;
   const desc=[worker?.name,e.source==='telegram'?'Telegram':'Вручную'];
   if(Number.isFinite(planned)&&base.has(j.id))desc.push(delta?'По плану '+clock(planned)+' · '+(delta>0?'+':'')+delta+' мин':'По плану');

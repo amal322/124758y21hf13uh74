@@ -58,7 +58,7 @@ async function withService(directory, run) {
     ]);
     clearTimeout(watchdog);
     assert(Number.isInteger(port) && port > 0 && port < 65536, 'Invalid service port');
-    run(port);
+    await run(port);
   } finally {
     clearTimeout(watchdog);
     proc.stdin.end();
@@ -113,9 +113,9 @@ function harness(port) {
     assert.equal(response.status, 200);
     return JSON.parse(response.responseText);
   }
-  function client(hash, memory = new Map()) {
+  function client(hash, memory = new Map(), offline = false) {
     const notices = [];
-    const location = new URL('/' + hash, origin);
+    const location = offline ? new URL('file:///EGOX.html' + hash) : new URL('/' + hash, origin);
     const document = {
       addEventListener(){}, querySelectorAll(){return [];},
       querySelector(selector) {
@@ -138,24 +138,59 @@ function harness(port) {
     app.runInContext(ctx, {timeout:30000});
     run(`render=()=>{}; toast=text=>notices.push(text);
          api8=()=>{throw Error('Unexpected connector request')};
-         assert(onServer23 && !readError && storable && valid(db), 'Invalid workspace on startup');`);
-    assert.equal(run('trainingMode16()'), hash === '#training');
+         assert(!readError && storable && valid(db), 'Invalid workspace on startup');
+         assert(!trainingMode16() && !db.training16 && KEY===workspaceKey16);
+         if (onServer23) assert.equal(store23.scope,'live');
+         assert(!/training16(Toggle|Reset)|В учебную|Рабочая база/.test(rail()));`);
+    assert.equal(run('onServer23'), !offline);
     return run;
   }
-  return {client, read, responses};
+  // Recreate v21 test clients explicitly, without exposing a route for
+  // selecting their isolated scope in the shipped application.
+  function legacyClient() {
+    const run = client('');
+    run(`
+      KEY=trainingKey16;pref=KEY+'-view';
+      const old=localCommit23(endpoint23());
+      const snapshot21=validated23(old.data||{db:sample25(),reviews:{entries:{}}},scope23());
+      db=snapshot21.db;
+      Object.assign(store23,{scope:scope23(),revision:old.revision,updatedAt:old.updatedAt,
+         dbRaw:JSON.stringify(db),reviewsRaw:JSON.stringify(snapshot21.reviews)});
+      if(!old.revision)serviceSave23(store23.dbRaw,store23.reviewsRaw);
+    `);
+    return run;
+  }
+  return {client, legacyClient, read, responses};
 }
 
 const order = "f={...blankFilters(), orderId:'train16_main'};";
 function exercise(directory) {
   let approvedID, approvedSignature, savedRevision, savedEvents, liveRevision;
-  return withService(directory, port => {
-    const {read,client,responses} = harness(port);
+  return withService(directory, async port => {
+    const {read,client,legacyClient,responses} = harness(port);
     for (const scope of ['live', 'training']) {
       const fresh = read(scope);
       assert.equal(fresh.revision, 0);
       assert.equal(fresh.data, null);
     }
-    const a = client('#training');
+    // The initial URL and a stale training bookmark must pick the live
+    // dataset even when no previous live workspace existed.
+    const offline = client('',new Map(),true);
+    const liveKey = 'egox.network.01-17', oldKey = liveKey+'-training';
+    const oldRaw = offline('JSON.stringify(sample25())');
+    const oldLocal = new Map([[oldKey,oldRaw],[oldKey+'-reviews17','{"entries":{"old":{"status":"ack"}}}']]);
+    client('#training',oldLocal,true)(`
+      assert(!db.orders.length && !db.training16 && !rvPrefs17().entries.old);
+      assert.throws(()=>validated23({db:sample25(),reviews:{entries:{}}},'live'));
+      db.locs[0].name='Офлайн';persist();assert(storable);
+    `);
+    assert.equal(oldLocal.get(oldKey),oldRaw);
+    assert.equal(JSON.parse(oldLocal.get(liveKey)).locs[0].name,'Офлайн');
+    assert.equal(client('#training',oldLocal,true)('db.locs[0].name'),'Офлайн');
+    assert.equal(client('#workspace',oldLocal,true)('db.locs[0].name'),'Офлайн');
+    client('#training',new Map([[oldKey,oldRaw]]))('assert(!db.orders.length && !db.training16)');
+    assert.equal(read('training').revision,0);
+    const a = legacyClient();
     a(`
       let panel23;
       modal=(key,title,contents)=>{panel23=contents};
@@ -182,8 +217,8 @@ function exercise(directory) {
     assert.equal(read('training').data.db.proposals16[0].signature, approvedSignature);
 
     // Independent clients compete over the same revision.
-    const stale = client('#training');
-    const b = client('#training');
+    const stale = legacyClient();
+    const b = legacyClient();
     b(order);
     assert.equal(b('currentShift16().p.signature'), approvedSignature);
     assert.equal(b('currentShift16().r.id'), approvedID);
@@ -221,15 +256,83 @@ function exercise(directory) {
       log('loc',db.locs[0].id,db.locs[0].name,'Live test');
       persist();
       assert(storable);`);
+    // Exercise real SQLite writes and app readback with only the model transport replaced.
+    await live(`(async()=>{
+      assert.equal(view,'home');aiRoute24();
+      assert(!homeView().includes('Рабочая область')&&!side().includes('История изменений'));
+      assert(homeView().includes('EGOX')&&!homeView().includes('training16Toggle'));f.aiPage24='chat';
+      const sent=[];
+      api8=async (path,req)=>{
+        sent.push({path,req});
+        if(path==='agent/intent')return {result:{kind:'ai_task',title:'Сверить смены и выплаты',answer:'',assignee:'',due:''}};
+        if(path==='agent/route')return {result:{assignments:[
+          {agent:'finance',fields:['dueUsd']},{agent:'plan',fields:['lateMarks','reserveGap']}
+        ]}};
+        assert.equal(path,'agent');
+        assert.deepEqual(Object.keys(req.metrics),[req.agent]);
+        assert.equal(req.history.length,0);
+        assert(!req.question.includes('coordinator-only'));
+        return {result:{answer:'Сводка '+req.agent}}
+      };
+      integr8.llm=integr8.available=true;apiErr8='';
+      aiState24.remote[aiSlot24()]=true;
+      await aiSend24('Поручи сверить смены и выплаты coordinator-only');
+      assert.equal(sent.length,4);assert.equal(sent[0].req.agent,'lead');
+      assert.equal(sent[0].path,'agent/intent');assert.equal(sent[1].path,'agent/route');
+      assert.equal(db.ai24.tasks.length,2);assert.equal(db.ai24.tasks[0].report,'Сводка finance');
+      assert.equal(db.ai24.tasks[1].report,'Сводка plan');
+      assert(aiThread24().messages.at(-1).text.includes('Исполнителей выбрал координатор'));
+      assert.equal(db.events[0].action,'Live test');
+      assert(storable);
+      const orig=api8;
+      api8=async()=>({result:{assignments:[{agent:'hr',fields:['dueUsd']}]}}); 
+      await assert.rejects(()=>aiDispatch24(sent[1].req),/исполнители/);
+      api8=orig;
+      const paid=finPersist25('new','',{kind:'income',title:'Trial',party:'Client',category:'Предоплата',amount:12000,note:'',orderId:'',due:day(),payment:{amount:8000,date:day(),method:'bank',note:''}});
+      assert(!paid.error,paid.error);
+      assert.equal(financeTotals25().receivableUsd,4000);
+      const chosen=db.people[0]||{...sample25().people[0],departmentId:''};
+      if(!db.people.length)db.people.push(chosen);
+      const results=[
+       {kind:'question',answer:'Текущая сумма 8000',assignee:'',due:'',title:''},
+       {kind:'human_task',answer:'',assignee:chosen.name,title:'Уточнить дату оплаты',due:day()}
+      ];
+      api8=async (path,req)=>{
+       assert.equal(path,'agent/intent');
+       assert.equal(req.metrics.cash.receivedUsd,8000);
+       assert.equal(req.metrics.cash.receivableUsd,4000);
+       assert(!Object.hasOwn(req,'people'));
+       return {result:results.shift()}
+      };
+      const before=tasksRows25().length;
+      await aiSend24('Сколько нам уже заплатили?');
+      assert.equal(tasksRows25().length,before);
+      assert.equal(aiThread24().messages.at(-1).text,'Текущая сумма 8000');
+      await aiSend24('Попроси '+chosen.name+' уточнить дату оплаты');
+      assert.equal(tasksRows25().length,before+1);
+      assert.equal(db.tasks25.rows[0].personId,chosen.id);
+      assert.equal(results.length,0);assert(storable,store23.error||notices.join(" "));
+      api8=orig;
+    })()`);
+    assert(!read('training').data.db.ai24);
     liveRevision = read('live').revision;
     assert(liveRevision > 0);
     assert.equal(read('training').revision, savedRevision);
   }).then(() => withService(directory, port => {
     // Fresh Python service, fresh browser state, same isolated SQLite file.
-    const {read,client,responses} = harness(port);
+    const {read,client,legacyClient,responses} = harness(port);
     assert.equal(read('training').revision, savedRevision);
     assert.equal(read('live').revision, liveRevision);
-    const t = client('#training');
+    // Neither old bookmarks nor the default launch may read or reset the
+    // user's archived fixture even if it includes approved plans and events.
+    const archived = read('training');
+    for (const hash of ['','#training','#workspace','#home','#planning','#tasks']) {
+      const active = client(hash);
+      active(`assert.equal(db.events[0].action,'Live test');assert.equal(store23.scope,'live');`);
+    }
+    assert.deepEqual(read('training'),archived);
+    assert.equal(read('live').revision,liveRevision);
+    const t = legacyClient();
     assert.equal(t('db.runs15[0].id'), approvedID);
     assert.equal(t('db.runs15[0].events.length'), savedEvents);
     t(`
@@ -243,6 +346,12 @@ function exercise(directory) {
     live(`
       assert.equal(db.orders.length,0);
       assert.equal(db.events[0].action,'Live test');
+      assert.equal(db.ai24.threads[0].key,'lead');
+      assert.equal(financeTotals25().receivedUsd,8000);
+      assert.equal(financeTotals25().receivableUsd,4000);
+      assert.equal(tasksRows25().length,3);
+      assert.equal(db.tasks25.rows[0].title,'Уточнить дату оплаты');
+      assert.equal(db.ai24.tasks[1].report,'Сводка plan');
       assert.equal(rvHistory22(rvFeed17()).length,0);`);
     assert(responses.every(n => n === 200));
   }));
@@ -261,7 +370,7 @@ function exercise(directory) {
         ['egox.network.01-16',JSON.stringify(prior)],
         ['egox.network.01-16-reviews17',JSON.stringify({entries:{item:{status:'ack'}}})]
       ]);
-      const run=client('#workspace',memory);
+      const run=client('#training',memory);
       assert.equal(run('db.locs[0].name'),prior.locs[0].name);
       assert.equal(read('live').data.reviews.entries.item.status,'ack');
       assert.equal(memory.get('egox.network.01-16'),JSON.stringify(prior));
@@ -278,7 +387,7 @@ function exercise(directory) {
     });
   }
   finally { fs.rmSync(dir,{recursive:true,force:true}); }
-  console.log('PASS · SQLite HTTP persistence, shift signature, launch, Reviews, stale writes, restart, workspace isolation, v16 migration and restore');
+  console.log('PASS · SQLite HTTP persistence, shift signature, launch, Reviews, stale writes, restart, single dataset, legacy isolation, v16 migration and restore');
 })().catch(error => {
   console.error(String(error.stack || error).split('\n').map(s=>s.slice(0,220)).join('\n'));
   process.exitCode=1;

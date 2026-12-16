@@ -78,7 +78,7 @@ function planningView9(o){
  const head='<div class="head planTop9 planTop11">'+btn('pl11Home','',ico('chevron-left',15)+'Планирование','txt backPlan11','Все планы')+
   '<div class="spacer"></div>'+regOwner9(o)+(o.plan?ib('ordExport',o.id,'download','Выгрузить план и факт в CSV'):'')+'</div>';
  return head+'<section class="bodyScroll board7 planning9"><div class="planningInner9">'+
-  '<h2>'+esc(o.name)+'</h2>'+orderMeta9(o,true)+orderLifecycle8(o,p)+
+  '<h2 translate="no">'+esc(o.name)+'</h2>'+orderMeta9(o,true)+orderLifecycle8(o,p)+
   (o.plan?'':planningRows9(p))+'</div></section>'
 }
 function planningRows9(p){

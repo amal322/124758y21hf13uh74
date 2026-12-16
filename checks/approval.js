@@ -41,7 +41,7 @@
  ok(!!opEventError15(t.r,replacement,mark(replacement,'start',replacement.start)));
  opApply15(t.o,t.r,mark(s,'done',s.end,70));eq(lifeTotals8(t.o).collected,70);eq(lifeTotals8(t.o).accepted,0);
  eq(t.r.jobs.find(j=>j.id===s.id).actual,70);ok(valid(db));persist();
- db=normalize(JSON.parse(localStorage.getItem(KEY)));ok(valid(db));eq(currentShift16().r.events.length,8);
+ db=normalize(JSON.parse(localStorage.getItem(KEY)));ok(valid(db));eq(currentShift16().r.events.length,12);
  f.opDate=opPlus15(day(),1);const next=currentShift16();eq(next.r.target,148);ok(!opSaved15(next.o,next.r.date));eq(opRuns15().length,1);ok(!next.r.approved16);
  t=fresh();t.r.cfg.minCover16=100;t.r.target=250;ok(flowErrors16(t).some(x=>x.includes('Покрытие')));t.r.cfg.budget16=55;ok(flowErrors16(t).some(x=>x.includes('лимит')));
  t.r.jobs[0].reserves=[];ok(flowErrors16(t).some(x=>x.includes('запасных')));t.r.cfg.strictReserve16=0;ok(!flowErrors16(t).some(x=>x.includes('запасных')));

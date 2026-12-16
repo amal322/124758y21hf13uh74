@@ -200,7 +200,7 @@ function ctMessages10(){
   const url=ctURL10(m.url),date=m.date&&Number.isFinite(Date.parse(m.date))?pretty(m.date):'';
   const attachment=(att,j)=>{
    const allowed=briefAccept8.split(',').some(ext=>att.name.toLowerCase().endsWith(ext))&&att.size<=8388608;
-   return btn('ct10Read',i+'-'+j,ico('paperclip',13)+'<span class="clip">'+esc(att.name)+'</span>'+(allowed?'':' · открыть в Gmail'),'btn',att.name,allowed?'':'disabled')
+   return btn('ct10Read',i+'-'+j,ico('paperclip',13)+'<span class="clip" translate="no">'+esc(att.name)+'</span>'+(allowed?'':' · открыть в Gmail'),'btn',att.name,allowed?'':'disabled')
   };
   return '<article class="ctMessage10"><div class="ctTools10"><span class="ctHint10">'+esc(m.from)+'</span><span class="spacer"></span>'+
     (/^https:\/\/mail\.google\.com\//.test(url)?'<a target="_blank" rel="noreferrer" href="'+esc(url)+'">'+esc(date||'Gmail')+' '+ico('arrow-up-right',13)+'</a>':'')+

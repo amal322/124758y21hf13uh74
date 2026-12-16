@@ -4,10 +4,10 @@ function defaultPrefs(){return {
  group:'none',sub:'none',sort:'default',header:true,density:'normal',labels:true,mapList:true,visibleOnly14:true,
  marketV9:true,modeV11:true,roomV13:true,columns:['status','level','mode','roomSize','city','l2','agent','permit','cap','rate'],mapColumns:['status','level','mode','roomSize','address','agent','rate']
 }}
-const groupLabels={none:'Нет',status:'Статус',level:'Рыночный уровень',mode:'Режим сбора',roomSize:'Размер помещения',country:'Страна',city:'Город',district:'Район',agent:'Агент',l1:'Основная L1',l2:'Основная L2',memo:'Меморандум',permit:'Юридическое соглашение',gps:'Точность GPS'};
-const sortLabels={default:'По статусу',level:'Сначала Premium',mode:'Сначала автономные от 5 ч',crew:'Сначала меньше операторов',rate:'Сначала дешевле',cap:'По вместимости',name:'По названию',city:'По городу',agent:'По агенту',updated:'Недавние изменения',permit:'С действующим соглашением первыми'};
+const groupLabels={none:'Нет',status:'Статус',level:'Рыночный уровень',mode:'Класс партнёра',roomSize:'Размер помещения',country:'Страна',city:'Город',district:'Район',agent:'Агент',l1:'Основная L1',l2:'Основная L2',memo:'Меморандум',permit:'Юридическое соглашение',gps:'Точность GPS'};
+const sortLabels={default:'По статусу',level:'Сначала Premium',mode:'Сначала класс A',crew:'Сначала меньше операторов',rate:'Сначала дешевле',cap:'По вместимости',name:'По названию',city:'По городу',agent:'По агенту',updated:'Недавние изменения',permit:'С действующим соглашением первыми'};
 const columnDefs={
- status:['Статус','minmax(142px,1fr)','status'],level:['Уровень','minmax(110px,.84fr)','level'],mode:['Режим сбора','minmax(158px,1.15fr)','mode'],roomSize:['Помещение','minmax(112px,.86fr)','crew'],city:['Город','minmax(79px,.68fr)','city'],district:['Район','minmax(104px,.9fr)'],address:['Адрес','minmax(165px,1.2fr)'],l1:['Категория L1','minmax(110px,1fr)'],l2:['Категория L2','minmax(95px,1fr)'],agent:['Агент','minmax(85px,.76fr)','agent'],
+ status:['Статус','minmax(142px,1fr)','status'],level:['Уровень','minmax(110px,.84fr)','level'],mode:['Класс партнёра','minmax(158px,1.15fr)','mode'],roomSize:['Помещение','minmax(112px,.86fr)','crew'],city:['Город','minmax(79px,.68fr)','city'],district:['Район','minmax(104px,.9fr)'],address:['Адрес','minmax(165px,1.2fr)'],l1:['Категория L1','minmax(110px,1fr)'],l2:['Категория L2','minmax(95px,1fr)'],agent:['Агент','minmax(85px,.76fr)','agent'],
  context:['Контекст','minmax(152px,1.16fr)'],contact:['Ответственный','minmax(120px,1fr)'],phone:['Телефон','minmax(128px,1fr)'],memo:['Меморандум','minmax(112px,.89fr)'],permit:['Юридическое соглашение','minmax(145px,1fr)','permit'],gps:['GPS','minmax(94px,.8fr)'],hours:['Время работы','106px'],cap:['Устройств','72px','cap'],rate:['$/час','72px','rate']
 };
 function sanePrefs(data){
@@ -74,9 +74,9 @@ function groupSpec(l,g){
  case 'agent':k=l.agent;title=aginline(k);break;
  case 'roomSize':k=l.roomSize||'unknown';title=esc(siteSize13(l)||'Размер не указан');break;
  case 'mode':{
-  const modes=uniq(modeLeaves19(l,f).map(i=>modeKey11(l,i)));
+  const modes=uniq(modeLeaves19(l,f).map(i=>partnerClass28(l,i)));
   k=modes.length>1?'mixed':modes[0]||'unknown';
-  title=k==='mixed'?ico('layers',13)+'Несколько режимов':ico(modeDefs11[k][2],13)+esc(modeDefs11[k][0]);
+  title=k==='mixed'?ico('layers',13)+'Несколько классов':ico(partnerDefs28[k][2],13)+esc(partnerDefs28[k][0]);
   break
  }
  case 'level':k=l.level||'unrated';title=levelGlyph9(k)+esc(levelLabel9(l)||'Не оценена');break;
@@ -174,6 +174,6 @@ function renderList(rows){
 function mapLine(l){
  const values=prefs.mapColumns,keys=Object.keys(columnDefs).filter(k=>k!=='status'&&values.includes(k));
  const parts=uniq(keys.map(k=>columnValue(l,k)).filter(Boolean));
- return (values.includes('status')?dotStatus(l.status):'')+'<div><b class="clip">'+esc(l.name)+'</b>'+incidentTag17(l)+(l.lat==null&&!values.includes('gps')?'<small class="noGps14">Без координат</small>':'')+ctxNote(ctxDetailHit(l))+(parts.length?'<small class="mapInfo">'+esc(parts.join(' · '))+'</small>':'')+'</div>'
+ return (values.includes('status')?dotStatus(l.status):'')+'<div><b class="clip" translate="no">'+esc(l.name)+'</b>'+incidentTag17(l)+(l.lat==null&&!values.includes('gps')?'<small class="noGps14">Без координат</small>':'')+ctxNote(ctxDetailHit(l))+(parts.length?'<small class="mapInfo">'+esc(parts.join(' · '))+'</small>':'')+'</div>'
 }
 

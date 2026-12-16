@@ -41,7 +41,7 @@ function deptEditor20(){
  const org=org20(),company=f.orgEditor20==='company',key=company?'':f.deptEdit20||'';
  const dept=org.departments.find(d=>d.id===key);
  const back=btn('org20Close','',ico('chevron-left',14)+'Команда','txt');
- if(key&&!dept)return header('HR & Payroll')+'<div class="bodyScroll"><div class="deptMissing20">'+back+'<p>Этот отдел уже удалён.</p></div></div>';
+ if(key&&!dept)return header('Структура команды')+'<div class="bodyScroll"><div class="deptMissing20">'+back+'<p>Этот отдел уже удалён.</p></div></div>';
  const title=company?'Компания':dept?'Настройки отдела':'Новый отдел';
  const candidates=db.people.filter(p=>company||key&&deptId20(p)===key).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
  const options=candidates.map(p=>[p.id,p.name+(p.position?' · '+p.position:'')]);
@@ -55,7 +55,7 @@ function deptEditor20(){
   field('Задачи отдела','<textarea name="deptDescription" maxlength="240" rows="3" placeholder="За что отвечает команда">'+esc(dept?.description)+'</textarea>')+
   deptColors20(dept,org.departments.length)+lead+
    (!options.length?'<p>Когда добавите сотрудников в отдел, здесь можно будет выбрать руководителя.</p>':'');
- return header('HR & Payroll')+'<section class="bodyScroll"><form id="deptForm20" data-dept="'+esc(key)+'" data-kind="'+(company?'company':'department')+'" autocomplete="off">'+
+ return header('Структура команды')+'<section class="bodyScroll"><form id="deptForm20" data-dept="'+esc(key)+'" data-kind="'+(company?'company':'department')+'" autocomplete="off">'+
   '<div class="hrTop10">'+back+'<h2>'+title+'</h2></div>'+name+body+
   '<div class="deptError20" role="alert"></div><div class="deptActions20">'+
   (dept?btn('dept20Remove',key,ico('trash-2',14)+'Удалить отдел','txt deptRemove20'):'')+

@@ -68,7 +68,10 @@ function pyRow21(p,month,data=db,facts=payFacts21(month,data).get(p.id),record=p
  const current={id:p.id,name:p.name,position:position20(p),operator:operator20(p),dept:org20(data).departments.find(d=>d.id===deptId20(p,data))?.name||'Без отдела',...calc,approvedAt:''};
  const row=locked||current,remaining=(pyC21(row.net)-pyC21(paid))/100;
  const status=locked?remaining===0?'paid':paid?'partial':'approved':row.issues.length?'check':'draft';
- const changed=!!locked&&(JSON.stringify(locked.visits)!==JSON.stringify(calc.visits)||current.net!==locked.net||!!current.issues.length);
+ // Equal totals can hide a changed rate, recorded hours or salary component.
+ const changed=!!locked&&(JSON.stringify(locked.visits)!==JSON.stringify(calc.visits)||!!current.issues.length||
+  ['source','includeWork','minutes','wage','salary','rate','bonusRate','collected','accepted','extra','deduction','net']
+   .some(k=>current[k]!==locked[k]));
  const changedVisits=!!(record?.input&&!locked&&record.basis!==pyBasis21(calc.visits));
  const manualChange=changedVisits&&input.source==='manual';
  const reviewBonus=changedVisits&&!manualChange&&!!input.bonusRate;
@@ -187,7 +190,7 @@ function pyPost21(month,rows,action,args){
  try{
   const saved=onServer23?store23.dbRaw:localStorage.getItem(KEY);
   if(saved&&JSON.stringify(JSON.parse(saved).payroll21||[])!==JSON.stringify(db.payroll21||[]))return 'Ведомость изменилась в другом окне. Обновите страницу.'
- }catch{return 'Хранилище браузера недоступно. Откройте рабочую базу и повторите.'}
+ }catch{return 'Хранилище браузера недоступно. Проверьте разрешения браузера и повторите попытку.'}
  const before=db.payroll21,events=db.events.slice();
  const error=pyApply21(db,month,rows,action,args);
  if(error)return error;

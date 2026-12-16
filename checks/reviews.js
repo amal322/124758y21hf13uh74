@@ -11,6 +11,7 @@
  const demo=rvPageFeed17(),sample=rvModel22(demo);
  ok(demo.prefs.fixture);ok(sample.signals.length);ok(sample.jobs.length);
  ok(sample.metrics.plan>0);ok(sample.metrics.fact>0);ok(sample.metrics.active>0);
+ ok(sample.events.some(e=>e.e.type==='setupEnd'&&e.text.includes('Личная настройка')));
  // An overdue event remains reviewable, but is not a live recording.
  const past22={...sample.jobs.find(x=>x.j.state==='recording'),rehearsal:false};
  const old22=rvSummary22([past22],[],'2099-01-01');
@@ -107,5 +108,62 @@
  KEY=trainingKey16;rvLocal17=null;
  eq(localStorage.getItem(modeKey),persisted);eq(item().status,'resolved');
  eq(item().owner,other.id);eq(item().history.length,7);eq(JSON.stringify(db),before);eq(calls,0);
- console.log('PASS · '+n+' Reviews checks · preview isolation, launch, ownership, decisions, histories, CSV, payroll and live data integrity')
+ // Two operators on one visit. Review the same local marks the dispatcher
+ // would have accepted, without making the journal or the Payroll mutable.
+ KEY=workspaceKey16;rvLocal17=null;f=blankFilters();
+ const date='2032-02-11',at=m=>Date.parse(date+'T00:00:00+05:00')+m*60000;
+ const team=['lead','assist'].map(personId=>({personId,name:personId,from:'База',depart:450,arrive:470,km:4}));
+ const job={id:'j',siteId:'a',name:'Пекарня',state:'arrived',crew:team,devices:8,hours:32,mode:'self',setup:20,start:500,end:740,blockers:[]};
+ const run={id:'shift',orderId:'order',date,cfg:{late16:10,start:450,end:840,shift18:2},launchedAt16:at(440),baseline:[clone(job)],jobs:[job],events:[],setup25:true};
+ db={orders:[{id:'order',name:'Пример'}],people:[],runs15:[run]};
+ const mark=(personId,type,minute,scope=run.id)=>run.events.push({scope,id:id(),jobId:job.id,personId,type,minute,at:at(minute),source:'telegram'});
+ const project=m=>rvModel22(rvFeed17(at(m)));
+ const personal=m=>project(m).signals.filter(x=>x.personal25);
+ for(const p of team){mark(p.personId,'depart',450);mark(p.personId,'arrive',470)}
+ eq(personal(489).length,0);eq(personal(490).length,2);
+ mark('lead','setupStart',480);mark('assist','setupStart',481);mark('assist','setupEnd',494);
+ eq(personal(509).length,0);
+ const pending=personal(510);
+ eq(pending.length,1);eq(pending[0].pid,'lead');ok(pending[0].text.includes('прошло 30 мин'));
+ ok(rvInsight22(pending[0]).includes('Начало настройки'));
+ run.cfg.late16=0;eq(personal(511).length,0);run.cfg.late16=10;
+ mark('lead','setupEnd',511);mark('lead','photo',512);mark('lead','start',515);job.state='recording';
+ eq(personal(516).length,1);eq(personal(516)[0].id,pending[0].id);
+ const teamModel=project(516),teamRows=rvTeamRows22(teamModel.jobs,teamModel.signals);
+ const person=pid=>teamRows.find(x=>x.id===pid);
+ eq(person('assist').setup.actual,13);eq(person('assist').setup.delta,-7);eq(person('lead').setup.actual,31);
+ eq(person('lead').setup.delta,11);eq(person('lead').visits[0].wait,10);
+ eq(teamModel.jobs[0].timings.setup,45);ok(rvVisit17(teamModel.jobs[0]).includes('Личная настройка'));
+ ok(rvTeamDetail22(person('assist')).includes('08:01–08:14'));
+ ok(rvCsv22({...teamModel,status:'team'}).includes('"08:01";"08:14";13;'));
+ ok(rvLog22(personal(516)[0]).includes('31 мин'));
+ f.rvPerson17='assist';eq(personal(516).length,0);eq(project(516).metrics.team,1);
+ eq(project(516).events.filter(e=>e.e.type==='setupEnd').length,1);
+ // Missing marks remain a data-quality signal even when timing is off.
+ // A different shift, a different operator and the group cannot fill the gap.
+ run.cfg.late16=0;
+ run.events.find(e=>e.personId==='assist'&&e.type==='setupEnd').scope='other';
+ const missing=project(520),gap=missing.signals.find(x=>x.personal25);
+ ok(gap);eq(gap.category22,'marks');eq(gap.pid,'assist');ok(gap.title.includes('окончания настройки'));
+ const assistant=rvTeamRows22(missing.jobs,missing.signals)[0];
+ eq(assistant.setup.count,0);eq(assistant.setup.actual,null);eq(assistant.warn,1);
+ ok(rvCsv22({...missing,status:'team'}).includes('Нет отметки окончания настройки'));
+ const original=JSON.stringify(db);
+ eq(rvStore22(missing.feed,[gap],'ack'),'');eq(rvHistory22(missing.feed).length,1);
+ f.rvPerson17='lead';eq(rvHistory22(missing.feed).length,0);eq(personal(520).length,0);
+ f.rvPerson17='assist';eq(JSON.stringify(db),original);
+ const prior=clone(run);prior.id='previous';prior.date='2032-02-10';delete prior.setup25;
+ prior.events=prior.events.filter(e=>!['setupStart','setupEnd'].includes(e.type)).map(e=>({...e,scope:prior.id}));
+ db.runs15=[prior];
+ eq(personal(520).length,0);
+ const legacy=rvTeamRows22(project(520).jobs)[0];
+ eq(legacy.setup.actual,45);ok(rvTeamDetail22(legacy).includes('Подготовка бригады'));
+ db.runs15.push(run);
+ eq(rvTeamRows22(project(520).jobs)[0].setup.actual,null);
+ const pairs=(a,b)=>rvPersonalSetup25([...a.map(minute=>({type:'setupStart',personId:'p',minute})),...b.map(minute=>({type:'setupEnd',personId:'p',minute}))],'p',470,515);
+ for(const s of [pairs([480],[479]),pairs([480],[501,502]),pairs([469],[505]),pairs([480],[518])]){
+  eq(s.minutes,null);ok(s.warning)
+ }
+ eq(pairs([480],[480]).minutes,0);
+ console.log('PASS · '+n+' Reviews checks · preview isolation, launch, personal setup timing, gaps, ownership, decisions, histories, CSV, payroll and live data integrity')
 })()

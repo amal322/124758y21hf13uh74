@@ -146,7 +146,7 @@ function contact20(p){
 function orgCard20(p,info,lead=false,chief=false){
  const [tone,status]=orgStatus20(p,info,lead),link=contact20(p);
  return '<div class="orgCard20'+(chief?' chief20':'')+'">'+btn('hr10Edit',p.id,'<span class="orgFace20">'+avatar20(p,chief?40:34)+(lead?'<span class="leader20" title="Руководитель отдела">'+ico('badge-check',13)+'</span>':'')+'</span>'+
- '<span class="orgBio20"><strong class="clip">'+esc(p.name)+'</strong>'+
+ '<span class="orgBio20"><strong class="clip" translate="no">'+esc(p.name)+'</strong>'+
  '<span class="clip">'+esc(position20(p))+'</span><small class="clip '+tone+'"><i></i>'+esc(chief&&!operator20(p)?'Руководитель компании':status)+'</small></span>'+
  (link?'':ico('chevron-right',14)),'orgPerson20',p.name+' · '+position20(p)+(lead?' · Руководитель отдела':''))+link+'</div>'
 }
@@ -162,16 +162,16 @@ function orgResults20(){
  const info=new Map(hrDaySchedule18(all,capacityRuns16(),day()).rows.map(r=>[r.person.id,r]));
  const chief=rows.find(p=>p.id===o.head);
  const card=(p,lead=false)=>orgCard20(p,info.get(p.id),lead);
- const brief='<div class="orgBrief20">'+(scope?'<b>'+esc(scope.name)+'</b> · ':'')+
+ const brief='<div class="orgBrief20">'+(scope?'<b translate="no">'+esc(scope.name)+'</b> · ':'')+
  (search?'Найдено '+number(rows.length)+' из '+number(all.length):count(all.length,'сотрудник','сотрудника','сотрудников')+' · '+count(o.departments.length,'отдел','отдела','отделов')+' · '+count(operators20(all).length,'оператор','оператора','операторов'))+
  (search?btn('org20Clear','',ico('x',13)+'Сбросить','txt link'):'')+'</div>';
  const none='<div class="orgNo20">'+ico('user-round-search',26)+'<b>Ничего не найдено</b><span>Измените запрос или сбросьте фильтры.</span>'+btn('org20Clear','','Сбросить фильтры','btn')+'</div>';
  if(f.hrDirectory20)return brief+(rows.length?'<div class="orgList20">'+rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(p=>{
   const d=byId.get(deptId20(p)),[tone,status]=orgStatus20(p,info.get(p.id),d?.lead===p.id);
   const link=contact20(p);
-  return '<div class="orgEntry20">'+btn('hr10Edit',p.id,'<span>'+avatar20(p)+'<span class="clip"><b>'+esc(p.name)+'</b><small class="clip">'+esc(position20(p))+'</small></span></span><span class="clip">'+esc(d?.name||'Без отдела')+'</span><small class="clip '+tone+'"><i></i>'+esc(status)+'</small><span class="clip">'+esc(p.telegram?'@'+p.telegram:p.email||p.phone||'—')+'</span>','',p.name)+(link||ib('hr10Edit',p.id,'chevron-right','Открыть карточку · '+p.name,'',14))+'</div>'
+  return '<div class="orgEntry20">'+btn('hr10Edit',p.id,'<span>'+avatar20(p)+'<span class="clip"><b translate="no">'+esc(p.name)+'</b><small class="clip">'+esc(position20(p))+'</small></span></span><span class="clip">'+esc(d?.name||'Без отдела')+'</span><small class="clip '+tone+'"><i></i>'+esc(status)+'</small><span class="clip">'+esc(p.telegram?'@'+p.telegram:p.email||p.phone||'—')+'</span>','',p.name)+(link||ib('hr10Edit',p.id,'chevron-right','Открыть карточку · '+p.name,'',14))+'</div>'
  }).join('')+'</div>':search?none:'<div class="orgNo20">Список пока пуст.'+btn('hr10New','','Добавить сотрудника','btn violet')+'</div>');
- const nodes=btn('org20Company','','<span class="orgLogo20">'+(o.name==='EGOX'?LOGO.mark:esc(o.name.slice(0,2).toUpperCase()))+'</span><span class="orgBio20"><strong class="clip">'+esc(o.name)+'</strong><span class="clip">'+esc(o.city||'Компания')+'</span></span>'+ico('pencil',13),'orgCompany20','Настроить компанию · '+o.name);
+ const nodes=btn('org20Company','','<span class="orgLogo20">'+(o.name==='EGOX'?LOGO.mark:esc(o.name.slice(0,2).toUpperCase()))+'</span><span class="orgBio20"><strong class="clip" translate="no">'+esc(o.name)+'</strong><span class="clip">'+esc(o.city||'Компания')+'</span></span>'+ico('pencil',13),'orgCompany20','Настроить компанию · '+o.name);
  const noChief='<div class="orgVacancy20">'+(all.length?btn('org20Company','',ico('user-round-check',16)+'Назначить руководителя','txt'):'')+btn('org20Head','',ico('plus',15)+(all.length?'Создать':'Добавить руководителя'),'txt link')+'</div>';
  const rootNode=!search?'<div class="orgRoot20">'+nodes+(chief?orgCard20(chief,info.get(chief.id),false,true):noChief)+'</div>':chief&&!scope&&!deptId20(chief)?'<div class="orgRoot20">'+orgCard20(chief,info.get(chief.id),false,true)+'</div>':'';
  const panels=[];
@@ -188,7 +188,7 @@ function orgResults20(){
   const expanded=search||f.orgExpanded20?.includes(d.id),visible=expanded?team:team.slice(0,2);
   const works=team.filter(p=>info.get(p.id)?.legs?.some(l=>!opDone15(l.j)&&!(l.j.state==='recording'&&mobileMode17(l.j.mode)))).length;
   panels.push('<div class="orgJoint20"><section class="orgUnit20" style="--ac20:'+esc(d.color)+'"><div class="orgUnitHead20">'+
-    btn('org20Dept',d.id,'<strong class="clip">'+esc(d.name)+'</strong><span>'+team.length+'</span>','orgUnitTitle20','Настроить отдел · '+d.name)+
+    btn('org20Dept',d.id,'<strong class="clip" translate="no">'+esc(d.name)+'</strong><span>'+team.length+'</span>','orgUnitTitle20','Настроить отдел · '+d.name)+
     ib('org20Dept',d.id,'pencil','Изменить отдел · '+d.name,'',13)+ib('org20Add',d.id,'plus','Добавить в отдел · '+d.name,'',16)+'</div>'+
     (d.description?'<p title="'+esc(d.description)+'">'+esc(d.description)+'</p>':'')+
     (works?'<div class="assigned20">'+works+' в плане сегодня</div>':'')+

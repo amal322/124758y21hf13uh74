@@ -135,7 +135,7 @@ function dispatch15(o,date,cfg,people,prior=[],opts={}){
   const job={id:id(),line:c.index,siteId:l.id,name:l.name,lat:l.lat??null,lng:l.lng??null,
    area:diamondCell14(l.lat,l.lng,13)?.id||'',process:c.p.name,l2:c.p.l2,workers:c.p.workers,roomSize:l.roomSize||'',level:l.level||'',
    priority16:c.priority,pinned16:!!c.assigned.length,
-   devices:t.n,hours:t.u/100,rate:c.rate,status:l.status,mode:c.mode,crew:t.crew,setup:t.setup,start:t.start,end:t.end,
+   devices:t.n,hours:t.u/100,rate:c.rate,status:l.status,mode:c.mode,partnerClass:partnerClass28(c.l,c.p.l2),crew:t.crew,setup:t.setup,start:t.start,end:t.end,
    close:t.close,staffEnd:t.staffEnd,reserves:[],issues:[...c.issues,...blockers],blockers,state:'planned',actual:0};
   if(opts.fromJob)job.fromJob=opts.fromJob;
   jobs.push(job);
@@ -170,7 +170,7 @@ function dispatch15(o,date,cfg,people,prior=[],opts={}){
    ids.length&&ids.length!==n?'нужно операторов — '+n+', назначено — '+ids.length:
    ids.length!==new Set(ids).size?'в назначении повторяется оператор':
    unavailable.length?'нет в смене или занят — '+unavailable.map(id=>people.find(p=>p.id===id)?.name||'оператор').join(', '):
-   cfg.duty17===1&&ids.some(id=>team.some(t=>t.p.id===id&&t.duty17&&t.duty17!==dutyKind17(options[0].mode)))?'оператор уже назначен на другой режим сбора':
+   cfg.duty17===1&&ids.some(id=>team.some(t=>t.p.id===id&&t.duty17&&t.duty17!==dutyKind17(options[0].mode)))?'оператор уже назначен на другую роль':
    options.every(c=>c.blockers.length)?options[0].blockers.join(', '):
    !stock?'нет свободных устройств':
    !gap?'объём распределён на других площадках':
@@ -223,7 +223,7 @@ function dispatch15(o,date,cfg,people,prior=[],opts={}){
    if((opts.realOnly||second)&&blockers.length)continue;
    const area=diamondCell14(loc.lat,loc.lng,13)?.id||'';
    const backup={siteId:loc.id,name:loc.name,area,devices:t.n,hours:t.u/100,km:trip.km,rate:c.rate,process:c.p.name,l2:c.p.l2,
-    workers:c.p.workers,status:loc.status,mode:c.mode,lat:loc.lat,lng:loc.lng,roomSize:loc.roomSize||'',
+    workers:c.p.workers,status:loc.status,mode:c.mode,partnerClass:partnerClass28(c.l,c.p.l2),lat:loc.lat,lng:loc.lng,roomSize:loc.roomSize||'',
     blockers,issues:[...c.issues,...blockers],crew:t.crew,setup:t.setup,start:t.start,end:t.end,next17:[]};
    options.push({backup,score:[+!!blockers.length,shiftPriority16(c),+!!trip.unknown,
     t.start-t.setup-start,trip.min,trip.km,+!c.frozen,+!visited.has(loc.id),+!c.preferred,-t.u,+(area!==j.area)]})

@@ -18,6 +18,8 @@ import telegram_source as tg
 TOKEN = "123456:" + "fakeBotForOfflineTests_" * 2
 TASK = dict(id="abc", personId="p1", text="Пекарня · 08:30", devices=20, hours=100,
             status="planned", lead=True, lat=39.7, lng=66.7)
+WORK = dict(id="abc", personId="p1", title="Сверить список", due="2026-12-18",
+            token="work_1-secret", stage="new")
 
 
 def update(chat=100, text="", *, photos=None, cb="", private=True, owner=None):
@@ -81,6 +83,126 @@ class TelegramTests(unittest.TestCase):
 
     def events(self):
         return self.http("/api/telegram/events")["events"]
+
+    def dispatch_work(self, data=WORK, status=200):
+        return self.http("/api/telegram/work", data, status)
+
+    def work_button(self, label, chat=100):
+        card = next(item for item in reversed(self.bot.outbox) if item["chat"] == chat)
+        button = card["args"]["reply_markup"]["inline_keyboard"][0][0]
+        self.assertEqual(button["text"], label)
+        self.assertLessEqual(len(button["callback_data"].encode()), 64)
+        return button["callback_data"]
+
+    def test_work_assignment_marks_each_stage_exactly_once_and_keeps_shift(self):
+        self.bind()
+        self.process(text=self.invite("p2"), chat=200)
+        self.sync(TASK)  # Same ID as the ordinary task.
+        self.assertEqual(self.dispatch_work(), {"queued": 1})
+        self.assertEqual(self.dispatch_work(), {"queued": 0})
+        card = self.bot.outbox[-1]["args"]
+        self.assertIn(WORK["title"], card["text"])
+        self.assertIn("18.12.2026", card["text"])
+        self.assertNotIn(WORK["token"], str(card))
+        start = self.work_button("Начать работу")
+        for options in (dict(owner=200), dict(private=False), dict(chat=200)):
+            self.process(cb=start, **options)
+        self.process(cb=start.replace("taskStart", "taskEnd"))
+        self.process(cb=start.replace("taskStart", "depart"))
+        self.assertFalse(self.events())
+        with patch.object(tg.time, "time", return_value=1_740_000_000):
+            self.process(cb=start)
+            self.process(cb=start)
+        self.assertEqual(self.dispatch_work(), {"queued": 0})
+        end = self.work_button("Завершить задачу")
+        self.process(text="/plan")
+        self.process(cb=end)
+        self.assertEqual(len(self.events()), 1)
+        current = self.work_button("Завершить задачу")
+        with patch.object(tg.time, "time", return_value=1_740_003_600):
+            self.process(cb=current)
+            self.process(cb=current)
+        self.assertEqual(self.dispatch_work(), {"queued": 0})
+        self.assertFalse(self.bot.work_tasks)
+        self.assertFalse(self.bot.work_buttons)
+        self.assertEqual(self.click("depart"), "Отмечено")
+        one, two, shift = self.events()
+        for e, kind, at in ((one, "taskStart", 1_740_000_000_000), (two, "taskEnd", 1_740_003_600_000)):
+            self.assertEqual(e, dict(id=e["id"], scope="work_abc", jobId="abc", personId="p1",
+                                     token=WORK["token"], type=kind, at=at, source="telegram"))
+        self.assertNotEqual(one["id"], two["id"])
+        self.assertEqual(shift["type"], "depart")
+        self.http("/api/telegram/ack", {"ids": [one["id"], two["id"]]})
+        self.assertEqual(self.events(), [shift])
+
+    def test_work_reassignment_and_withdrawal_only_affect_the_matching_version(self):
+        self.bind()
+        self.process(text=self.invite("p2"), chat=200)
+        self.dispatch_work()
+        first = self.work_button("Начать работу")
+        later = dict(WORK, token="revision-2", personId="p2", due="", stage="work")
+        self.assertEqual(self.dispatch_work(later), {"queued": 1})
+        self.assertIn("Без срока", self.bot.outbox[-1]["args"]["text"])
+        second = self.work_button("Завершить задачу", 200)
+        self.assertEqual(self.dispatch_work(), {"queued": 0})
+        self.process(cb=first)
+        self.assertFalse(self.events())
+        cancel = dict(id="abc", token=WORK["token"], withdraw=True)
+        self.assertEqual(self.dispatch_work(cancel), {"queued": 0})
+        self.assertEqual(self.work_button("Завершить задачу", 200), second)
+        self.process(chat=200, cb=second)
+        done, = self.events()
+        self.assertEqual((done["type"], done["personId"], done["token"]), ("taskEnd", "p2", "revision-2"))
+        newer = dict(WORK, token="revision-3")
+        self.dispatch_work(newer)
+        third = self.work_button("Начать работу")
+        queued = len(self.bot.outbox)
+        for _ in range(2):
+            self.assertEqual(self.dispatch_work(dict(cancel, token=newer["token"])), {"queued": 0})
+        self.assertEqual(len(self.bot.outbox), queued-1)
+        self.assertEqual(self.dispatch_work(newer), {"queued": 0})
+        self.process(cb=third)
+        self.assertEqual(self.events(), [done])
+        self.dispatch_work(dict(cancel, token="revision-4"))
+        self.assertEqual(self.dispatch_work(dict(WORK, token="revision-4")), {"queued": 0})
+        self.assertFalse(self.bot.work_tasks)
+
+    def test_work_plan_unpair_disconnect_and_open_shift_prompt(self):
+        self.bind()
+        self.sync(dict(TASK, status="arrived"))
+        self.click("photo")
+        self.dispatch_work()
+        self.process(cb=self.work_button("Начать работу"))
+        self.process(photos=[{"file_id": "shift-proof"}])
+        self.assertEqual([e["type"] for e in self.events()], ["taskStart", "photo"])
+        self.sync()
+        self.process(text="/plan")
+        end = self.work_button("Завершить задачу")
+        self.http("/api/telegram/unpair", {"personId": "p1"})
+        self.assertFalse(self.bot.work_tasks)
+        self.assertFalse(self.bot.work_buttons)
+        self.process(text=self.invite(), chat=200)
+        self.process(cb=end, chat=200)
+        self.assertEqual(len(self.events()), 2)
+        self.assertEqual(self.dispatch_work(), {"queued": 0})
+        self.assertEqual(self.dispatch_work(dict(WORK, token="new-binding")), {"queued": 1})
+        self.http("/api/telegram/disconnect", {})
+        self.assertFalse(self.bot.work_tasks)
+        self.assertFalse(self.bot.work_buttons)
+        self.assertFalse(self.bot.work_versions)
+
+    def test_work_validation_and_unpaired_person(self):
+        self.dispatch_work(status=409)
+        self.bind()
+        self.dispatch_work(dict(WORK, personId="unpaired"), 409)
+        self.dispatch_work(dict(WORK, training=True), 409)
+        for name, value in (("id", "a.b"), ("id", "a"*101), ("token", ""), ("token", 0),
+                            ("title", " "), ("title", "a"*501), ("title", "\udfff"),
+                            ("stage", "done"), ("withdraw", "yes"), ("due", None),
+                            ("due", "2026-02-29"), ("due", "20260506")):
+            self.dispatch_work(dict(WORK, **{name: value}), 400)
+        self.assertFalse(self.bot.work_tasks)
+        self.assertFalse(self.bot.work_versions)
 
     def test_unavailable_and_webhook(self):
         self.http("/api/check", {"provider": "telegram"}, 409)
@@ -154,6 +276,182 @@ class TelegramTests(unittest.TestCase):
         self.assertFalse(self.bot.photos)
         self.assertFalse(self.bot.token)
         self.assertFalse(self.bot.people)
+
+    def test_personal_setup_buttons_are_sequential_and_photo_remains_required(self):
+        self.bind()
+        self.sync(dict(TASK, setup25=0))
+        key = ("day-one", "abc", "p1")
+
+        def actions():
+            card = self.bot.outbox[-1]["args"]
+            return [b["text"] for row in card["reply_markup"]["inline_keyboard"] for b in row
+                    if "callback_data" in b]
+
+        self.click("setupStart")
+        self.click("depart")
+        self.click("setupStart")
+        self.click("arrive")
+        self.assertIn("Начать настройку", actions())
+        self.assertNotIn("Прикрепить фото", actions())
+        self.click("setupEnd")
+        self.click("photo")
+        self.assertFalse(self.bot.prompts)
+        nonce = self.bot.assigned[key]["nonce"]
+        with patch.object(tg.time, "time", return_value=1_740_000_000):
+            self.assertEqual(self.click("setupStart"), "Отмечено")
+        self.assertIn("Завершить настройку", actions())
+        self.process(cb=nonce + ":setupStart")
+        self.click("setupStart")
+        self.click("photo")
+        with patch.object(tg.time, "time", return_value=1_740_000_600):
+            self.assertEqual(self.click("setupEnd"), "Отмечено")
+        self.assertIn("Прикрепить фото", actions())
+        self.assertEqual(self.bot.assigned[key]["task"]["status"], "arrived")
+        self.click("setupEnd")
+        self.click("start")
+        self.click("photo")
+        self.process(photos=[{"file_id": "local-proof"}])
+        self.click("start")
+        self.click("done")
+        self.process(text="12")
+        events = self.events()
+        self.assertEqual([e["type"] for e in events],
+                         ["depart", "arrive", "setupStart", "setupEnd", "photo", "start", "done"])
+        self.assertEqual(events[3]["at"] - events[2]["at"], 600_000)
+        self.assertTrue(all(e["source"] == "telegram" and e["personId"] == "p1" for e in events))
+
+    def test_personal_setup_handles_stale_snapshot_and_republish_for_entire_crew(self):
+        self.bind()
+        self.process(text=self.invite("p2"), chat=200)
+        lead = dict(TASK, status="arrived", setup25=0)
+        helper = dict(lead, lead=False, personId="p2")
+        helper_click = dict(person="p2", chat=200)
+        self.sync(lead, helper)
+        self.click("setupStart", chat=200)
+        self.click("setupStart", person="p2")
+        self.assertFalse(self.events())
+        self.click("setupStart", **helper_click)
+        self.click("setupStart")
+        self.click("setupEnd")
+        self.assertEqual(self.sync(lead, helper)["unchanged"], 2)
+        self.assertEqual(self.sync()["removed"], 2)
+        self.assertEqual(self.sync(lead, helper)["queued"], 2)
+        self.click("setupStart", **helper_click)
+        self.click("setupStart")
+        self.click("setupEnd")
+        self.click("setupEnd", **helper_click)
+        self.click("photo", **helper_click)
+        self.assertFalse(self.bot.prompts)
+        self.click("photo")
+        # Keep the pending prompt intact when the dispatcher still sees
+        # the first of the two personal confirmations and resends it.
+        self.assertEqual(self.sync(dict(lead, setup25=1), helper)["unchanged"], 2)
+        self.process(photos=[{"file_id": "local-proof"}])
+        self.click("start")
+        self.assertEqual([(e["personId"], e["type"]) for e in self.events()],
+                         [("p2", "setupStart"), ("p1", "setupStart"), ("p1", "setupEnd"),
+                          ("p2", "setupEnd"), ("p1", "photo"), ("p1", "start")])
+
+    def test_unfinished_helper_setup_is_not_completed_by_leader(self):
+        self.bind()
+        self.process(text=self.invite("p2"), chat=200)
+        lead = dict(TASK, status="ready", setup25=2)
+        helper = dict(lead, status="arrived", setup25=0, lead=False, personId="p2")
+        helper_click = dict(person="p2", chat=200)
+        after = dict(TASK, id="next", personId="p2", waitFor=["abc"], setup25=0)
+        self.sync(lead, helper, after)
+        self.click("setupStart", **helper_click)
+        self.assertIn("старший", self.click("depart", job="next", **helper_click))
+        self.click("start")
+        self.sync(lead, helper, after)
+        self.click("setupEnd", **helper_click)
+        self.assertEqual(self.click("depart", job="next", **helper_click), "Отмечено")
+        self.assertEqual([e["type"] for e in self.events()], ["setupStart", "start", "depart"])
+        self.assertEqual(self.bot.assigned["day-one", "abc", "p2"]["task"]["setup25"], 1)
+
+    def test_setup_after_partial_shortage_keeps_latest_local_step(self):
+        self.bind()
+        task = dict(TASK, status="arrived", setup25=0)
+        self.sync(task)
+        self.click("setupStart")
+        self.click("issue")
+        self.process(text="5 нет работников")
+        self.click("setupEnd")
+        self.assertEqual([e["type"] for e in self.events()], ["setupStart", "issue"])
+        self.sync(dict(task, devices=15, hours=75))
+        self.click("setupStart")
+        self.assertEqual(self.click("setupEnd"), "Отмечено")
+        self.assertEqual([e["type"] for e in self.events()], ["setupStart", "issue", "setupEnd"])
+
+    def test_finish_press_survives_bad_number_refresh_and_repeated_press(self):
+        self.bind()
+        task = dict(TASK, status="recording", setup25=2, waitFor=["prev"])
+        self.sync(task)
+        stopped = 1_735_736_400
+        with patch.object(tg.time, "time", return_value=stopped):
+            self.click("done")
+        self.assertIn(tg.Telegram._clock(stopped * 1000), self.bot.outbox[-1]["args"]["text"])
+        self.assertEqual(self.sync(dict(task, waitFor=[]))["unchanged"], 1)
+        with patch.object(tg.time, "time", return_value=stopped + 50):
+            self.process(text="101")
+            self.assertIn("/cancel", self.click("done"))
+        self.assertFalse(self.events())
+        self.assertEqual(self.bot.assigned["day-one", "abc", "p1"]["task"]["status"], "recording")
+        with patch.object(tg.time, "time", return_value=stopped + 90):
+            self.process(text="76,5")
+            self.process(text="76,5")
+        self.assertEqual(self.sync(task)["unchanged"], 1)
+        event, = self.events()
+        self.assertEqual((event["type"], event["hours"]), ("done", 76.5))
+        self.assertEqual(event["at"], stopped * 1000)
+        self.assertEqual(event["reportedAt"], (stopped + 90) * 1000)
+
+    def test_cancelled_or_expired_finish_prompt_cannot_complete_recording(self):
+        self.bind()
+        task = dict(TASK, status="recording", setup25=2)
+        self.sync(task)
+        self.click("done")
+        self.process(text="/cancel")
+        self.process(text="12")
+        tick = time.monotonic()
+        with patch.object(tg.time, "monotonic", return_value=tick):
+            self.click("done")
+        with patch.object(tg.time, "monotonic", return_value=tick + 900):
+            self.process(text="12")
+        self.assertFalse(self.events())
+        self.assertFalse(self.bot.prompts)
+        self.assertEqual(self.bot.assigned["day-one", "abc", "p1"]["task"]["status"], "recording")
+        with patch.object(tg.time, "time", return_value=1_740_000_000):
+            self.click("done")
+        with patch.object(tg.time, "time", return_value=1_740_000_015):
+            self.process(text="0")
+        event, = self.events()
+        self.assertEqual((event["at"], event["reportedAt"]), (1_740_000_000_000, 1_740_000_015_000))
+
+    def test_legacy_shift_records_report_time_on_completion(self):
+        self.bind()
+        self.sync(dict(TASK, status="recording"))
+        with patch.object(tg.time, "time", return_value=1_740_000_000):
+            self.click("done")
+        with patch.object(tg.time, "time", return_value=1_740_000_015):
+            self.process(text="25")
+        event, = self.events()
+        self.assertEqual(event["at"], 1_740_000_015_000)
+        self.assertNotIn("reportedAt", event)
+
+    def test_invalid_setup_or_legacy_assignment(self):
+        self.bind()
+        for value in (None, True, "2", -1, 3, 1.5):
+            self.sync(dict(TASK, status="arrived", setup25=value), status=400)
+        for stage, value in (("planned", 1), ("enroute", 2), ("ready", 1), ("recording", 0), ("done", 0)):
+            self.sync(dict(TASK, status=stage, setup25=value), status=400)
+        self.assertFalse(self.bot.assigned)
+        self.sync(dict(TASK, status="arrived"))
+        self.click("setupStart")
+        self.click("setupEnd")
+        self.assertFalse(self.events())
+        self.click("photo")
+        self.assertIn(100, self.bot.prompts)
 
     def test_shortage_invalidate_old_keyboard_and_change_route(self):
         self.bind()
@@ -634,6 +932,34 @@ class TelegramTests(unittest.TestCase):
 
 
 class WorkerTests(unittest.TestCase):
+    def test_delayed_route_expires_after_tashkent_midnight(self):
+        bot = tg.Telegram()
+        bot.token, bot.people = TOKEN, {"p1": 100}
+        today = bot._today()
+        bot.sync({"scope": "run", "revision": 1, "tasks": [dict(TASK, date=today.isoformat())]})
+        self.assertEqual(bot.status()["telegramQueue"], 1)
+        with patch.object(bot, "_today", return_value=today + tg.timedelta(days=1)):
+            self.assertEqual(bot.status()["telegramQueue"], 0)
+            self.assertFalse(bot.outbox)
+
+    def test_rate_limit_survives_assignment_withdrawal(self):
+        bot = tg.Telegram()
+        bot.token, bot.people = TOKEN, {"p1": 100, "p2": 200}
+        bot.sync({"scope": "run", "revision": 1, "tasks": [TASK]})
+
+        def limited(token, method, **data):
+            bot.sync({"scope": "run", "revision": 2, "tasks": [dict(TASK, personId="p2")]})
+            raise tg.TelegramError(429, "Limited", 32)
+
+        with patch.object(tg, "_api", side_effect=limited) as api, \
+                patch.object(bot.cv, "wait", side_effect=StopIteration) as wait, \
+                patch.object(time, "monotonic", return_value=100):
+            with self.assertRaises(StopIteration):
+                bot._deliver(bot.revision)
+            api.assert_called_once()
+            wait.assert_called_once_with(timeout=32)
+            self.assertTrue(any(item["chat"] == 200 for item in bot.outbox))
+
     def test_transmission_with_fakes(self):
         bot = tg.Telegram()
         updates, sent, replied = queue.Queue(), queue.Queue(), queue.Queue()

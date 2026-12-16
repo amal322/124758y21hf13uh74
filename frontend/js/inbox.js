@@ -1,5 +1,5 @@
 async function api8(path,body){
- if(trainingLocked8())throw Error('В учебной базе подключения отключены. Перейдите в рабочую базу.');
+ if(trainingLocked8())throw Error('Для примеров внешние подключения недоступны.');
  if(!localMode8())throw Error('Запустите локальный сервис из комплекта.');
  if(onCloud23)return cloudApi23(path,body);
  let res,data;
@@ -25,7 +25,7 @@ async function refreshIntegrations8(force=false){
  busy8=true;
  try{
   const old=integr8.available,was=integr8.connected;
-  const status=await api8('status');if(status.service!=='egox-operations-v17')throw Error('Запустите сервис из нового комплекта EGOX.');apiErr8='';
+  const status=await api8('status');if(status.service!=='egox-operations-v29')throw Error('Запустите сервис из нового комплекта EGOX.');apiErr8='';
   Object.assign(integr8,status,{available:true});
   if(typeof telegramSchedule15==='function')telegramSchedule15();
   if(!old&&integr8.llm){try{integr8.auto10=sessionStorage.getItem('egox.auto10')==='1'}catch{}}

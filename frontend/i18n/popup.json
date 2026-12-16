@@ -1,0 +1,18 @@
+[
+  ["Модуль","Module","Modul"],
+  ["Без модуля","No module","Modulsiz"],
+  ["Через запятую","Separate with commas","Vergul bilan ajrating"],
+  ["Открыть вложение","Open attachment","Ilovani ochish"],
+  ["Развернуть","Expand","Kengaytirish"],
+  ["Название задачи","Task title","Vazifa nomi"],
+  ["Добавьте описание…","Add description…","Tavsif qo‘shing…"],
+  ["Метки","Labels","Teglar"],
+  ["Ссылка на файл","File link","Fayl havolasi"],
+  ["Параметры задачи","Task details","Vazifa tafsilotlari"],
+  ["Прикрепить ссылку","Attach link","Havola biriktirish"],
+  ["Варианты создания","Creation options","Yaratish variantlari"],
+  ["Создать и открыть","Create and open","Yaratish va ochish"],
+  ["Создать ещё одну","Create and add another","Yaratish va yana qo‘shish"],
+  ["Модуль выбран по исполнителю","Module set by assignee","Modul ijrochi asosida tanlandi"],
+  ["Укажите HTTPS-ссылку на файл без логина и пароля.","Enter an HTTPS file link without a username or password.","Login va parolsiz HTTPS fayl havolasini kiriting."]
+]

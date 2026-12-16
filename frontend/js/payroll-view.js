@@ -2,7 +2,7 @@
    always refer to the full month, including previously recorded payments. */
 const pyAction21=(action,key,icon,label,cls='btn',opts='')=>btn('py21'+action,key,(icon?ico(icon,14):'')+esc(label),cls,'',opts);
 const pyBadge21=r=>'<span class="pyBadge21 '+r.status+'"><i></i>'+pyStatus21[r.status]+'</span>';
-const pyWho21=r=>'<span class="pyWho21">'+avatar20(db.people.find(p=>p.id===r.id)||r,32)+'<span class="clip"><b class="clip">'+esc(r.name)+'</b><small class="clip">'+esc(r.position)+' · '+esc(r.dept)+'</small></span></span>';
+const pyWho21=r=>'<span class="pyWho21">'+avatar20(db.people.find(p=>p.id===r.id)||r,32)+'<span class="clip"><b class="clip" translate="no">'+esc(r.name)+'</b><small class="clip">'+esc(r.position)+' · '+esc(r.dept)+'</small></span></span>';
 const pyTabs21=[['sheet','list','Ведомость'],['payments','wallet','Выплаты'],['history','history','История']];
 function pyVisible21(rows){
  const q=fold(f.pySearch),status=f.pyStatus||'';
@@ -128,7 +128,7 @@ function pyDetail21(r,month){
  action('Slip','download','Расчётный листок','btn'))+'<div class="bodyScroll pyDetails21">'+
  '<div class="pyTitle21">'+pyWho21(r)+pyBadge21(r)+'<span class="spacer"></span>'+action('Profile','user-round','Карточка','txt')+controls+'</div>'+notices+
  '<div class="pyColumns21"><div><section class="pyBlock21"><h2>Начисления <small>USD</small></h2>'+lines+
- (r.comment?'<p>'+esc(r.comment)+'</p>':'')+'<p>'+(locked?'Зафиксировано '+esc(pyTimeStamp21(r.approvedAt)):r.edited?'Для этого месяца заданы отдельные условия.':'Оклад и ставки взяты из карточки HR.')+'</p>'+
+ (r.comment?'<p translate="no">'+esc(r.comment)+'</p>':'')+'<p>'+(locked?'Зафиксировано '+esc(pyTimeStamp21(r.approvedAt)):r.edited?'Для этого месяца заданы отдельные условия.':'Оклад и ставки взяты из карточки HR.')+'</p>'+
  (r.edited&&!locked?action('Reset','undo-2','Вернуть условия из HR','txt link'):'')+'</section></div>'+
  '<div><section class="pyBlock21"><h2>Выезды · '+facts.length+'<small>'+source+'</small></h2>'+
  (timeline||'<p>За этот месяц в журнале нет фактических выездов.</p>')+

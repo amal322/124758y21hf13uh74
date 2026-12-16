@@ -13,7 +13,7 @@ function simCatalog19(o,run,companion,shifts){
    return options.filter(x=>!policy.greenOnly16||x.l.status==='green').map(x=>{
     const job=jobs.find(j=>j.siteId===x.l.id&&(j.l2==null||j.l2===x.p.l2)&&(!j.process||j.process===x.p.name));
     const plan=lines[i].sites?.find(t=>t.id===x.l.id);
-    return {id:x.l.id,venue:x.l.name,l2:x.p.l2,cap:x.cap,crew:x.crew,per:x.per/100,mode:x.mode,
+    return {id:x.l.id,venue:x.l.name,l2:x.p.l2,cap:x.cap,crew:x.crew,per:x.per/100,mode:x.mode,partnerClass:partnerClass28(x.l,x.p.l2),
      ready:!x.blockers.length,windows:x.windows,rank:shiftPriority16(x),
      assigned:job?.hours||0,planned:plan?.hours||0,preferred:x.preferred}
    })
@@ -55,7 +55,7 @@ function simFormats19(ctx,v,slot){
   for(const x of selected){
    const hours=h*weight(x)/sum,devices=hours/x.per;
    const label=TAX[x.l2]?.[1]||o.requirements[i].topic||o.requirements[i].l1||'Позиция '+(i+1);
-   items.push({label,mode:x.mode,hours,id:x.id,l2:x.l2,venue:x.venue,per:x.per});
+   items.push({label,mode:x.mode,partnerClass:x.partnerClass||x.mode,hours,id:x.id,l2:x.l2,venue:x.venue,per:x.per});
    if(!x.ready)unchecked+=hours;
    if(x.mode==='unknown')unknown+=hours;
    units+=devices;total+=hours;
@@ -127,7 +127,7 @@ function simProject17(ctx,v){
     selfSites:round(auto/a.size),staySites:round(supervised/b.size)}
   };
   const productive=per*(1-v.lost17/100);
-  let lo=1,hi=fleet;
+  let lo=0,hi=fleet;
   while(lo<hi){
    const n=Math.ceil((lo+hi)/2);
    if(split(n).people>crew)hi=n-1;else lo=n
@@ -135,35 +135,44 @@ function simProject17(ctx,v){
   return {...x,formats,split,productive,active:lo,cap:lo*productive,pay:Math.min(v.paid,x.hours)*crew*v.wage}
  });
  const cap=periods.reduce((n,x)=>n+x.cap,0),lim=Math.min(v.goal||cap,cap);
- for(const x of periods)x.rate=x.cap*lim/cap;
- const calc={...v,crew,devices:fleet,per:v.per,goal:lim,site:v.site??0};
+ for(const x of periods)x.rate=cap?x.cap*lim/cap:0;
+ // These totals already include the calculator increments.
+ const calc={...v,crew,devices:fleet,addCrew17:0,addFleet17:0,per:v.per,goal:lim};
  const deadline=v.deadline||'';
  const target=v.volume17??ctx.demand.target;
  const r=simCalc15(deadline,v.fromStart17?{target,net:target,raw:target,accepted:0,collected:0}:ctx.demand,calc,v.fromStart17?null:ctx.pending,periods);
  if(r.error)return r;
+ const missing=(n,available,size)=>Math.ceil(Math.max(0,n-available)/size);
  let remaining=r.remaining;
  for(const x of periods){
   x.first=Math.min(x.rate,remaining);
   x.used=Math.max(0,Math.ceil(x.first/x.productive-1e-8));
+  const d=x.split(x.used),{a,b}=x.formats;
+  x.sites=d.selfSites+d.staySites;
+  x.gap=missing(d.auto,a.slots,a.size)+missing(d.supervised,b.slots,b.size);
   remaining=Math.max(0,remaining-x.first);
  }
  const activePeriods=periods.filter(x=>x.first>1e-8);
- const peak=periods.reduce((max,x)=>x.used>max.used?x:max);
- const {split,used,productive,formats}=peak,{a,b,ratio:mix}=formats;
- const full=periods.map(x=>x.split(fleet)).sort((a,b)=>b.people-a.people)[0],daily=split(used),sites=daily.selfSites+daily.staySites;
+ // Later shifts can require fewer devices but run out of accessible sites.
+ const peak=periods.reduce((max,x)=>x.gap>max.gap||x.gap===max.gap&&x.sites>max.sites?x:max);
+ const {split,productive,formats,gap}=peak,{ratio:mix}=formats;
+ const used=Math.max(...periods.map(x=>x.used)),sites=Math.max(...periods.map(x=>x.sites));
+ const full=periods.map(x=>x.split(fleet)).sort((a,b)=>b.people-a.people)[0],daily=split(peak.used);
  const throughput=periods.reduce((n,x)=>n+x.productive,0);
  const required=r.must===null?null:Math.max(0,Math.ceil(r.must/throughput-1e-8));
- const wanted=required===null?null:periods.map(x=>x.split(required)).sort((a,b)=>b.people-a.people)[0];
+ const requested=required===null?[]:periods.map(x=>({...x.split(required),formats:x.formats}));
+ const wanted=requested.length?{
+  people:Math.max(...requested.map(y=>y.people)),
+  sites:Math.max(...requested.map(y=>y.selfSites+y.staySites)),
+  missingSelf:Math.max(0,...requested.map(y=>y.selfSites-y.formats.a.sites)),
+  missingStay:Math.max(0,...requested.map(y=>y.staySites-y.formats.b.sites))
+ }:null;
  const availability=activePeriods.flatMap(x=>v.week.map(i=>ctx.team18(x.number).filter(p=>p.week?.includes(i)&&
   x.start<(p.dispatch?.end??1440)&&x.end>(p.dispatch?.start??0)).length));
  const roster=availability.length?Math.min(...availability):ctx.people.length;
- const missing=(n,available,size)=>Math.ceil(Math.max(0,n-available)/size);
- const gap=missing(daily.auto,a.slots,a.size)+missing(daily.supervised,b.slots,b.size);
- const minCrew=Math.max(0,...activePeriods.map(x=>x.split(1).people));
  return {...r,deadline,crew,fleet,cap,periods,roster,active:Math.min(...periods.map(x=>x.active)),used,daily,full,sites,required,wanted,gap,mix,formats,productive,calc,
-  insufficient:minCrew>crew&&r.remaining>0,quality:v.yield/100,
-  payDay:peak.pay,driveDay:v.km*v.kmRate,
-  total:v.site==null&&r.remaining?null:r.total,costPer:v.site==null&&r.remaining?null:r.costPer}
+  insufficient:r.remaining>0&&periods.some(x=>!x.active),quality:v.yield/100,
+  payDay:peak.pay,driveDay:v.km*v.kmRate}
 }
 function simModeCard19(ctx,v){
  const data=new Map();
@@ -174,8 +183,8 @@ function simModeCard19(ctx,v){
   for(const x of simFormats19(ctx,valid,slot).items){
    if(!data.has(x.label))data.set(x.label,new Map());
    const row=data.get(x.label);
-   if(!row.has(x.mode))row.set(x.mode,{shifts:new Set(),sources:new Set()});
-   const m=row.get(x.mode);
+   if(!row.has(x.partnerClass))row.set(x.partnerClass,{shifts:new Set(),sources:new Set()});
+   const m=row.get(x.partnerClass);
    m.shifts.add(slot.number);
    if(x.venue)m.sources.add(x.venue+' · до '+simH15(x.per)+'/устр.')
   }
@@ -183,7 +192,7 @@ function simModeCard19(ctx,v){
  const list=[...data].map(([label,modes])=>'<div class="simMode19"><span>'+esc(label)+'</span>'+
   [...modes].map(([k,{shifts,sources}])=>{
    const names=[...sources],text=names[0]||'Нет подходящей площадки';
-   return '<small class="'+k+'">'+ico(modeDefs11[k][2],12)+esc(modeDefs11[k][0])+
+   return '<small class="'+k+'">'+ico(partnerDefs28[k][2],12)+esc(partnerDefs28[k][0])+
     (shifts.size===slots.length?'':' · смена '+[...shifts].join(', '))+'</small>'+
     '<span class="simModeSite19"'+tip(names.join(' / '))+'>'+esc(text)+(names.length>1?' и ещё '+(names.length-1):'')+'</span>'
   }).join('')+'</div>');
@@ -226,7 +235,7 @@ function simForm15(v,name,ctx){
    '<small>Лимит на устройство ограничивает среднюю выработку площадок. При 0 ч/день используем всю доступную смену.</small>')+
   group('Команда и устройства','users',step('addCrew17','Операторы',v.crew,1)+step('addFleet17','Устройства',v.devices,5)+
   '<small>Прибавка к базовому составу на одну смену</small>')+
-  group('Формат сбора','map-pin','<div data-formats19>'+simModeCard19(ctx,v)+'</div>')+
+  group('Класс партнёра','map-pin','<div data-formats19>'+simModeCard19(ctx,v)+'</div>')+
   group('Качество и потери','shield-check',pair('yield','lost17')+
    field('Зачёт часов',sel('basis',[['raw','Собрано'],['net','Принято клиентом']],v.basis))+
    '<small>Потеря времени снижает темп до приёмки. Для цели по принятым часам учитываем досъёмку.</small>')+
@@ -241,7 +250,7 @@ function simRead15(panel){
  for(const k of [...Object.keys(simKeys15),'addCrew17','addFleet17','lost17','shiftHours17']){
   const node=$('[name="'+k+'"]',panel);
   const t=node.dataset.precise??value(k).replace(',','.');
-  data[k]=/^(?:\d+\.?\d*|\.\d+)$/.test(t)?Number(t):null
+  data[k]=/^(?:\d+\.?\d*|\.\d+)$/.test(t)?Number(t):k==='site'&&t?NaN:null
  }
  data.date=value('date');data.basis=value('basis');
  data.start18=dispatchClock15(value('start18'));

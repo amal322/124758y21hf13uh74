@@ -4,11 +4,29 @@ function catRates(cats,rates,canDrop){
 }
 function catFields(){let parent=$('[name="catParent"]').value,child=$('[name="catChild"]');$('#currentCats').innerHTML=catRates(edit.cats,edit.rates,true);let pairs=TAX.map((a,i)=>[i,a[1]]).filter(([i])=>TAX[i][0]===parent&&!edit.cats.includes(i));child.innerHTML=opts(pairs,'',parent&&!pairs.length?'Все L2 добавлены':'Выберите L2');child.disabled=!pairs.length;processSync12();syncModeCats19(edit.cats)}
 function gpsInput(v){
- if(!v)return [null,null];let s=v;try{s=decodeURIComponent(v)}catch{}
- let osm=s.match(/[?&]mlat=(-?[\d.]+)/i),osmLon=s.match(/[?&]mlon=(-?[\d.]+)/i);
- let osmHash=s.match(/#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)/);
- if((osm&&osmLon)||osmHash){let ab=osm&&osmLon?[+osm[1],+osmLon[1]]:[+osmHash[1],+osmHash[2]];return Math.abs(ab[0])<=90&&Math.abs(ab[1])<=180?ab:null}
- let y=s.match(/[?&](?:pt|query|q)=(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)(?=[^\d.]|$)/i)||s.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/i)||s.match(/(?:@|[?&](?:q|ll|query|pt|m)=|\/|^)(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)(?=[^\d.]|$)/i);if(!y)return null;let pair=[+y[1],+y[2]];if(/2gis|yandex|yango/i.test(s)&&!y[0].startsWith('@'))pair.reverse();return Math.abs(pair[0])>90||Math.abs(pair[1])>180?null:pair
+ if(!v)return [null,null];
+ let s=String(v).trim();try{s=decodeURIComponent(s).trim()}catch{}
+ const pair=(a,b)=>{
+  const lat=Number(a.replace(',','.')),lng=Number(b.replace(',','.'));
+  return Math.abs(lat)<=90&&Math.abs(lng)<=180?[lat,lng]:null
+ };
+ // Localized decimal commas require a space or semicolon between the coordinates.
+ const manual=s.match(/^([+-]?\d{1,3}(?:[.,]\d+)?)\s*(?:;|\s)\s*([+-]?\d{1,3}(?:[.,]\d+)?)$/)||
+  s.match(/^([+-]?\d{1,3}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)$/);
+ if(manual)return pair(manual[1],manual[2]);
+ // The route link shown in the location card specifies an explicit destination.
+ const dest=s.match(/[?&]destination=(-?\d{1,3}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)(?=[&#]|$)/i);
+ if(dest)return pair(dest[1],dest[2]);
+ const osm=s.match(/[?&]mlat=(-?[\d.]+)/i),osmLon=s.match(/[?&]mlon=(-?[\d.]+)/i);
+ if(osm&&osmLon)return pair(osm[1],osmLon[1]);
+ const osmHash=s.match(/#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)/);
+ if(osmHash)return pair(osmHash[1],osmHash[2]);
+ const y=s.match(/[?&](?:pt|query|q)=(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)(?=[^\d.]|$)/i)||
+  s.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/i)||
+  s.match(/(?:@|[?&](?:q|ll|query|pt|m)=|\/)(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)(?=[^\d.]|$)/i);
+ if(!y)return null;
+ const reverse=/(?:^|[./])(?:2gis|yandex|yango)\./i.test(s.split(/[?#]/)[0])&&!y[0].startsWith('@');
+ return reverse?pair(y[2],y[1]):pair(y[1],y[2])
 }
 function siteFormError(k,message){
  const form=$('#modal');
@@ -61,7 +79,7 @@ function saveLocation(d){
  }
  if(old){if(old.agent!==l.agent)recordTransfer(old,l.agent);db.locs[db.locs.indexOf(old)]=l}else db.locs.unshift(l);
  if(old&&old.status==='red'&&l.status!=='red'&&incidentOpen17(l))l.incident17.closedAt=Date.now();
- let changes=old?Object.entries({name:'Название',org:'Организация',city:'Город',country:'Страна',address:'Адрес',status:'Статус',level:'Рыночный уровень',collection:'Режим сбора',collectionByL2:'Режим сбора по L2',roomSize:'Размер помещения',crew:'Наши операторы',rate:'Ставка',rates:'Ставки L1/L2',cap:'Вместимость',hours:'Часы работы',cats:'L1 / L2',task:'Что снимаем',processes:'Процессы за смену',context:'Контекст',ideas:'Гипотезы',lat:'GPS',lng:'GPS',exact:'GPS',io:'Среда',note:'Заметки',contact:'Контакт',phone:'Телефон',role:'Должность',extraPhone:'Дополнительный телефон',email:'Электронная почта',telegram:'Telegram'}).filter(([k])=>JSON.stringify(old[k]??'')!==JSON.stringify(l[k]??'')).map(([k,v])=>k==='status'?statusNames[old[k]]+' → '+statusNames[l[k]]:k==='level'?v+' · '+(levelLabel9(old)||'Не оценена')+' → '+(levelLabel9(l)||'Не оценена'):['collection','collectionByL2'].includes(k)?modeChanges19(old,l):['roomSize','crew'].includes(k)?'Выезд · '+(roomText13(old)||'Не указано')+' → '+(roomText13(l)||'Не указано'):k==='rate'?money(old[k])+' → '+money(l[k]):v):[];
+ let changes=old?Object.entries({name:'Название',org:'Организация',city:'Город',country:'Страна',address:'Адрес',status:'Статус',level:'Рыночный уровень',collection:'Класс партнёра',collectionByL2:'Класс партнёра по L2',roomSize:'Размер помещения',crew:'Наши операторы',rate:'Ставка',rates:'Ставки L1/L2',cap:'Вместимость',hours:'Часы работы',cats:'L1 / L2',task:'Что снимаем',processes:'Процессы за смену',context:'Контекст',ideas:'Гипотезы',lat:'GPS',lng:'GPS',exact:'GPS',io:'Среда',note:'Заметки',contact:'Контакт',phone:'Телефон',role:'Должность',extraPhone:'Дополнительный телефон',email:'Электронная почта',telegram:'Telegram'}).filter(([k])=>JSON.stringify(old[k]??'')!==JSON.stringify(l[k]??'')).map(([k,v])=>k==='status'?statusNames[old[k]]+' → '+statusNames[l[k]]:k==='level'?v+' · '+(levelLabel9(old)||'Не оценена')+' → '+(levelLabel9(l)||'Не оценена'):['collection','collectionByL2'].includes(k)?modeChanges19(old,l):['roomSize','crew'].includes(k)?'Выезд · '+(roomText13(old)||'Не указано')+' → '+(roomText13(l)||'Не указано'):k==='rate'?money(old[k])+' → '+money(l[k]):v):[];
  if(old&&permitState(old)==='yes'&&permitState(l)!=='yes')changes.push('Проверьте юридическое соглашение');
  if(!old||changes.length)log('loc',l.id,l.name,old?'Карточка обновлена':'Локация добавлена',old?uniq(changes).join(', '):[l.city,aname(l.agent),levelLabel9(l),modeLabel11(l),roomText13(l)].filter(Boolean).join(' · '));
  if(!old&&l.agent)log('agent',l.agent,aname(l.agent),'Локация закреплена',l.name);
@@ -81,7 +99,7 @@ function assignTo(keys=[],agent=null){
 }
 function assignSubmit(d,approved=false){let target=edit.agent??d.target,ls=$$('[name="transfer"]:checked',menu).map(el=>findLoc(el.value)).filter(l=>l&&l.agent!==target);if(!ls.length)return error('Выберите площадки и нового агента.');if(!target&&ls.length>1&&!approved)return askInline('Снять назначение с '+ls.length+' локаций?', 'Снять',()=>assignSubmit(d,true));for(let l of ls){recordTransfer(l,target);l.agent=target}
  if(picked?.type==='loc'&&!filtered().includes(findLoc(picked.id)))f.agent='';groupRows=null;commit('Обновлено · '+sites(ls.length))}
-function dataDialog(){if(onServer23)return data23();modal('data','Данные на устройстве','<p class="bodytext">'+(isTraining16()?'Учебная база. Контакты, координаты, соглашения и операции вымышлены.':'Исходные данные из «Поле» от 14 декабря 2026 года. Проверьте координаты перед выездом. Начальная стоимость часа сбора — $3.')+'</p><p class="bodytext">'+(storable?'Изменения сохраняются в этом браузере. Для переноса на другое устройство скачайте копию со всеми записями.':'Хранилище браузера недоступно. Скачайте копию перед закрытием.')+'</p><p class="bodytext">Копия включает контакты, тексты договоров и данные о выплатах. Храните её в защищённом месте.</p><div class="datalinks">'+choice('export','','Скачать копию в JSON','download')+choice('import','registry','Обновить локации и агентов из JSON','map-pin')+choice('import','','Восстановить всю базу из JSON','upload')+choice('csv','','Локации в CSV · '+filtered().length,'file-spreadsheet')+'</div>','')}
+function dataDialog(){if(onServer23)return data23();modal('data','Данные на устройстве','<p class="bodytext">Исходные данные из «Поле» от 14 декабря 2026 года. Проверьте координаты перед выездом. Начальная стоимость часа сбора — $3.</p><p class="bodytext">'+(storable?'Изменения сохраняются в этом браузере. Для переноса на другое устройство скачайте копию со всеми записями.':'Хранилище браузера недоступно. Скачайте копию перед закрытием.')+'</p><p class="bodytext">Копия включает контакты, тексты договоров и данные о выплатах. Храните её в защищённом месте.</p><div class="datalinks">'+choice('export','','Скачать копию в JSON','download')+choice('import','registry','Обновить локации и агентов из JSON','map-pin')+choice('import','','Восстановить всю базу из JSON','upload')+choice('csv','','Локации в CSV · '+filtered().length,'file-spreadsheet')+'</div>','')}
 
 function togglePicker(){
  const el=$('#pickmap'),area=$('#pickarea'),t=$('[data-act=togglePicker] span');

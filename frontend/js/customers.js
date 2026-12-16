@@ -73,7 +73,7 @@ function custMatches9(c,query){
  const q=fold(query);if(!q)return true;
  const haystack=fold([c.name,c.contact,c.role,c.email,c.website,c.phone,c.companyEmail,c.companyPhone,c.description,(c.phone||'').replace(/\D/g,'')].join(' '));
  const numberQuery=/^[\d\s().–+-]+$/u.test(query)?query.replace(/\D/g,''):'';
- return numberQuery?(c.phone||'').replace(/\D/g,'').includes(numberQuery)||haystack.includes(q):q.split(' ').every(w=>haystack.includes(w))
+ return numberQuery?[c.phone,c.companyPhone].some(v=>String(v||'').replace(/\D/g,'').includes(numberQuery))||haystack.includes(q):q.split(' ').every(w=>haystack.includes(w))
 }
 function custList9(){
  const list=(db.customers||[]).filter(c=>custMatches9(c,f.custQ||'')).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
@@ -84,7 +84,7 @@ function custList9(){
  return head+list.map(c=>{
   const sub=c.contact||c.email||c.companyEmail||c.website||c.phone||'Нет контакта';
   const contact=esc(c.contact||'—')+(c.contact&&c.role?'<small class="clip">'+esc(c.role)+'</small>':'');
-  return btn('custOpen',c.id,custLogo9(c)+'<span class="coWho9"><b class="clip">'+esc(c.name)+'</b><small class="clip">'+esc(sub)+'</small></span>'+
+  return btn('custOpen',c.id,custLogo9(c)+'<span class="coWho9"><b class="clip" translate="no">'+esc(c.name)+'</b><small class="clip">'+esc(sub)+'</small></span>'+
    '<span class="coPerson9 clip">'+contact+'</span><span class="coEmail9 clip">'+esc(c.email||c.companyEmail||'—')+'</span>'+
    '<span class="coQty9">'+(n.get(c.id)||0)+'</span>'+ico('chevron-right',14),'coRow9 tr',c.name,'aria-current="'+(c.id===f.customerId?'true':'false')+'"')
  }).join('')
@@ -111,11 +111,11 @@ function custProfile9(c){
  const orders=db.orders.filter(o=>o.clientId===c.id);
  const lines=orders.map(o=>{
   const [stage,label,,icon]=regStage7(o);
-  return btn('ordOpen',o.id,ico('package',16)+'<span class="coOrderName9"><b class="clip">'+esc(o.name)+'</b><small class="clip">'+
+  return btn('ordOpen',o.id,ico('package',16)+'<span class="coOrderName9"><b class="clip" translate="no">'+esc(o.name)+'</b><small class="clip">'+
    esc([o.owner,o.due?'До '+dt(o.due):''].filter(Boolean).join(' · '))+'</small></span>'+
    '<span class="coStatus9 '+stage+'">'+ico(icon,14)+esc(label)+'</span>'+ico('chevron-right',14),'coOrder9',o.name)
  }).join('');
- return '<div class="coHeading9">'+custLogo9(c)+'<h2>'+esc(c.name)+'</h2>'+btn('custEdit',c.id,ico('pencil',14)+'Изменить','txt')+'</div>'+
+ return '<div class="coHeading9">'+custLogo9(c)+'<h2 translate="no">'+esc(c.name)+'</h2>'+btn('custEdit',c.id,ico('pencil',14)+'Изменить','txt')+'</div>'+
  '<section class="coMeta9">'+row('globe','Сайт',site)+companyFacts10(c,row)+row('user-round','Контакт',esc(c.contact)+(c.role?'<span class="coRole9">'+esc(c.role)+'</span>':''))+
  row('mail','Почта',email)+row('phone','Телефон',phone)+'</section>'+
  (c.notes?'<section class="coNotes9"><h3>Заметки</h3><p>'+esc(c.notes)+'</p></section>':'')+
@@ -203,7 +203,7 @@ function custSubmit9(form){
  const renamed=existing&&existing.name!==data.name;
  Object.assign(c,data);
  if(renamed)for(const order of db.orders)if(order.clientId===c.id){
-  order.client=c.name;order.name=orderTitle9(c.name,order.requirements)
+  order.name=revisedTitle29(order,c.name,order.requirements);order.client=c.name
  }
  const message=existing?'Карточка обновлена':'Клиент создан';
  log('customer',c.id,c.name,message);

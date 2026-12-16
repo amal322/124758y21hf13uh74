@@ -1,0 +1,74 @@
+(async()=>{
+ view='home';KEY=workspaceKey16;db=normalize(clone(SEED));f=blankFilters();
+ aiRoute24();
+ assert(!trainingMode16()&&!db.training16);
+ const hub=homeView();
+ assert(hub.includes(sites(db.locs.length))&&hub.includes('home25Create'));
+ assert.equal((hub.match(/class="hubLink25"/g)||[]).length,8);
+ assert(!hub.includes('Рабочая база')&&!hub.includes('Учебная база')&&!hub.includes('AI-ассистент'));
+ assert(!rail().includes('ai24Pick')&&!rail().includes('ai24New')&&!rail().includes('ai24Page'));
+ const homeLabels=()=>Array.from(aiNav24().matchAll(/<span class="clip">([^<]+)<\/span>/g),m=>m[1]).slice(0,5);
+ const expected=['Главная','AI','Tasks','Analytics','Сигналы'];
+ assert.deepEqual(homeLabels(),expected);
+ assert(hub.includes('data-act="ai24Pick" data-key="lead"'));
+ const signal=aiState24.signals.find(s=>s.id==='ops-gps');
+ assert(signal&&!signal.seen&&!hub.includes(signal.title));
+ assert(hub.includes('data-home-alert25 >')&&hub.includes('data-key="search"'));
+ assert(hub.includes('class="hubList29"')&&hub.includes(LOGO.mark));
+ assert(!/hubTiles25|home25Profile|hubFocus28|Рабочая область|С возвращением/.test(hub));
+ assert.deepEqual(homeRows29().map(r=>r.key||r.action),['map','orders','planning','rv17Open','people','finance','connections','lead']);
+ assert.equal(homeRows29()[1].detail,'0 заказов');
+ assert.equal(homeRows29()[4].detail,'0 сотрудников');
+ assert.equal(homeRows29()[7].detail,count(Object.keys(team24).length,'агент','агента','агентов'));
+ assert.equal((hub.match(/data-act="home25Create"/g)||[]).length,6);
+ f.aiPage24='signals';
+ assert(aiAlerts24().includes('data-act="ai24Inspect"'));
+ await aiAct24('ai24Filter','bad');
+ assert(!aiAlerts24().includes(signal.title));
+ await aiAct24('ai24Filter','new');
+ await aiAct24('ai24Fold','warn');
+ assert(!aiAlerts24().includes(signal.title));
+ await aiAct24('ai24Fold','warn');
+ assert(aiAlerts24().includes(signal.title));
+ await aiAct24('ai24Seen',signal.stamp);
+ assert(!aiAlerts24().includes(signal.title));
+ assert(aiData24().seen.includes(signal.stamp)&&!aiAlerts24().includes(signal.title));
+ await aiAct24('ai24Filter','all');
+ assert(aiAlerts24().includes('ai24Unseen'));
+ await aiAct24('ai24Unseen',signal.stamp);
+ assert(!aiData24().seen.includes(signal.stamp));
+ await aiAct24('ai24Seen','all');
+ assert(aiState24.signals.every(s=>s.seen));
+ assert(hub25().includes('data-home-alert25 hidden'));
+ db.locs[0].lat=39;db.locs[0].lng=67;db.locs[0].exact=true;
+ aiScan24(false);
+ assert(aiState24.signals.some(s=>!s.seen));
+ toast=()=>{};
+ await aiAct24('ai24Seen',signal.stamp);
+ assert(aiState24.signals.some(s=>!s.seen),'Old row cannot acknowledge a new warning');
+ view='home';f=blankFilters();
+ for(const page of ['tasks','analytics','signals']){
+  await act('ai24Page',page);
+  assert.deepEqual(homeLabels(),expected);
+  assert(!aiNav24().includes('class="navline sel" data-act="ai24Page" data-key="chat"'))
+ }
+ await act('ai24Page','chat');
+ assert(view==='home'&&aiKey24()==='lead'&&aiPage24()==='chat'&&homeView().includes('id="aiText24"'));
+ assert(aiNav24().includes('class="navline sel" data-act="ai24Page" data-key="chat"'));
+ assert(!rail().includes('ai24Page')&&!rail().includes('ai24Pick'));
+ await act('ai24Pick','ops');
+ assert.equal(aiKey24(),'ops');
+ assert.equal((aiNav24().match(/aria-current="page"/g)||[]).length,1);
+ assert.match(aiNav24(),/data-act="ai24Pick" data-key="ops"[^>]*aria-current="true"/);
+ await act('ai24Page','chat');
+ assert.equal(aiKey24(),'lead');
+ go('home');
+ await aiAct24('ai24Pick','lead');
+ assert(aiPage24()==='chat'&&aiKey24()==='lead'&&view==='home'&&!rail().includes('railAI25'));
+ assert(aiNav24().includes('ai24Pick'));
+ go('home');assert(isStart25());
+ await aiAct24('ai24Page','signals');
+ await aiAct24('ai24Jump','ops');
+ assert(view==='map'&&aiModule24()==='ops');
+ console.log('Home, module routing and signal lifecycle passed')
+})()

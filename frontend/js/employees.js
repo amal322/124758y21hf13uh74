@@ -1,7 +1,7 @@
 /* A job title is descriptive. Only the explicit fieldwork flag makes a
    colleague available to the planner. A paused operator retains their role. */
 const suggestedTitles20=['Оператор','Старший оператор','Координатор','Агент по локациям','Руководитель','Директор','Специалист по качеству','Менеджер проекта','HR','Бухгалтер'];
-const operatorTitle20=value=>['оператор','старший оператор','operator','senior operator'].includes(fold(value));
+const operatorTitle20=value=>['оператор','старший оператор','operator','senior operator','katta operator'].includes(fold(value));
 function salaryAt20(p,month){
  if(!p)return null;
  const dates=Object.keys(p.pay||{}).filter(k=>Object.hasOwn(p.pay[k],'salary')).sort();
@@ -138,7 +138,8 @@ function personInput20(e){
  // must not silently remove an operator from the roster.
  if(x.name==='position'&&!form.dataset.person&&!form.dataset.manualRole20){
   const title=x.value.trim(),active=operatorTitle20(title);
-  if(active||suggestedTitles20.some(t=>fold(t)===fold(title))){
+  if(active||form.dataset.autoRole20||suggestedTitles20.some(t=>fold(t)===fold(title))){
+   form.dataset.autoRole20='1';
    form.elements.operator.checked=active;
    syncOperator20(form)
   }

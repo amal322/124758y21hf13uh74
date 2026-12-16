@@ -6,6 +6,7 @@ import concurrent.futures
 import datetime
 import hashlib
 import html
+import http.client
 import json
 import re
 import secrets
@@ -68,7 +69,7 @@ def _json(url, *, token='', form=None, limit=MAX_RESPONSE):
                   404: 'Письмо или вложение не найдено.'}
         raise GmailError(e.code if e.code in errors else 502,
                          errors.get(e.code, 'Сервис Gmail недоступен. Повторите позже.')) from None
-    except (ValueError, OSError, RecursionError):
+    except (ValueError, OSError, RecursionError, http.client.HTTPException):
         raise GmailError(502, 'Нет ответа от Google. Проверьте соединение.') from None
 
 
@@ -97,6 +98,8 @@ def _decode(body):
         raw = base64.b64decode(text + '=' * (-len(text) % 4), altchars=b'-_', validate=True)
         if len(raw) > MAX_FILE:
             raise GmailError(413, 'Файл превышает 8 МБ.')
+        if 'size' in body and int(body['size']) != len(raw):
+            raise ValueError()
         return raw
     except (ValueError, KeyError, TypeError):
         raise GmailError(502, 'Не удалось прочитать содержимое из Gmail.') from None
@@ -156,11 +159,34 @@ class _Text(HTMLParser):
             self.values.append(text)
 
 
-def _body(root):
+def _body_parts(part):
+    # An attached conversation can have its own text/plain descendants.
+    # Never attribute those to the outer message or load them implicitly.
+    mime = part.get('mimeType', '').lower()
+    if (part.get('filename') or mime.startswith('message/')
+            or any(h.get('name', '').lower() == 'content-disposition'
+                   and h.get('value', '').split(';', 1)[0].strip().lower() == 'attachment'
+                   for h in part.get('headers', []))):
+        return
+    if mime in ('text/plain', 'text/html'):
+        yield mime, part
+    for child in part.get('parts', []):
+        yield from _body_parts(child)
+
+
+def _body(root, load=None):
     plain, rich = [], []
-    for part in _parts(root):
-        mime, body = part.get('mimeType', ''), part.get('body', {})
-        if part.get('filename') or mime not in ('text/plain', 'text/html') or not body.get('data'):
+    downloads = 0
+    for mime, part in sorted(_body_parts(root), key=lambda p: p[0] == 'text/html'):
+        if plain and mime == 'text/html':
+            break
+        body = part.get('body', {})
+        if not body.get('data') and body.get('attachmentId') and load:
+            downloads += 1
+            if downloads > 4 or int(body.get('size', 0)) > MAX_FILE:
+                raise GmailError(413, 'Письмо слишком большое. Откройте его в Gmail.')
+            body = load(_string(body['attachmentId'], r'[a-zA-Z0-9_=-]{1,4096}'))
+        elif not body.get('data'):
             continue
         raw = _decode(body)
         try:
@@ -233,11 +259,18 @@ class Gmail:
     @staticmethod
     def _exchange(form):
         result = _json(TOKEN, form=form, limit=64 * 1024)
-        if (not result.get('access_token') or SCOPE not in result.get('scope', SCOPE).split()
-                or result.get('token_type', 'Bearer').lower() != 'bearer'):
+        token = result.get('access_token')
+        refresh = result.get('refresh_token') or form.get('refresh_token')
+        lifetime = result.get('expires_in', 3600)
+        if (not isinstance(token, str) or not re.fullmatch(r'[\x21-\x7e]+', token)
+                or refresh is not None and not isinstance(refresh, str)
+                or not re.fullmatch(r'[1-9]\d{0,8}', str(lifetime))):
+            raise GmailError(502, 'Google вернул некорректные данные доступа.')
+        if (not isinstance(result.get('scope', SCOPE), str)
+                or SCOPE not in result.get('scope', SCOPE).split()
+                or str(result.get('token_type', 'Bearer')).lower() != 'bearer'):
             raise GmailError(403, 'Для поиска требуется доступ Gmail на чтение.')
-        return dict(token=result['access_token'], refresh=result.get('refresh_token') or form.get('refresh_token'),
-                    expiry=time.monotonic() + int(result.get('expires_in', 3600)) - 60)
+        return dict(token=token, refresh=refresh, expiry=time.monotonic() + int(lifetime) - 60)
 
     def callback(self, query):
         with self.lock:
@@ -311,7 +344,8 @@ class Gmail:
         path = 'messages/' + mid
         token = session['token']
         if action == 'body':
-            return _body(_get(token, path, {'format': 'full'})['payload'])
+            return _body(_get(token, path, {'format': 'full'})['payload'],
+                         load=lambda aid: _get(token, path + '/attachments/' + aid))
         aid = _string(args.get('attachmentId'), r'(?:[a-zA-Z0-9_=-]{1,4096}|inline:[0-9.]{0,120})')
         if aid.startswith('inline:'):
             root = _get(token, path, {'format': 'full'})['payload']
@@ -351,5 +385,7 @@ class Gmail:
                     if session is self.session:
                         self.session, self.error = None, str(e)
             raise
+        except (ValueError, TypeError, AttributeError, KeyError, OverflowError, OSError, RecursionError):
+            raise GmailError(502, 'Google вернул некорректные данные письма.') from None
         finally:
             self.slots.release()

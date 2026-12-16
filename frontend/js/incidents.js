@@ -22,7 +22,7 @@ function incidentPanel17(l,small=false){
  if(!incidentOpen17(l))return '';
  const e=l.incident17;
  return '<div class="incidentBox17"><b>'+ico('triangle-alert',14)+(e.full?'Сбой · недоступна':'Частичный сбой')+'</b><p>'+esc(lifeDate8(e.date)?dt(e.date):'')+' · '+opClock15(e.minute)+' · '+esc(e.order)+'</p>'+
- (e.note?'<p>'+esc(e.note)+'</p>':'')+'<p>Осталось '+esc(e.remaining)+' из '+esc(e.before)+' устр.'+(e.full?' Новые выезды приостановлены.':' Изменение действует на этот выезд.')+'</p>'+
+ (e.note?'<p translate="no">'+esc(e.note)+'</p>':'')+'<p>Осталось '+esc(e.remaining)+' из '+esc(e.before)+' устр.'+(e.full?' Новые выезды приостановлены.':' Изменение действует на этот выезд.')+'</p>'+
  (e.destinations?'<p>Замена → '+esc(e.destinations)+'</p>':'')+(e.free>e.placed?'<p>Без назначения '+number(e.free-e.placed)+' устр.</p>':'')+
  (small?(f.opDemo?'':btn('incident17Site',l.id,'Карточка локации'+ico('arrow-right',12),'txt link')):
  btn('incident17Restore',l.id,e.full?'Подтвердить доступность':'Снять отметку о сбое','btn')+

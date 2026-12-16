@@ -3,7 +3,7 @@
 const fltSpec={
  status:['Статус','circle-check','Все статусы'],
  level:['Рыночный уровень','chart-column-big','Все уровни'],
- mode:['Режим сбора','gauge','Все режимы'],
+ mode:['Класс партнёра','gauge','Все классы'],
  roomSize:['Размер помещения','house','Все размеры'],
  crew:['Наши операторы на выезд','users-round','Любая численность'],
  agent:['Агент','user-round','Все агенты'],
@@ -80,7 +80,7 @@ function chips(){
  const parts=active.map(key=>{
   if(key==='environments')return envChips14();
   const label=fltSpec[key][0],txt=fltText(key);
-  const prefix=({level:'Уровень',mode:'Сбор',roomSize:'Помещение',crew:'Выезд',permit:'Право на сбор',memo:'Соглашение',matchOrder:'Заказ',district:'Район'})[key];
+  const prefix=({level:'Уровень',mode:'Класс партнёра',roomSize:'Помещение',crew:'Выезд',permit:'Право на сбор',memo:'Соглашение',matchOrder:'Заказ',district:'Район'})[key];
   return btn('fltRemove',key,(prefix?'<span class="fltPre">'+prefix+'</span>':ico(fltSpec[key][1],13))+'<span class="clip">'+esc(txt)+'</span>'+ico('x',12),'chip fltChip','Снять фильтр · '+label+' · '+txt)
  });
  if(active.length>1||f.status||(active.includes('environments')&&envGroups14(envIds14()).length>1))parts.push(btn('clear','','Сбросить','txt'));
@@ -96,7 +96,7 @@ function fltCounts(key){
   return counts;
  }
  for(const l of filtered(v)){
-  const values=key==='mode'?modeLeaves19(l,v).map(i=>modeKey11(l,i)):
+  const values=key==='mode'?modeLeaves19(l,v).map(i=>partnerClass28(l,i)):
    key==='l1'||key==='l2'?l.cats.filter(i=>matchesCat(l,i,v)).map(i=>key==='l1'?TAX[i][0]:String(i)):
    [key==='roomSize'?(l.roomSize||'unknown'):key==='crew'?String(siteCrew13(l)??'unknown'):key==='level'?(l.level||'unrated'):key==='gps'?sOf(l):key==='phone'?(onsitePhones(l)?'yes':'no'):key==='memo'?memoState(l):key==='permit'?permitState(l):key==='agent'?(l.agent||'unassigned'):l[key]];
   for(const a of new Set(values))if(a)counts.set(a,(counts.get(a)||0)+1)
@@ -119,7 +119,7 @@ function fltOptionRows(k){
  if(k==='l1'||k==='l2')optsHere.sort((a,b)=>(counts.get(b[0])||0)-(counts.get(a[0])||0));
  return btn('fltRemove',k,'<span>'+clear+'</span><span class="spacer"></span>'+(!has?ico('check',15):''),'choice fltItem fltDefault')+optsHere.map(([value,label,sub])=>{
   const active=String(f[k])===value;
-  const symbol=k==='mode'?ico(modeDefs11[value][2],14):k==='level'?levelGlyph9(value):k==='status'?dotStatus(value):k==='country'?flag(value):k==='agent'?avatar(value):'';
+  const symbol=k==='mode'?ico(partnerDefs28[value][2],14):k==='level'?levelGlyph9(value):k==='status'?dotStatus(value):k==='country'?flag(value):k==='agent'?avatar(value):'';
   const order=k==='matchOrder'?db.orders.find(o=>o.id===value):null;
   const extra=k==='l2'&&!f.l1?sub:order?ordRegion(order)+' · '+ordHours(order):'';
   const n='<small class="fltN">'+(counts.get(value)||0)+'</small>';
@@ -224,7 +224,7 @@ function filterInput(x){
   const q=fold(x.value),rows=$$('.fltRows .fltItem',menu);
   let found=0;
   for(const row of rows){
-   const aliases={roomSize:'помещение комната размер маленькое среднее большое',crew:'состав бригады наши операторы на выезд люди',mode:'автономный смена сбор контроль наблюдение оператор сопровождение 5 часов на устройство качество',level:'уровень локации редкость интерес premium high rated normal low interest рынок',environments:'категория категории l1 l2 л1 л2 л 1 л 2 среда',matchOrder:'заказы',permit:'разрешение юридическое соглашение документ',memo:'договор подписание документ',phone:'контакты ответственный',city:'адрес',district:'адрес',country:'адрес',gps:'точка на карте гпс',max:'цена ставка',min:'вместимость',io:'улица помещение'};
+   const aliases={roomSize:'помещение комната размер маленькое среднее большое',crew:'состав бригады наши операторы на выезд люди',mode:'класс партнёр партнер partner class hamkor sinfi самостоятельно автономный смена сбор контроль наблюдение оператор сопровождение 5 часов на устройство качество',level:'уровень локации редкость интерес premium high rated normal low interest рынок',environments:'категория категории l1 l2 л1 л2 л 1 л 2 среда',matchOrder:'заказы',permit:'разрешение юридическое соглашение документ',memo:'договор подписание документ',phone:'контакты ответственный',city:'адрес',district:'адрес',country:'адрес',gps:'точка на карте гпс',max:'цена ставка',min:'вместимость',io:'улица помещение'};
    const text=fold(row.textContent+' '+(aliases[row.dataset.key]||''));
    row.hidden=!!q&&(row.classList.contains('fltDefault')||!text.includes(q));
    if(!row.hidden)found++;

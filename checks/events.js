@@ -7,6 +7,8 @@
   assert.ok(valid(db));const y=r.jobs.find(j=>j.fromJob);assert.equal(y.devices,5);assert.equal(y.hours,25);assert.ok(dailySaved15().length===0)
  });assert.equal(db,real);opDemoDb15=null;
  db=withDemo15(()=>clone(db));const o=db.orders[0],r=db.runs15[0];assert.ok(valid(db));
+ // An existing v24 shift receives legacy cards even after the app upgrade.
+ delete r.setup25;assert.ok(valid(db));
  const c=logicCurrent15();assert.equal(c.version,1);
  const newer={...c.values,largeCrew:3,greenReserve:2,yellowReserve:4,setup:6,speed:20};
  assert.ok(logicCommit15(newer,'Проверка','Вручную'));assert.equal(logicCurrent15().version,2);assert.equal(opConfig15(o).speed,20);

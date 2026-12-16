@@ -116,7 +116,7 @@ function dispatchCandidates15(o,index,date,reasons,cfg){
    // For a category-only order the signed location task can itself be the
    // approved scope. An explicit process query needs its own matching entry.
    const checks=blockers.slice(),issues=[];
-   if(mode==='unknown')checks.push('Уточнить режим сбора');
+   if(mode==='unknown')checks.push('Уточнить класс партнёра');
    if(l.status==='yellow')issues.push('Первый выезд');
    if(hours==null)issues.push('Оценка '+maxHours+' ч/устр.');
    if(permit==='yes'&&!exactProcessScope(l,{kind:'known',text:p.name})&&
@@ -140,7 +140,7 @@ function dispatchBlockers15(o,date,job,cfg){
  if(x.assigned.length&&(x.assigned.length!==job.crew.length||x.assigned.some((k,i)=>k!==job.crew[i].personId)))errors.push('Изменилось назначение операторов');
  if(cfg?.maxTrip16&&job.crew.some(p=>p.arrive-p.depart>cfg.maxTrip16))errors.push('Превышен лимит времени в пути');
  if(job.devices>x.cap||lifeUnits8(job.hours)>x.per*job.devices)errors.push('Изменилась выработка площадки');
- if(x.l.status!==job.status||x.mode!==job.mode||x.crew!==job.crew.length||job.rate!==x.rate)errors.push('Изменились данные локации');
+ if(x.l.status!==job.status||x.mode!==job.mode||(job.partnerClass&&job.partnerClass!==partnerClass28(x.l,x.p.l2))||x.crew!==job.crew.length||job.rate!==x.rate)errors.push('Изменились данные локации');
  if(!x.windows.some(([a,b])=>a<=job.start-job.setup&&job.end<=b))errors.push('Вне часов площадки');
  if(job.lat!=null&&(x.l.lat!==job.lat||x.l.lng!==job.lng))errors.push('Изменился адрес выезда');
  if(o.plan&&(date<o.plan.start||date>o.plan.end)||o.due&&date>o.due)errors.push('Вне срока заказа');

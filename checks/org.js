@@ -13,6 +13,16 @@
  orgAction20('org20Add','fin20');eq(f.newOperator20,false);eq(f.newDept20,'fin20');
  orgAction20('org20List');for(const p of db.people)ok(peopleView10().includes(esc(p.name)));
  const raw=clone(db),head=org20().head;
+ const syncBefore=syncOperator20;
+ try{
+  syncOperator20=()=>{};
+  const form={id:'hrForm10',dataset:{},elements:{operator:{checked:false},position:{value:''}}};
+  const title=value=>personInput20({target:{form,name:'position',value}});
+  title('Оператор');ok(form.elements.operator.checked);
+  title('Администратор');ok(!form.elements.operator.checked);
+  title('Katta operator');ok(form.elements.operator.checked);
+  form.dataset.manualRole20='1';title('Директор');ok(form.elements.operator.checked)
+ }finally{syncOperator20=syncBefore}
  for(const patch of [{departmentId:'other'},{salary:-1},{photo:'javascript:alert(1)'},{photo:'data:image/svg+xml;base64,dGVzdA=='},{operator:'false'},{telegram:'<iframe>'},{portrait20:100}]){
   const unsafe=clone(raw);Object.assign(unsafe.people[0],patch);ok(!valid(unsafe))
  }

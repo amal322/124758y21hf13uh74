@@ -109,8 +109,15 @@ def _post(payload: dict, key: str) -> bytes:
     return raw
 
 
+def _unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Повторяющиеся поля в ответе модели.")
+    return result
+
+
 def _read_output(raw: bytes) -> dict:
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=_unique_fields)
     if data.get("status") != "completed" or data.get("error"):
         raise ExtractionError("Разбор не завершён. Попробуйте сократить текст.")
     pieces = []
@@ -126,7 +133,7 @@ def _read_output(raw: bytes) -> dict:
                 pieces.append(part["text"])
     if len(pieces) != 1 or not isinstance(pieces[0], str):
         raise ValueError()
-    return json.loads(pieces[0])
+    return json.loads(pieces[0], object_pairs_hook=_unique_fields)
 
 
 def _string(value: str, maximum: int) -> str:
@@ -154,7 +161,8 @@ _LITERAL = re.compile(
 def _ground_numbers(draft: dict, source: str) -> None:
     """A number present in the text is necessary but not proof of correct attribution."""
     seen = set()
-    for match in _LITERAL.finditer(source):
+    # A deadline is not evidence for an hourly rate, a cap or a quantity.
+    for match in _LITERAL.finditer(_CALENDAR_LITERAL.sub(" ", source)):
         raw, scale = match.groups()
         if len(raw) > 20:
             continue
@@ -192,6 +200,9 @@ def _check(draft: dict, pairs: list[list[str]], schema: dict, text: str) -> dict
     if not isinstance(warnings, list) or len(warnings) > 100:
         raise ValueError()
     warnings[:] = [_string(w, 600) for w in warnings]
+    if draft["due"] and not _date_in_source(datetime.date.fromisoformat(draft["due"]), text):
+        draft["due"] = ""
+        warnings.insert(0, "Дата сдачи не найдена в исходном тексте. Уточните срок заказа.")
     parents = {a for a, _ in pairs}
     valid_pairs = {(a, b) for a, b in pairs}
     for row in rows:
@@ -440,11 +451,19 @@ def _check_company(result, evidence, links, hint):
 
 
 _MONTHS = (
-    "jan(?:uary)?|янв(?:аря|арь)?", "feb(?:ruary)?|фев(?:раля|раль)?",
-    "mar(?:ch)?|мар(?:та|т)?", "apr(?:il)?|апр(?:еля|ель)?", "may|мая|май",
-    "jun(?:e)?|июн[яь]?", "jul(?:y)?|июл[яь]?", "aug(?:ust)?|авг(?:уста|уст)?",
-    "sep(?:t(?:ember)?)?|сен(?:тября|тябрь)?", "oct(?:ober)?|окт(?:ября|ябрь)?",
-    "nov(?:ember)?|ноя(?:бря|брь)?", "dec(?:ember)?|дек(?:абря|абрь)?",
+    "jan(?:uary)?|янв(?:аря|арь)?|yanvar", "feb(?:ruary)?|фев(?:раля|раль)?|fevral",
+    "mar(?:ch)?|мар(?:та|т)?|mart", "apr(?:il)?|апр(?:еля|ель)?|aprel", "may|мая|май",
+    "jun(?:e)?|июн[яь]?|iyun", "jul(?:y)?|июл[яь]?|iyul", "aug(?:ust)?|авг(?:уста|уст)?|avgust",
+    "sep(?:t(?:ember)?)?|сен(?:тября|тябрь)?|sentabr|sentyabr", "oct(?:ober)?|окт(?:ября|ябрь)?|oktabr|oktyabr",
+    "nov(?:ember)?|ноя(?:бря|брь)?|noyabr", "dec(?:ember)?|дек(?:абря|абрь)?|dekabr",
+)
+_MONTH_NAME = "(?:" + "|".join(_MONTHS) + ")"
+_CALENDAR_LITERAL = re.compile(
+    r"(?<!\d)(?:\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}"
+    r"|\d{1,2}:\d{2}(?::\d{2})?"
+    rf"|\d{{1,2}}[\s-]+{_MONTH_NAME}\.?,?\s+\d{{4}}"
+    rf"|{_MONTH_NAME}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}}"
+    rf"|\d{{4}}[- ]yil\s+\d{{1,2}}[- ]{_MONTH_NAME})(?!\d)", re.I
 )
 
 
@@ -454,7 +473,8 @@ def _date_in_source(value, text):
     month = "(?:" + _MONTHS[value.month - 1] + ")"
     sep = r"[./-]"
     formats = [f"{year}{sep}{m}{sep}{d}", f"{d}{sep}{m}{sep}{year}",
-               rf"{d}\s+{month}\.?[,]?\s+{year}", rf"{month}\.?\s+{d}(?:st|nd|rd|th)?[,]?\s+{year}"]
+               rf"{d}[\s-]+{month}\.?[,]?\s+{year}", rf"{month}\.?\s+{d}(?:st|nd|rd|th)?[,]?\s+{year}",
+               rf"{year}[- ]yil\s+{d}[- ]{month}(?!\w)"]
     # A numeric US date may be ambiguous. Require manual review for the US
     # ordering when day and month can be interchanged without an obvious error.
     if value.day > 12:

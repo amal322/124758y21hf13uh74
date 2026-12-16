@@ -127,6 +127,9 @@ function simIssue15(v){
  if(!Array.isArray(v.week)||!v.week.length||!v.week.every(n=>Number.isInteger(n)&&n>=0&&n<7)||new Set(v.week).size!==v.week.length)return 'Выберите рабочие дни.';
  if(v.deadline!==undefined&&v.deadline!==''&&!simDate15(v.deadline))return 'Проверьте дедлайн.';
  for(const [k,[label,min,max,int]] of Object.entries({...simKeys15,...simExtras17})){
+  // An omitted site rate leaves the money estimate unavailable. It must
+  // not suppress the non-financial capacity and deadline forecast.
+  if(k==='site'&&v.site===null)continue;
   if(k in simExtras17&&v[k]===undefined)continue;
   if(!Number.isFinite(v[k])||v[k]<min||v[k]>max||int&&!Number.isInteger(v[k]))return label+' — '+(int?'целое число ':'')+'от '+number(min)+' до '+number(max)+'.'
  }
@@ -158,23 +161,27 @@ function simCalc15(due,demand,v,pending=null,periods=null){
  const remaining=need-held<1e-8?0:need-held,first=pending?simDay15(pending.date,1):'';
  const date=first>v.date?first:v.date;
  const cap=periods?periods.reduce((n,x)=>n+x.cap,0):v.devices*v.per*v.shifts,dayRate=Math.min(cap,v.goal||cap);
- const complete=Math.floor(remaining/dayRate+1e-9);
+ // Do not count or charge for a shift that cannot deploy a single device.
+ if(periods)periods=periods.filter(x=>x.rate>0);
+ if(remaining&&!dayRate)return {error:'Для запуска нужны дополнительные операторы. Прогноз условный.'};
+ const perDay=periods?.length||v.shifts;
+ const complete=remaining?Math.floor(remaining/dayRate+1e-9):0;
  let tail=remaining-complete*dayRate,countLast=0;
- while(tail>1e-8&&countLast<v.shifts){tail-=periods?.[countLast]?.rate??dayRate/v.shifts;countLast++}
- const repeat=complete*v.shifts+countLast;
- const shifts=repeat+(pending?.count||Number(!!pending)),days=Math.ceil(repeat/v.shifts)+Number(!!pending);
- const finish=repeat?simFinish15(date,v.week,Math.ceil(repeat/v.shifts)):pending?.date||'';
+ while(tail>1e-8&&countLast<perDay){tail-=periods?.[countLast]?.rate??dayRate/v.shifts;countLast++}
+ const repeat=complete*perDay+countLast;
+ const shifts=repeat+(pending?.count||Number(!!pending)),days=Math.ceil(repeat/perDay)+Number(!!pending);
+ const finish=repeat?simFinish15(date,v.week,Math.ceil(repeat/perDay)):pending?.date||'';
  const slots=due?simDays15(date,due,v.week):0;
  const onTime=pending&&pending.date<=due;
  const available=due?slots+Number(!!onTime):null;
  const must=slots?remaining/slots:null;
  const totalHours=demand.collected+remaining+(pending?.hours||0),netHours=demand.accepted+need*y;
  const payroll=periods?periods.reduce((n,x,i)=>n+x.pay*(complete+Number(i<countLast)),0):v.paid*v.crew*v.wage*repeat;
- const site=simRound15(remaining*v.site+(pending?.site||0)),pay=simRound15(payroll+(pending?.labor||0)),
+ const site=v.site==null&&remaining?null:simRound15(remaining*v.site+(pending?.site||0)),pay=simRound15(payroll+(pending?.labor||0)),
   travel=simRound15(v.km*v.kmRate*repeat+(pending?.travel||0)),fixed=simRound15(v.fixed*repeat);
- const total=simRound15(site+pay+travel+fixed+v.spent);
+ const total=site==null?null:simRound15(site+pay+travel+fixed+v.spent);
  return {shifts,days,finish,available,must,need,remaining,date,cap,dayRate,totalHours,netHours,total,site,pay,travel,fixed,spent:v.spent,
-  costPer:netHours?total/netHours:null,slack:available===null?null:available-days,
+  costPer:netHours&&total!=null?total/netHours:null,slack:available===null?null:available-days,
   deficit:available===null?null:Math.max(0,need-(onTime?held:0)-slots*dayRate)}
 }
 function simBuild15(o,run){
@@ -194,7 +201,10 @@ function simBuild15(o,run){
  const companion=capacityRuns16().find(t=>t.orderId===o.id&&t.date===run.date&&t.id!==run.id&&
   (t.cfg?.shift18||1)!==(cfg.shift18||1));
  const frozen=companion&&run.date>=day()&&companion.jobs.some(j=>!opDone15(j))?[companion]:[];
- const started=[...(underway||frozen.length&&(persisted||run.approved16)&&open.length?[run]:[]),...frozen];
+ // The same bookings must be deducted from either side of a two-shift day,
+ // including when one shift is already closed and the other is still planned.
+ const pairedBooking=companion&&run.date>=day()&&(persisted||run.approved16)&&open.length;
+ const started=[...(underway||pairedBooking?[run]:[]),...frozen];
  const pending=started.length?{date:run.date,count:started.length,runs:started}:null;
  if(pending){
   for(const item of started){

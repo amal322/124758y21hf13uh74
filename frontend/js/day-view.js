@@ -11,7 +11,7 @@ function opSide15(){
 function opPickSim15(){
  const plans=planRows11().filter(x=>x.stage!=='done');
  return header('Симулятор',plans.length)+'<div class="bodyScroll opChoice15"><h2>Сравнить сценарии</h2><p>Выберите заказ для прогноза объёма, срока и стоимости. Расчёты не меняют его план.</p>'+
- plans.map(({o,t})=>btn('op15SimOrder',o.id,ico('package',16)+'<span class="clip">'+esc(o.name)+'</span><span class="spacer"></span>'+hr7(t.remaining)+' в остатке'+ico('chevron-right',14),'opChoiceRow15')).join('')+
+ plans.map(({o,t})=>btn('op15SimOrder',o.id,ico('package',16)+'<span class="clip" translate="no">'+esc(o.name)+'</span><span class="spacer"></span>'+hr7(t.remaining)+' в остатке'+ico('chevron-right',14),'opChoiceRow15')).join('')+
  btn('op15DemoSim','',ico('calculator',16)+'Пример смены<span class="spacer"></span>218 ч'+ico('chevron-right',14),'opChoiceRow15')+'</div>'
 }
 function opDemoPage15(){return withDemo15((o,r)=>opPage15(o,r))}
@@ -37,7 +37,7 @@ function opHead15(o,r,mode,saved,demo){
   (saved?btn('op15Tab','live',ico('send',14)+(r.live&&liveScopes15.has(r.id)?'В эфире':'Telegram'),'btn '+(r.live?'opGreen15':'')):
     (mode==='night'?'':flowButtons16(o,r,mode))));
  const nav=opTabs15.filter(([k])=>!demo||k!=='project').map(([k,name,icon])=>btn('op15Tab',k,ico(icon,14)+name,'opTab15',name,'aria-pressed="'+(mode===k)+'"')).join('');
- return '<div class="opHead15">'+ib('pl11Home','','chevron-left','Все планы','',15)+'<b class="clip">'+esc(o.name)+'</b>'+
+ return '<div class="opHead15">'+ib('pl11Home','','chevron-left','Все планы','',15)+'<b class="clip" translate="no">'+esc(o.name)+'</b>'+
   '<span class="opTag15'+(demo?' sample':'')+'">'+(demo?'Демо':saved?(r.jobs.every(opDone15)?'Завершена':'Запущена'):r.approved16?'Подтверждён':'Черновик')+'</span><span class="spacer"></span>'+dateSel+options+'</div>'+
   '<div class="opBar15">'+nav+'<div class="spacer"></div>'+btn('op15Tab','scenario',ico('calculator',14)+'Симулятор','opTab15','Открыть симулятор заказа')+'</div>'
 }
@@ -74,7 +74,7 @@ function opNotices15(o,r){
 function opProject15(o,r){
  const rows=opRuns15().filter(t=>t.orderId===o.id).sort((a,b)=>a.date.localeCompare(b.date)||shiftNo18(a)-shiftNo18(b));
  const row=(t,c,v)=>btn('op15SavedDate',t.date+'|'+shiftNo18(t),'<b>'+dt(t.date)+' · '+shiftLabel18(t)+'</b><span>'+hr7(c.hours)+'</span><span>'+hr7(v.hours)+'</span><span>'+opMoney15(c.total)+'</span><span>'+opMoney15(v.total)+'</span>'+ico('chevron-right',13),'opLine15');
- return '<div class="planning9 opReview15"><div class="planningInner9"><h2>'+esc(o.name)+'</h2>'+orderMeta9(o,true)+regOwner9(o)+
+ return '<div class="planning9 opReview15"><div class="planningInner9"><h2 translate="no">'+esc(o.name)+'</h2>'+orderMeta9(o,true)+regOwner9(o)+
  (rows.length?'<section class="opArchive15"><h3>Смены заказа</h3><div class="opLine15 dim"><span>Дата</span><span>План</span><span>Факт</span><span>Бюджет</span><span>По факту</span></div>'+
  rows.map(t=>row(t,cost15(t),cost15(t,true))).join('')+'<p>Расходы по факту оцениваются по отметкам завершённых и сорванных выездов. Километраж расчётный.</p></section>':'')+
  orderLifecycle8(o,orderPlan7(o))+'</div></div>'
@@ -110,7 +110,7 @@ function opLive15(o,r){
  const allowed=r.date===day()&&telegramReady15()&&staff.length===ready&&!payload.blocked.length&&r.jobs.some(j=>!opDone15(j));
  return '<div class="opForm15"><div class="opRow15">'+ico('send',19)+'<h2>Telegram</h2><span class="spacer"></span><span class="'+(on?'opGreen15':'opMuted15')+'">'+
   (on?'Автообновление включено':r.live?'Подтвердите возобновление':'Отправка выключена')+'</span></div>'+
- '<p>Старший подтверждает выезд, прибытие, настройку с фото и начало записи. При нехватке работников он сообщает число свободных устройств. Участники выезда отмечают свой маршрут отдельно.</p>'+
+ '<p>Каждый оператор отмечает выезд и прибытие'+(r.setup25?', затем начало и конец своей настройки':'')+'. Старший отправляет фото, отмечает старт и завершение записи. При нехватке работников он сообщает число свободных устройств.</p>'+
  '<h3>Получатели · '+ready+' из '+staff.length+'</h3>'+staff.map(k=>'<div class="opPair15">'+ico('user-round',15)+esc(db.people.find(p=>p.id===k)?.name||'Оператор удалён')+'<span class="spacer"></span>'+
  (telegramReady15(k)?'<span class="opGreen15">Привязан</span>':'<span class="opAmber15">Нет привязки</span>')+'</div>').join('')+
  '<div class="opRow15">'+btn('op15Connect','telegram',ico('plug',14)+'Настройки Telegram','txt link')+'</div>'+
@@ -152,19 +152,31 @@ function opInspector15(o,r,j,saved,demo){
  const at=opClock15;
  const phase=opStates15[j.state];
  const lead=j.crew[0],person=j.crew.find(p=>p.personId===f.opPerson)||lead;
- const next=({planned:'depart',enroute:'arrive',arrived:'photo',ready:'start',recording:'done'})[opPhase15(r,j,person.personId)];
+ const next=opNext25(r,j,person.personId);
  const alt=person!==lead;
  const rehearsal=demo||isTraining16();
- const clock=rehearsal?({depart:person.depart,arrive:person.arrive,photo:j.start,start:j.start,done:j.end})[next]:opMinute15();
+ const planned=({depart:person.depart,arrive:person.arrive,setupStart:j.start-j.setup,setupEnd:j.start,photo:j.start,start:j.start,done:j.end})[next];
+ const clock=rehearsal?Math.max(planned??j.start,...events.filter(e=>e.personId===person.personId||next==='start').map(e=>e.minute)):opMinute15();
  const task=opPayload15(o,r).tasks.find(t=>t.id===j.id&&t.personId===person.personId);
  const options=j.crew.map((p,i)=>[p.personId,p.name+(i?' · помощник':' · старший')]);
+ const setupRow=p=>{
+  if(!r.setup25)return '';
+  const stamp=type=>events.find(e=>e.personId===p.personId&&e.type===type)?.minute;
+  const begin=stamp('setupStart'),end=stamp('setupEnd');
+  const closed=opDone15(j)||j.state==='recording';
+  if(begin===undefined)return closed&&stamp('arrive')!==undefined?'<small class="opAmber15">Нет отметок настройки</small>':'';
+  const text=end!==undefined?at(begin)+'–'+at(end)+' · '+(end-begin)+' мин':at(begin)+(closed?' · нет завершения':' · в работе');
+  return '<small class="'+(end!==undefined?'opGreen15':closed?'opAmber15':'')+'">Настройка · '+text+'</small>'
+ };
+ const unconfirmed=r.setup25&&next==='start'?j.crew.slice(1).filter(p=>opSetup25(r,j,p.personId)!==2):[];
  const form='<div class="opProof15" id="opControl15"><h4>Отметить за оператора</h4>'+
   (j.crew.length>1?sel('opWorker15',options,person.personId,undefined,'aria-label="Оператор"'):'')+
   '<div class="opRow15"><span>Время</span><input type="time" id="opClock15" value="'+at(clock??j.start)+'" aria-label="Время события"></div>'+
-  (alt&&!['depart','arrive'].includes(next)?'<p>Следующие этапы отмечает старший.</p>':
+  (alt&&!next?'<p>Следующие этапы отмечает старший.</p>':
    (next==='done'?field('Собрано, ч',inp('opHours15',j.hours,'','type="number" min="0" step="0.01" max="'+j.hours+'"')):'')+
    (next==='photo'&&!rehearsal?'<input type="file" accept="image/jpeg,image/png,image/webp" id="opPhoto15" aria-label="Фотография площадки">':'')+
-   (next?btn('op15Mark',next,ico(next==='photo'?'camera':next==='start'?'play':'check',14)+({depart:'Выехал',arrive:'На месте',photo:rehearsal?'Подтвердить фото · демо':'Подтвердить фото',start:'Старт записи',done:'Завершить запись'})[next],'btn violet'):'')+
+   (unconfirmed.length?'<p class="opAmber15">Настройку ещё не подтвердили — '+esc(unconfirmed.map(p=>p.name).join(', '))+'. После старта записи эти отметки ввести уже нельзя.</p>':'')+
+   (next?btn('op15Mark',next,ico(next==='photo'?'camera':next==='start'?'play':'check',14)+({depart:'Выехал',arrive:'На месте',setupStart:'Начать настройку',setupEnd:'Завершить настройку',photo:rehearsal?'Подтвердить фото · демо':'Подтвердить фото',start:'Старт записи',done:'Завершить запись'})[next],'btn violet'):'')+
    (!alt&&j.state!=='recording'?'<details class="opIssue15"><summary>'+ico('triangle-alert',14)+'Проблема на площадке</summary>'+
     field('Свободных устройств',inp('opFree15',j.devices,'','type="number" min="1" max="'+j.devices+'" step="1"'))+
     field('Что случилось',inp('opNote15','','Причина, по желанию','maxlength="300"'))+
@@ -175,10 +187,10 @@ function opInspector15(o,r,j,saved,demo){
   pair('Устройства',j.devices+(j.originalDevices?' из '+j.originalDevices:''))+
   pair('Сбор',hr7(j.hours)+' · '+opMoney15(Math.round(j.rate*j.hours*100)/100))+
   pair('Площадка',esc(roomSizes13[j.roomSize]||'Не указано'))+
-  pair('Работники',esc(j.workers??'Уточнить'))+pair('Режим',esc(modeDefs11[j.mode][0]))+
+  pair('Работники',esc(j.workers??'Уточнить'))+pair('Класс партнёра',esc(partnerJob28(j)))+
   pair('Настройка',at(j.start-j.setup)+'–'+at(j.start)+' · '+j.setup+' мин')+
   pair('Запись',at(j.start)+'–'+at(j.end))+
-  '<h4>Маршрут</h4>'+j.crew.map((p,i)=>'<div class="opStop15"><b>'+esc(p.name)+(i?'':' · старший')+'</b><small>'+at(p.depart)+' · '+esc(p.from)+'</small><small>'+at(p.arrive)+' · '+esc(j.name)+' · такси '+(p.arrive-p.depart)+' мин · '+(p.unknown?'оценка':number(p.km)+' км')+'</small><small>'+at(p.projectedFree??p.free)+' · свободен</small></div>').join('')+
+  '<h4>Маршрут</h4>'+j.crew.map((p,i)=>'<div class="opStop15"><b>'+esc(p.name)+(i?'':' · старший')+'</b><small>'+at(p.depart)+' · '+esc(p.from)+'</small><small>'+at(p.arrive)+' · '+esc(j.name)+' · такси '+(p.arrive-p.depart)+' мин · '+(p.unknown?'оценка':number(p.km)+' км')+'</small><small>'+at(p.projectedFree??p.free)+' · свободен</small>'+setupRow(p)+'</div>').join('')+
   (!demo&&site?.exact?'<a class="opGeo15" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat='+site.lat+'&mlon='+site.lng+'#map=18/'+site.lat+'/'+site.lng+'">'+ico('map-pin',13)+esc(site.address||'Координаты площадки')+ico('arrow-up-right',13)+'</a>':'')+
   (!demo&&site?.phone?'<p>'+esc([site.contact,site.phone].filter(Boolean).join(' · '))+'</p>':'')+
   (errors.length?'<div class="opBlock15">'+errors.map(esc).join('<br>')+'</div>':'')+
@@ -187,7 +199,7 @@ function opInspector15(o,r,j,saved,demo){
   '<h4>Журнал</h4>'+events.map(e=>'<div class="opEvent15"><span>'+at(e.minute)+'</span><div>'+esc(opLabels15[e.type])+
    (e.type==='done'?' · '+hr7(e.hours):e.type==='issue'?' · перенос '+(e.moved||0)+' из '+e.free+' устр.':'')+
    (e.photo&&!rehearsal?btn('op15Photo',e.id,'Смотреть фото','txt link'):'')+'<small>'+esc(j.crew.find(c=>c.personId===e.personId)?.name)+' · '+(demo?'Демо':e.source==='telegram'?'Telegram':'Вручную')+'</small>'+
-   (e.note?'<p>'+esc(e.note)+'</p>':'')+(e.reason?'<p>'+esc(e.reason)+'</p>':'')+'</div></div>').join('')+
+   (e.note?'<p translate="no">'+esc(e.note)+'</p>':'')+(e.reason?'<p>'+esc(e.reason)+'</p>':'')+'</div></div>').join('')+
   (!events.length?'<p>Отметок пока нет.</p>':'')+'<div id="opPhotoViewer15"></div>'+
   '<h4>Резерв · '+j.reserves.length+' из '+dispatchQuota15(j.status,r.cfg)+'</h4>'+
   j.reserves.map(v=>pair(esc(v.name),v.devices+' устр. · '+hr7(v.hours))).join('')+
@@ -213,6 +225,15 @@ function opSimulate15(o,r,site='example0'){
  }
  apply(pid,'issue',Math.max(bakery.crew[0].arrive,...r.events.filter(e=>e.jobId===bakery.id).map(e=>e.minute)));
  const updated=r.jobs.find(j=>j.id===bakery.id);
+ if(r.setup25){
+  const last=()=>Math.max(...r.events.filter(e=>e.jobId===updated.id).map(e=>e.minute));
+  for(const p of updated.crew)if(opNext25(r,updated,p.personId)==='setupStart')apply(p.personId,'setupStart',Math.max(updated.start-updated.setup,last()));
+  const end=Math.max(updated.start,last());
+  for(const p of [...updated.crew].reverse())if(opNext25(r,updated,p.personId)==='setupEnd'){
+   const quicker=p===updated.crew[1]&&end-last()>=5;
+   apply(p.personId,'setupEnd',quicker?end-4:end)
+  }
+ }
  if(updated.state==='arrived')apply(pid,'photo',Math.max(updated.start,r.events.at(-1).minute));
  if(updated.state==='ready')apply(pid,'start',Math.max(updated.start,r.events.at(-1).minute))
 }

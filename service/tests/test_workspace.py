@@ -45,6 +45,18 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(error.exception.status, status)
         self.assertTrue(error.exception.message)
 
+    def test_extensions_cannot_corrupt_older_revisions(self):
+        data = snapshot()
+        self.store.put("live", 0, data)
+        for bad in ({"tasks25": []}, {"ai24": None}, {"finance25": {}},
+                    {"finance25": [{"id": "doc", "kind": "expense", "payments": [None]}]},
+                    {"ai24": {"tasks": [{"id": "x"}], "threads": [], "seen": []},
+                     "tasks25": {"rows": [{"id": "x"}], "next": 2, "me": "", "columns": []}}):
+            change = snapshot()
+            change["db"].update(bad)
+            self.rejects(400, self.store.put, "live", 1, change)
+        self.assertEqual(self.store.get("live")["data"], data)
+
     def test_independent_scopes_persistence_and_order(self):
         for scope in ("training", "live"):
             self.assertEqual(self.store.get(scope), {"revision": 0, "updatedAt": 0, "data": None})

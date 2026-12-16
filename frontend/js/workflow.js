@@ -206,7 +206,7 @@ function launchShift16(ctx){
  return flowPersist16(()=>{
   if(first){raw.plan={...clone(o.plan),launchedAt:new Date(at).toISOString()};raw.stage='active'}
   if(!validLife8(raw))throw Error('Проверьте исходные данные заказа.');
-  const run={...clone(r),approved16:false,launchedAt16:at,earlier15:(p.history||[]).filter(h=>h.jobs.every(j=>raw.plan.lines[j.line]))};
+  const run={...clone(r),approved16:false,launchedAt16:at,setup25:true,earlier15:(p.history||[]).filter(h=>h.jobs.every(j=>raw.plan.lines[j.line]))};
   run.baseline=clone(run.jobs);run.createdAt=run.approvedAt16;
   db.proposals16=proposals16().filter(v=>v!==p&&!(first&&v.orderId===raw.id&&(v.date<raw.plan.start||v.date>raw.plan.end)));
   opStore15(run);
@@ -250,7 +250,7 @@ function flowStrip16(o,r,saved){
 }
 function flowProject16(o,r){
  const raw=orderById7(o.id),p=orderPlan7(raw);
- return '<div class="planning9 opReview15"><div class="planningInner9"><h2>'+esc(raw.name)+'</h2>'+orderMeta9(raw,true)+regOwner9(raw)+
+ return '<div class="planning9 opReview15"><div class="planningInner9"><h2 translate="no">'+esc(raw.name)+'</h2>'+orderMeta9(raw,true)+regOwner9(raw)+
  '<p class="opMuted15">Сбор с '+dt(r.date)+' по '+dt(o.plan.end)+' · '+planRate9(r.date,o.plan.end,p.hours)+'</p>'+
  feasPanel15(raw,p)+planningRows9(p)+planWork12(raw,p)+'</div></div>'
 }

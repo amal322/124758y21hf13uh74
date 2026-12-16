@@ -1,0 +1,204 @@
+/* Home / Tasks. Density follows the surrounding application shell. */
+:is(#tasks25,#signals28){--mute:#a0a0a7;--edge:#29292b;display:flex;flex-direction:column;min-width:0;height:100%;min-height:0;container-type:inline-size;background:#131313;color:#e6e6e9;font-size:var(--type-body);line-height:1.4}
+:is(#tasks25,#signals28) button,#tkDialog25 button{font:inherit;color:inherit;text-align:left}
+:is(#tasks25,#signals28) button:hover,#tkDialog25 button:hover{background:#262629;color:#fff}
+:is(#tasks25,#signals28) button[aria-pressed=true],:is(#tasks25,#signals28) .tkCircle25.on{background:#2a2a2d;color:#f4f4f5;border-color:#323235}
+:is(#tasks25,#signals28) small,#tkDialog25 small{color:var(--mute);font-size:var(--type-caption);font-weight:var(--weight-normal)}
+:is(#tasks25,#signals28) .ib{width:25px;height:25px;color:var(--mute);border-radius:6px}
+:is(#tasks25,#signals28) .spacer,#tkDialog25 .spacer{display:block;flex:1}
+.tkTop25,.tkViews25,.tkRow25,.tkStrip25,.tkSearch25,.tkDialogHead25,.tkFooter25,.tkTimeNav25{display:flex;align-items:center;gap:7px}
+.tkTop25{min-height:48px;border-bottom:1px solid var(--edge);padding:7px 16px 7px 20px;gap:14px}
+.tkTop25 h1{font:inherit;font-size:var(--type-heading);font-weight:var(--weight-strong);margin:0;letter-spacing:-.015em}
+.tkStrip25,.tkViews25{gap:5px;max-width:100%}
+.tkStrip25 button,.tkViews25 button,.tkNew25,.tkSoft25,.tkAdd25,.tkCircle25{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border-radius:16px;white-space:nowrap}
+.tkStrip25,.tkViews25,.tkSoft25,.tkAdd25,:is(#tasks25,#signals28) .tkCircle25{color:var(--mute)}
+.tkStrip25 button,.tkCircle25{background:#1e1e1f;border:1px solid var(--edge)}
+.tkStrip25.plain button{background:transparent;border-color:transparent;border-radius:7px}
+:is(#tasks25,#signals28) .tkCircle25{width:auto;height:30px;min-width:30px;border-radius:16px;padding:0 7px}
+:is(#tasks25,#signals28) .tkNew25{padding-inline:8px;color:#d2d2d8;border-radius:7px}
+.tkSoft25,.tkViews25 button{border-radius:7px;background:transparent}
+:is(#tasks25,#signals28) .tkViews25 button,:is(#tasks25,#signals28) .tkSoft25{font-size:var(--type-caption)}
+.tkTools25{display:grid;gap:9px;padding:12px 14px 11px;min-width:0;overflow:auto;flex:none;max-height:45%}
+.tkRow25{flex-wrap:wrap;min-width:0}
+.tkSearch25,.tkRow25 select{height:29px;background:#181819;border:1px solid #303032;padding:0 9px;color:#afafb6;border-radius:7px;font-size:var(--type-caption)}
+.tkSearch25{width:clamp(135px,19cqw,230px)}
+.tkSearch25:focus-within{border-color:#767ab6}
+.tkRow25 select{width:auto;max-width:min(215px,100%);text-overflow:ellipsis}
+.tkSearch25 input,.tkSearch25 input:focus{width:100%;height:100%;min-width:0;padding:0;background:transparent;color:#dddde2;outline:0;border:0;box-shadow:none;font:inherit}
+.tkBody25{min-height:0;flex:1;overflow:auto;padding:0 12px 16px}
+.tkEmpty25{margin:auto;min-height:100%;color:#b2b2bb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tkEmpty25 strong{font-weight:var(--weight-medium);color:#e1e1e4;font-size:var(--type-subheading)}
+.tkEmpty25 .tkSoft25{background:#232326}
+.tkGroupHead25,.tkGroupHead25>button:first-child,.tkGroupHead25>span:first-child,.tkLine25,.tkAssignee25,.tkReview25,.tkCardTop25,.tkCardBottom25{display:flex;align-items:center;min-width:0;gap:8px}
+.tkGroupHead25{background:#1b1b1c;min-height:36px;border-radius:6px;color:#dcdce0;padding:0 10px 0 6px;gap:2px}
+.tkGroupHead25 b{font-weight:var(--weight-strong)}
+.tkGroupHead25>button:first-child{padding:6px;border-radius:6px}
+.tkGroupHead25>button:first-child>svg{color:#818188}
+.tkStatus25,.tkPri25,.tkBot25{display:inline-grid;place-items:center;flex:none}
+.tkStatus25{color:var(--tone);width:15px}
+.tkStatus25 i{display:block;width:13px;height:13px;border-radius:50%;border:1.65px solid currentColor;padding:1px}
+.tkS25-new i{border-style:dashed}
+.tkS25-work i{background:linear-gradient(90deg,currentColor 50%,transparent 50%) content-box}
+.tkS25-review i{background:currentColor content-box}
+.tkPri25{width:16px;color:#9999a0}
+.tkP25-urgent,.tkRed25{color:#f38b8c}
+.tkP25-high{color:#deb470}
+.tkP25-low{color:#8facde}
+.tkGroup25+.tkGroup25{margin-top:5px}
+.tkLine25{width:100%;padding:0 11px 0 26px;gap:11px;min-height:44px;border-radius:4px}
+.tkLine25+.tkLine25{border-top:1px solid #202022}
+.tkLine25 .tkTitle25,.tkId25,.tkOrder25,.tkAssignee25>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkLine25 .tkTitle25{flex:1;min-width:0}
+.complete .tkTitle25{color:var(--mute);text-decoration:line-through;text-decoration-color:#72727b}
+.tkId25,.tkOrder25,.tkAssignee25,.tkBody25 time,.tkReview25,.tkCardTop25,.tkQuiet25{font-size:var(--type-caption);color:var(--mute)}
+.tkBody25 time{flex:none;min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.tkBody25 time.tkRed25{color:#ef8585}
+.tkId25{flex:0 0 84px;font-variant-numeric:tabular-nums}
+.tkLine25 .tkOrder25{max-width:17%;padding:1px 6px;border:1px solid var(--edge);border-radius:5px}
+.tkLine25 .tkAssignee25{width:165px}
+.tkBot25{width:22px;height:22px;background:#2d2d32;border-radius:50%}
+.tkAssignee25{gap:6px;color:#c6c6ca}
+#tasks25 .tkAssignee25 small{color:#b9b8f9;background:#2a293a;border-radius:4px;font-size:var(--type-micro);padding:0 4px}
+.tkBoard25{display:flex;gap:10px}
+.tkBoard25 .tkGroup25{display:flex;flex-direction:column;flex:1 0 240px;min-width:0;background:#171718;margin:0;border-radius:9px;padding:5px}
+.tkBoard25 .tkGroupHead25{padding:0 5px 0 9px;background:transparent}
+.tkBoard25 .tkGroupBody25{overflow:auto;padding:4px;min-height:0}
+.tkBoard25 .tkOver25{box-shadow:inset 0 0 0 1px #767ab6;background:#1c1d28}
+.tkCard25{display:flex;flex-direction:column;align-items:stretch;gap:7px;background:#202021;border-radius:8px;border:1px solid #313133;padding:11px;width:100%;margin-bottom:7px;cursor:grab}
+.tkCard25:active{cursor:grabbing}
+.tkCard25:hover{border-color:#414145}
+.tkCard25 .tkTitle25{font-weight:var(--weight-medium);overflow-wrap:anywhere}
+.tkCardBottom25{margin-top:6px;gap:4px}
+.tkReview25{border-top:1px solid #303033;padding-top:9px;margin-top:3px}
+.tkAdd25{width:100%;padding:7px;border-radius:6px}
+.tkCalendar25{border-top:1px solid var(--edge)}
+.tkTimeNav25,.tkQuiet25{padding:9px 6px;color:var(--mute);font-size:var(--type-caption)}
+.tkTimeNav25{position:sticky;left:0;width:max-content}
+.tkTime25{min-width:900px}
+.tkTimeHead25,.tkTimeRow25{display:grid;grid-template-columns:220px minmax(0,1fr);width:100%;align-items:center;border-bottom:1px solid var(--edge)}
+.tkTimeHead25{grid-template-columns:220px repeat(14,minmax(0,1fr));min-height:36px;color:#aaaab2;background:#1d1d1e;font-size:var(--type-caption);border-radius:7px 7px 0 0}
+.tkTimeHead25>div{text-align:center}
+.tkTimeHead25 .today{color:#b4b6ff;font-weight:var(--weight-bold)}
+.tkTimeRow25>span:first-child,.tkTimeHead25>span{padding:0 9px;display:flex;gap:8px;align-items:center}
+.tkTimeTrack25{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:center;min-height:42px;background:linear-gradient(90deg,#7171e90d,#7171e90d) 23.076923% 0/calc(100% / 14) 100% no-repeat,linear-gradient(to right,#28282b 1px,transparent 1px) 0 0/calc(100% / 14) 100%}
+.tkTimeTrack25>span{padding:3px 8px;min-width:0;text-align:right;border-radius:5px;margin:0 2px;font-size:var(--type-micro);color:var(--tone);background:color-mix(in srgb,var(--tone) 21%,transparent);border-left:3px solid var(--tone)}
+.tkTimeRow25.late .tkTimeTrack25>span{--tone:#ed838b!important}
+#tkDialog25{--mute:#a4a4aa;width:min(565px,calc(100vw - 24px));padding:0;max-height:94dvh;border-radius:13px;border:1px solid #3b3b40;background:#19191b;box-shadow:0 18px 65px #0008;color:#e7e7e9;font-size:var(--type-body);line-height:1.45}
+#tkDialog25::backdrop{background:#0008}
+#tkDialog25 form{display:flex;flex-direction:column;max-height:89dvh}
+.tkDialogHead25,.tkFooter25{padding:12px 17px}
+.tkDialogHead25{border-bottom:1px solid #303034;font-size:var(--type-subheading)}
+.tkDialogHead25 b{font-weight:var(--weight-strong)}
+.tkFooter25{border-top:1px solid #303034}
+.tkFormBody25{padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.tkFields25{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tkFormBody25 .fld{display:flex;flex-direction:column;min-width:0;margin:0;gap:5px}
+.tkFormBody25 .fld>span{color:#bdbdc4;font-size:var(--type-caption)}
+.tkFormBody25 :is(input,textarea,select){width:100%;min-width:0;border:1px solid #353539;border-radius:7px;background:#202023;color:inherit;padding:7px 9px;font:inherit;height:auto;text-overflow:ellipsis}
+.tkFormBody25 textarea{resize:vertical;min-height:60px}
+.tkFormBody25 [name=title]{font-size:var(--type-subheading)}
+.tkFormBody25 :is(input,textarea,select):focus{outline:none;border-color:#8085da}
+#tkDialog25 [role=alert]{padding:9px 18px;color:#f49397}
+#tkDialog25 button{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 10px;border-radius:7px;color:#c7c7cd}
+#tkDialog25 button[type=submit]{background:#616ad6;color:#fff}
+#tkDialog25 button[type=submit]:hover{background:#737ce0}
+#tkDialog25 .tkRemove25{color:#f38a91}
+#tkDialog25 .tkRemove25:hover{background:#44292e}
+#tkDialog25 .tkReport25:not([hidden]){display:flex;flex-direction:column;gap:8px;background:#212125;border-radius:8px;padding:12px}
+#tkDialog25 .tkReport25 button{background:#303037}
+#tkDialog25 .tkReport25 button:hover{background:#3b3b47}
+.tkReport25 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@container (max-width:860px){.tkLine25 .tkOrder25{display:none}.tkLine25{padding-left:10px}.tkSearch25{flex:1;min-width:120px}.tkStrip25 button{padding-inline:7px}}
+@container (max-width:690px){.tkTop25{gap:6px;padding-inline:11px}.tkViews25 button{padding-inline:6px}.tkLine25 .tkAssignee25{width:22px}.tkLine25 .tkAssignee25>span:nth-child(2),.tkLine25 .tkAssignee25 small{display:none}.tkStrip25{overflow:auto;scrollbar-width:none}.tkTools25{padding:8px}.tkStrip25:not(.plain){width:100%}.tkLine25{gap:7px}}
+@container (max-width:510px){.tkTop25{flex-wrap:wrap}.tkViews25{order:3;flex-basis:100%}.tkId25,.tkLine25 .tkPri25{display:none}.tkBody25{padding-inline:6px}.tkLine25{padding-inline:5px}.tkStrip25.plain{max-width:100%}.tkRow25 select{max-width:100%}.tkRow25 .spacer{display:none}.tkBody25 time{min-width:48px}.tkLine25 .tkTitle25{white-space:normal;overflow-wrap:anywhere}.tkLine25{padding-block:6px}}
+@media(max-width:510px){.tkFields25{grid-template-columns:minmax(0,1fr)}.tkFooter25{padding:10px}.tkFormBody25{padding:13px}}
+
+/* Creation uses an uncluttered writing surface. Keep the existing editor and audit trail for saved tasks. */
+#tkDialog25 .tkLink28,.tkHasLink28{display:inline-flex;align-items:center;gap:5px;color:#a5aaf5;font-size:var(--type-caption)}
+#tkDialog25.tkCompose28{
+ --tkOuter28:#141416;--tkInner28:#1b1b1d;--tkLine28:#353539;--tkChip28:#2a2a2d;--tkHover28:#343438;
+ --tkText28:#ebebee;--tkSecondary28:#c7c7cc;--tkDim28:#a1a1a9;--tkPlaceholder28:#83838a;--tkWhite28:#fff;
+ width:min(920px,calc(100vw - 28px));max-width:none;max-height:94dvh;margin:auto;padding:0;
+ background:var(--tkOuter28);border:1px solid var(--tkLine28);border-radius:23px;overflow:auto;
+ color:var(--tkText28);box-shadow:0 24px 100px #0006,0 8px 28px #0003
+}
+:root[data-theme="light"] #tkDialog25.tkCompose28{
+ --tkOuter28:#f5f5f7;--tkInner28:#fff;--tkLine28:#dadbe0;--tkChip28:#f0f0f3;--tkHover28:#e5e6ec;
+ --tkText28:#1e2026;--tkSecondary28:#393b45;--tkDim28:#636673;--tkPlaceholder28:#767887
+}
+#tkDialog25.tkCompose28::backdrop{background:rgb(0 0 0 / 48%)}
+#tkDialog25.tkCompose28.tkTall28{width:min(1180px,calc(100vw - 28px))}
+#tkDialog25.tkCompose28 [hidden]{display:none!important}
+#tkDialog25.tkCompose28 form{max-height:none;padding:7px;font-size:var(--type-body);gap:7px}
+.tkToolbar28,.tkBar28,.tkProps28,.tkActions28,.tkSubmit28,.tkFace28{display:flex;align-items:center;gap:6px;min-width:0}
+.tkToolbar28{padding:3px 5px;gap:3px}
+#tkDialog25.tkCompose28 :is(button,.tkChip28,:where(#tkCaption25)){
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative;min-width:28px;
+ font:inherit;line-height:1.2;font-weight:var(--weight-medium);color:var(--tkDim28);background:transparent;border:none;
+ padding:6px 8px;border-radius:30px;min-height:30px;cursor:pointer;white-space:nowrap
+}
+#tkDialog25.tkCompose28 #tkCaption25{background:var(--tkChip28);color:var(--tkText28);cursor:default;padding-inline:11px}
+#tkDialog25.tkCompose28 :is(button,.tkChip28):is(:hover,[aria-expanded=true],.tkAttached28){
+ background:var(--tkHover28);color:var(--tkText28)
+}
+#tkDialog25.tkCompose28 :is(button,.tkChip28):focus-visible,#tkDialog25.tkCompose28 .tkChip28:focus-within{outline:2px solid #898ff5;outline-offset:1px}
+.tkChip28 select{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
+.tkFace28{pointer-events:none;gap:5px}
+.tkText28,#tkLabels28{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:128px}
+.tkToolbar28 .tkText28{max-width:185px}
+.tkEditor28{display:flex;flex-direction:column;min-width:0;border:1px solid var(--tkLine28);border-radius:17px;background:var(--tkInner28);padding:16px 14px 13px}
+#tkDialog25.tkCompose28 .tkEditor28>:is(input,textarea){
+ margin:0;width:100%;border:0;border-radius:0;box-shadow:none;padding:3px 6px;background:transparent;
+ color:var(--tkText28);outline:none;font:inherit;font-size:var(--type-subheading);line-height:1.45;height:auto
+}
+#tkDialog25.tkCompose28 .tkEditor28>:is(input,textarea)::placeholder{color:var(--tkPlaceholder28);opacity:1}
+#tkDialog25.tkCompose28 .tkEditor28>input{font-size:var(--type-title);font-weight:var(--weight-bold);letter-spacing:-.4px}
+#tkDialog25.tkCompose28 .tkEditor28>textarea{resize:none;min-height:95px;max-height:44dvh;field-sizing:content;margin:5px 0 9px}
+#tkDialog25.tkCompose28.tkTall28 .tkEditor28>textarea{min-height:54dvh;max-height:54dvh}
+.tkExtras28 .tkTray28{display:flex;gap:10px;flex-wrap:wrap;background:var(--tkOuter28);border:1px solid var(--tkLine28);border-radius:11px;padding:11px;margin-bottom:12px}
+.tkTray28 .fld{display:flex;flex:1 1 158px;flex-direction:column;gap:4px;min-width:0;margin:0;color:var(--tkDim28);font-size:var(--type-caption)}
+.tkTray28 .fld :is(input,select){
+ font:inherit;font-size:var(--type-body);padding:7px 8px;background:var(--tkInner28);border:1px solid var(--tkLine28);
+ border-radius:7px;width:100%;min-width:0;color:var(--tkText28);height:34px;text-overflow:ellipsis
+}
+#tkDialog25.tkCompose28 :is([role=alert],.tkHint25){display:block;font-size:var(--type-caption);padding:0 6px 12px}
+#tkDialog25.tkCompose28 .tkHint25{color:var(--tkDim28)}
+.tkBar28{flex-wrap:wrap;justify-content:space-between;gap:9px}
+.tkProps28{flex-wrap:wrap}
+#tkDialog25.tkCompose28 .tkProps28 .tkChip28{padding:4px 9px;min-height:29px;background:var(--tkChip28);color:var(--tkSecondary28)}
+#tkDialog25.tkCompose28 .tkProps28 .tkChip28:is(:hover,[aria-expanded=true]){background:var(--tkHover28);color:var(--tkText28)}
+.tkProps28 .tkFace28>.ico{color:var(--tkDim28)}
+.tkProps28 .tkChip28:first-child .ico{color:#9a88e8}
+.tkProps28 .tkChip28:has(select:disabled){cursor:default}
+.tkProps28 .tkChip28 select:disabled{cursor:default}
+.tkActions28{margin-left:auto;gap:9px}
+.tkSubmit28{position:relative;gap:0}
+#tkDialog25.tkCompose28 .tkSubmit28>button{
+ padding:6px 9px 6px 12px;border-radius:18px 0 0 18px;color:var(--tkWhite28);background:#606bd4;font-weight:var(--weight-strong)
+}
+#tkDialog25.tkCompose28 .tkSubmit28>button+button{padding:6px 9px 6px 7px;border-left:1px solid rgb(255 255 255 / 15%);border-radius:0 18px 18px 0}
+#tkDialog25.tkCompose28 .tkSubmit28>button:hover{background:#5361cc}
+#tkOptions28{
+ position:absolute;bottom:calc(100% + 6px);right:0;padding:4px;z-index:3;background:var(--tkInner28);
+ border:1px solid var(--tkLine28);box-shadow:0 6px 20px #0003;border-radius:12px;width:max-content;min-width:100%
+}
+#tkDialog25.tkCompose28 #tkOptions28 button{display:flex;width:100%;justify-content:flex-start;border-radius:8px;color:var(--tkText28);gap:8px;padding:9px}
+@media(max-width:850px){
+ .tkBar28 .tkProps28{flex-basis:100%}
+ #tkDialog25.tkCompose28 form{font-size:var(--type-caption)}
+}
+@media(max-width:580px){
+ #tkDialog25.tkCompose28,#tkDialog25.tkCompose28.tkTall28{width:calc(100vw - 14px);border-radius:18px}
+ #tkDialog25.tkCompose28 form{padding:5px;gap:4px}
+ .tkToolbar28{gap:1px;padding:2px}
+ #tkDialog25.tkCompose28 .tkToolbar28 :is(button,.tkChip28){padding-inline:5px}
+ .tkToolbar28 .tkText28,.tkText28,#tkLabels28{max-width:105px}
+ .tkEditor28{padding:10px 8px;border-radius:13px}
+ #tkDialog25.tkCompose28 .tkEditor28>input{font-size:var(--type-title)}
+ #tkDialog25.tkCompose28 .tkEditor28>textarea{min-height:88px}
+ .tkProps28{gap:5px}
+ .tkTray28 .fld :is(input,select){font-size:var(--type-subheading)}
+}
+@media(max-width:450px){
+ #tkDialog25.tkCompose28 .tkToolbar28 :is(.tkText28,#tkDeadline28){display:none}
+}

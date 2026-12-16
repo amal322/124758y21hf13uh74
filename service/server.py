@@ -17,18 +17,27 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
 if __package__:
-    from . import workspace_api
-    from .workspace import WorkspaceStore, WorkspaceError
+    from . import ai_team, workspace_api
+    from .workspace import WorkspaceStore, WorkspaceError, read_json_bytes
     from .gmail_source import Gmail, GmailError
     from .telegram_source import Telegram, TelegramError
 else:
+    import ai_team
     import workspace_api
-    from workspace import WorkspaceStore, WorkspaceError
+    from workspace import WorkspaceStore, WorkspaceError, read_json_bytes
     from gmail_source import Gmail, GmailError
     from telegram_source import Telegram, TelegramError
 
+if __package__:
+    from .money.api import Money, Forbidden
+    from .money.client import money_page
+else:
+    from money.api import Money, Forbidden
+    from money.client import money_page
+
 BASE = Path(__file__).resolve().parent
-PAGE = "EGOX-Operations-v17.html"
+PAGE = "EGOX-Operations-v29.html"
+SERVICE = "egox-operations-v29"
 MODEL_TASKS = {"order", "brief", "company", "risks", "contract", "dispatch"}
 API_HEADER = "orders-v2"
 PAGE_SIZE = 200
@@ -122,6 +131,14 @@ class Orders:
             raise OSError("Некорректная папка для кэша.")
         # Never change permissions on an existing directory chosen by the user.
         self.store = WorkspaceStore(directory / "operations.sqlite3")
+        self.money_only = False
+        self.money = None
+        self.money_error = ''
+        try:
+            self.money = Money(directory,self.store)
+            self.telegram.money_card = self.money.card
+        except (ValueError,OSError,sqlite3.Error):
+            self.money_error = "Закрытый модуль недоступен. Проверьте настройки доступа в MONEY.md."
         # An exported standalone HTML never activates this bridge on a static host.
         self.page = self.page.replace(b'<meta charset="UTF-8">', b'<meta charset="UTF-8"><meta name="egox-store" content="sqlite-v1">', 1)
         self.path = directory / "slack.sqlite3"
@@ -170,8 +187,10 @@ class Orders:
 
     def start(self):
         self.worker.start()
+        if self.money: self.money.bot.start()
 
     def close(self):
+        if self.money: self.money.bot.close()
         self.telegram.disconnect()
         self.gmail.disconnect()
         with self.cond:
@@ -184,7 +203,7 @@ class Orders:
 
     def status(self):
         with self.cond:
-            return {"service": "egox-operations-v17", "connected": bool(self.token), "workspace": self.workspace,
+            return {"service": SERVICE, "connected": bool(self.token), "workspace": self.workspace,
                     "channels": list(self.channels), "days": self.days, "lastSync": self.last_success,
                     "errors": list(self.errors), "pending": self.pending,
                     "busy": self.syncing or self.changing,
@@ -478,6 +497,17 @@ class Orders:
             raise ApiError(400, "Неизвестная задача для модели.")
         return self._run_model(task, self.llm.assist, data)
 
+    def agent(self, data, *, operation="answer"):
+        # The agent does not receive the workspace, connector objects or their configuration.
+        try:
+            source = ai_team.prepare(data, intent_only=operation == "intent")
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from None
+        if operation == "route" and source["agent"] != "lead":
+            raise ApiError(400, "Распределять задачи может только координатор.")
+        handler = {"answer": ai_team.answer, "route": ai_team.route, "intent": ai_team.intent}[operation]
+        return self._run_model("agent", handler, source, self.llm)
+
     def _run_model(self, task, func, *args):
         with self.cond:
             key, model = self.key, self.models.get(task, self.model)
@@ -526,29 +556,41 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body):
         html = isinstance(body, bytes)
         if not html:
-            body = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+            try:
+                body = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+            except (ValueError, TypeError, OverflowError, RecursionError):
+                # Do not drop the socket on an invalid connector result.
+                status = 500
+                body = json.dumps({"error": "Не удалось подготовить ответ сервера."}).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        if html and (self.server.orders.money_only or self.path.split("?")[0] == "/money"):
+            policy = "frame-ancestors 'self'; object-src 'none'; base-uri 'none'; connect-src 'self'; img-src data:; form-action 'none'"
+        else:
+            policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
+        self.send_header("Content-Security-Policy", policy)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
     def body(self, limit=MAX_JSON_BYTES):
-        if self.headers.get_content_type() != "application/json":
+        if len(self.headers.get_all("Content-Type") or []) != 1 or self.headers.get_content_type() != "application/json":
             raise ApiError(415, "Требуется JSON.")
         lengths = self.headers.get_all("Content-Length") or []
-        if (len(lengths) != 1 or not lengths[0].isdigit() or len(lengths[0]) > 10
-                or self.headers.get("Transfer-Encoding")):
+        if (len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,10}", lengths[0])
+                or "Transfer-Encoding" in self.headers):
             raise ApiError(400, "Некорректный запрос.")
         n = int(lengths[0])
         if n > limit:
             raise ApiError(413, "Слишком большой запрос.")
         try:
-            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            raw = self.rfile.read(n)
+            if len(raw) != n:
+                raise ApiError(400, "Запрос передан не полностью.")
+            data = read_json_bytes(raw)
         except (ValueError, RecursionError, UnicodeError):
             raise ApiError(400, "Невозможно прочитать JSON.") from None
         if not isinstance(data, dict):
@@ -565,6 +607,21 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(403, "Недопустимый источник запроса.")
         u = urlsplit(self.path)
         app = self.server.orders
+        if self.command=="GET" and (u.path=="/money" or (app.money_only and u.path=="/")):
+            return money_page(False)
+        if u.path=="/api/money" and self.command=="POST" and self.headers.get_all("X-EGOX")==[API_HEADER]:
+            if not app.money:
+                raise ApiError(503,app.money_error)
+            try:
+                return app.money.handle(self.body(23*1024*1024),self.headers.get('X-Money-Session',''))
+            except Forbidden:
+                raise ApiError(403,"Проверьте ключ входа и права доступа.")
+            except ValueError as err:
+                raise ApiError(400,str(err)[:400])
+            except (TypeError,KeyError,IndexError,AttributeError,ArithmeticError,OverflowError):
+                raise ApiError(400,"Проверьте формат полей и исходные данные.")
+        if app.money_only:
+            raise ApiError(404,"Этот сервер обслуживает только модуль денег.")
         if u.path == "/" and self.command == "GET":
             query = parse_qs(u.query, keep_blank_values=True)
             if "state" in query and ("code" in query or "error" in query):
@@ -592,7 +649,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/health":
                 app.store.history("live")
                 app.store.history("training")
-                return {"ok": True, "service": "egox-operations-v17", "storage": "sqlite"}
+                return {"ok": True, "service": SERVICE, "storage": "sqlite"}
             if u.path == "/api/status":
                 return app.status()
             if u.path == "/api/telegram/events":
@@ -618,6 +675,12 @@ class Handler(BaseHTTPRequestHandler):
                 return app.parse(args)
             if u.path == "/api/assist":
                 return app.assist(args)
+            if u.path == "/api/agent":
+                return app.agent(args)
+            if u.path == "/api/agent/intent":
+                return app.agent(args, operation="intent")
+            if u.path == "/api/agent/route":
+                return app.agent(args, operation="route")
             if u.path == "/api/telegram/connect":
                 app.telegram.connect(args)
                 return app.status()
@@ -630,6 +693,8 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/telegram/unpair":
                 app.telegram.unpair(args)
                 return app.status()
+            if u.path == "/api/telegram/work":
+                return app.telegram.work(args)
             if u.path == "/api/telegram/sync":
                 return app.telegram.sync(args)
             if u.path == "/api/telegram/brief":
@@ -669,6 +734,7 @@ def main():
     parser.add_argument("--port", type=int, default=8868)
     parser.add_argument("--open", action="store_true", help="Открыть браузер")
     parser.add_argument("--data-dir", type=Path, help="Отдельный каталог для базы, копий и кэша")
+    parser.add_argument('--money-only', action='store_true', help='Открывать только закрытый финансовый модуль')
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("Некорректный порт")
@@ -677,6 +743,7 @@ def main():
     except (OSError, ValueError, sqlite3.Error, ImportError, WorkspaceError):
         raise SystemExit("Не удалось запустить EGOX. Распакуйте архив целиком и проверьте папку данных.") from None
     try:
+        app.money_only = args.money_only
         server = Server(app, args.port)
     except OSError:
         raise SystemExit(f"Локальный порт {args.port} занят или недоступен. Выберите другой через --port.") from None
@@ -684,7 +751,12 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"EGOX Operations  {url}\nSQLite  {app.path.parent / 'operations.sqlite3'}\nДля остановки нажмите Ctrl+C.", flush=True)
         try:
-            app.configure_env(os.environ)
+            if app.money_error:
+                print(app.money_error,flush=True)
+            elif (app.money.folder/'access.json').exists() and app.money.store.name.startswith('Локальная'):
+                print('Деньги · личные ключи у администратора',app.money.folder/'access.json',flush=True)
+            if not args.money_only:
+                app.configure_env(os.environ)
             app.start()
             if args.open:
                 import webbrowser

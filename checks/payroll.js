@@ -110,7 +110,12 @@
  reject([row(lead)],'edit',{input:manual});reject([row(lead)],'reset');
  reject([row(lead)],'record',payment(1,'advance'));reject([row(lead)],'record',payment(row(lead).net));
  const frozen=clone(row(lead)),adminProfile=db.people.find(p=>p.id===admin);
- const adminSalary=row(admin).salary;adminProfile.pay[month].salary=adminSalary+100;
+ const adminSalary=row(admin).salary;
+ const revised=clone(db);
+ const compensation=revised.people.find(p=>p.id===admin).pay[month];
+ Object.assign(compensation,{salary:adminSalary-1,rate:1,collected:1,accepted:0});
+ eq(row(admin,month,revised).net,adminSalary);ok(row(admin,month,revised).warnings.length);
+ adminProfile.pay[month].salary=adminSalary+100;
  eq(row(admin).salary,adminSalary);ok(row(admin).warnings.length);eq(row(admin,next).salary,adminSalary+100);
  departure.minute++;eq(row(lead).minutes,frozen.minutes);eq(row(lead).net,frozen.net);
  ok(row(lead).warnings.length);ok(validPayroll21(db));departure.minute--;eq(row(lead).warnings.length,0);

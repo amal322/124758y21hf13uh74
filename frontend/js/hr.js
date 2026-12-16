@@ -101,9 +101,9 @@ function hrTabs15(month){
  return '<div class="bar hrTabs15"><div class="pills">'+choice('hr10Team','Команда','users-round',false)+
   choice('hr10Schedule','Загрузка','calendar-range',schedule)+
   choice('hr10Kpi','Выезды и KPI','route',!!f.hrKpi)+choice('org20Pay','Payroll','wallet',!!f.hrPay20&&!f.hrKpi&&!schedule)+'</div><span class="spacer"></span>'+
-  '<div class="hrPeriod15">'+period+(daily?inp('hrDate15',date,'','type="date" id="hrDate15" aria-label="Дата выездов" required'):
+  ((f.hrKpi&&f.kpi31?.demo)?'':'<div class="hrPeriod15">'+period+(daily?inp('hrDate15',date,'','type="date" id="hrDate15" aria-label="Дата выездов" required'):
    '<label>'+(f.hrKpi?'':'Месяц ')+inp('month',month,'','type="month" id="hrMonth10" aria-label="Выбрать месяц" required')+'</label>')+
-  (schedule?ib('hr10Schedule',opPlus15(date,1),'chevron-right','Следующий день'):'')+'</div></div>'
+  (schedule?ib('hr10Schedule',opPlus15(date,1),'chevron-right','Следующий день'):'')+'</div>')+'</div>'
 }
 // One row per employee. Only the drive, setup and any required supervision
 // occupy an operator. Recording may continue when that person has left.
@@ -165,7 +165,7 @@ function hrScheduleView18(people){
  const line=row=>{
   const {person:p,off,legs,busy,orders:projects}=row;
   const availability=off||(p.dispatch?range(p.dispatch.start,p.dispatch.end):'По графику смены');
-  return '<div class="hrPerson18">'+btn('hr10Edit',p.id,'<b>'+esc(p.name)+'</b><small>'+availability+'</small>'+
+  return '<div class="hrPerson18">'+btn('hr10Edit',p.id,'<b translate="no">'+esc(p.name)+'</b><small>'+availability+'</small>'+
    (legs.length?'<small>'+count(projects.size,'заказ','заказа','заказов')+' · '+mins(busy)+'</small>':''),
    'hrWho18','Открыть карточку')+
    '<div>'+(legs.length?legs.map(item).join(''):'<span class="hrRest18">'+(off?'—':'Нет назначений')+'</span>')+'</div></div>'
@@ -176,144 +176,3 @@ function hrScheduleView18(people){
   '<p>Здесь собраны подтверждённые и запущенные смены всех заказов. Время оператора включает дорогу, настройку и сопровождение. Один выезд бригады даёт по назначению каждому участнику.</p>'+
   (dayPlan.rows.length?dayPlan.rows.map(line).join(''):empty('Нет операторов','Добавьте сотрудника и включите участие в выездах.','','users-round'))+'</section>'
 }
-/* An arrival belongs to an individual. Setup belongs to the entire crew,
-   from the last confirmed arrival until recording starts. Credit is split
-   in hundredths so summing the employee rows reproduces the job total. */
-function hrKpis15(people,runs,month,date=''){
- const rows=new Map(people.map(person=>[person.id,{person,visits:[],done:0,started:0,incidents:0,
-  arrivals:0,timely:0,road:0,roadPlan:0,legs:0,setup:0,setupPlan:0,setups:0,units:0}]));
- let count=0,finished=0,issues=0,launches=0,units=0;
- const clock=t=>Number.isInteger(t)&&t>=0&&t<=1440;
- const difference=(b,a)=>clock(a)&&clock(b)&&b>=a?b-a:null;
- for(const run of runs||[]){
-  if(!run.date.startsWith(month+'-')||date&&run.date!==date)continue;
-  const initial=new Map((run.baseline||[]).map(j=>[j.id,j]));
-  const byJob=new Map();
-  for(const e of run.events||[]){
-   if(e.scope&&e.scope!==run.id)continue;
-   if(!byJob.has(e.jobId))byJob.set(e.jobId,[]);
-   byJob.get(e.jobId).push(e)
-  }
-  for(const j of run.jobs){
-   if(j.state==='cancelled'||!j.crew.length)continue;
-   count++;
-   const events=byJob.get(j.id)||[],lead=j.crew[0].personId;
-   const find=(type,pid)=>events.find(e=>e.type===type&&e.personId===pid&&clock(e.minute));
-   const start=find('start',lead)?.minute;
-   const arrivals=j.crew.map(c=>find('arrive',c.personId)?.minute);
-   const prep=arrivals.every(clock)?difference(start,Math.max(...arrivals)):null;
-   const incident=j.state==='issue'||events.some(e=>e.type==='issue');
-   const done=j.state==='done';
-   const full=done?lifeUnits8(j.actual||0):0;
-   const baseline=initial.get(j.id)||j.baseline;
-   if(incident)issues++;
-   if(done)finished++;
-   if(clock(start))launches++;
-   units+=full;
-   for(const [i,c] of j.crew.entries()){
-    const row=rows.get(c.personId);if(!row)continue;
-    const arr=arrivals[i],depart=find('depart',c.personId)?.minute;
-    const road=difference(arr,depart),roadPlan=difference(c.arrive,c.depart);
-    const share=Math.floor(full/j.crew.length)+(i<full%j.crew.length?1:0);
-    const personal=events.filter(e=>e.personId===c.personId||e.personId===lead&&['start','done','issue'].includes(e.type));
-    const orig=Array.isArray(baseline?.crew)?baseline.crew.find(x=>x?.personId===c.personId):null;
-    row.visits.push({date:run.date,orderId:run.orderId,shift:typeof shiftLabel18==='function'?shiftLabel18(run):'Смена 1',j,c,depart,arr,road,roadPlan,start,prep,share,incident,
-     originalLeg:orig&&clock(orig.depart)&&clock(orig.arrive)&&(orig.depart!==c.depart||orig.arrive!==c.arrive)?orig:null,
-     originalStart:clock(baseline?.start)&&baseline.start!==j.start?baseline.start:null,
-     telegram:personal.some(e=>e.source==='telegram'),manual:personal.some(e=>e.source==='manual')});
-    if(clock(arr)&&clock(c.arrive)){row.arrivals++;if(arr<=c.arrive)row.timely++}
-    if(road!==null&&roadPlan!==null){row.road+=road;row.roadPlan+=roadPlan;row.legs++}
-    if(prep!==null&&clock(j.setup)){row.setup+=prep;row.setupPlan+=j.setup;row.setups++}
-    if(incident)row.incidents++;
-    if(done)row.done++;
-    if(clock(start))row.started++;
-    row.units+=share
-   }
-  }
- }
- for(const row of rows.values())row.visits.sort((a,b)=>b.date.localeCompare(a.date)||a.c.depart-b.c.depart);
- return {rows:[...rows.values()].filter(row=>operator20(row.person)||row.visits.length),count,finished,launches,issues,units}
-}
-const hrSorters15={
- done:r=>r.done,arrive:r=>r.arrivals?r.timely/r.arrivals:null,
- road:r=>r.legs?(r.road-r.roadPlan)/r.legs:null,setup:r=>r.setups?(r.setup-r.setupPlan)/r.setups:null,
- issue:r=>r.incidents,output:r=>r.units
-};
-function hrSort15(key){
- if(!Object.hasOwn(hrSorters15,key))return;
- f.hrReverse=f.hrSort===key?!f.hrReverse:false;f.hrSort=key;render(true)
-}
-function hrOrdered15(rows,key,reverse){
- const dir=['road','setup'].includes(key)?1:-1;
- return [...rows].sort((a,b)=>{
-  const order=()=>a.person.name.localeCompare(b.person.name,'ru');
-  if(!Object.hasOwn(hrSorters15,key))return b.visits.length-a.visits.length||order();
-  const value=r=>r.visits.length?hrSorters15[key](r):null;
-  const x=value(a),y=value(b);
-  if(x==null||y==null)return (x==null)-(y==null)||order();
-  return (x-y)*dir*(reverse?-1:1)||order()
- })
-}
-function hrVisits15(row,orders){
- const states={planned:'Запланировано',enroute:'В пути',arrived:'На месте',ready:'К старту',recording:'Идёт запись',issue:'Проблема',done:'Завершено'};
- const pair=(a,b)=>hrTime15(a)+' → '+hrTime15(b);
- const cell=(label,main,sub)=>'<span><small class="hrForMobile15">'+label+'</small>'+main+'<small>'+sub+'</small></span>';
- return '<div class="hrTrips15"><div class="hrTrip15 hrTripTitle15"><span>Дата и маршрут</span><span>Выезд → прибытие</span><span>Старт записи</span><span>Доля сбора</span></div>'+
-  row.visits.map(({date,orderId,shift,j,c,depart,arr,start,share,incident,telegram,manual,originalLeg,originalStart})=>{
-   const title=dt(date)+' · '+shift+' · '+esc(orders.get(orderId)||'Заказ')+' · '+(j.crew[0]===c?'Старший':'В составе бригады');
-   const source=[telegram?'Telegram':'',manual?'Вручную':''].filter(Boolean).join(' · ');
-   return '<div class="hrTrip15"><span>'+esc(c.from)+' → '+esc(j.name)+'<small>'+title+'</small>'+
-     (source?'<small>'+source+'</small>':'')+'</span>'+
-     cell('Выезд → прибытие',pair(depart,arr),'План '+pair(c.depart,c.arrive)+(originalLeg?'<br>Было '+pair(originalLeg.depart,originalLeg.arrive):''))+
-     cell('Старт записи',hrTime15(start),'План '+hrTime15(j.start)+(originalStart!==null?'<br>Было '+hrTime15(originalStart):''))+
-     cell('Доля сбора',j.state==='done'?hr7(share/100):'—',esc(states[j.state]||'')+(incident&&j.state!=='issue'?' · Была проблема':''))+'</div>'
-  }).join('')+'</div>'
-}
-function hrPerformance15(people,month){
- const date=view==='people'&&lifeDate8(f.hrDate)&&f.hrDate.startsWith(month+'-')?f.hrDate:'';
- const k=hrKpis15(people,db.runs15,month,date),rows=hrOrdered15(k.rows,f.hrSort,f.hrReverse);
- const orders=new Map(db.orders.map(o=>[o.id,o.name]));
- const cols=[['done','Завершено'],['arrive','Вовремя'],['road','Дорога'],['setup','Настройка'],['issue','Проблемы'],['output','Доля сбора']];
- const metric=(txt,n)=>'<span>'+txt+'<b>'+n+'</b></span>';
- const click=(key,label)=>{
-  const selected=f.hrSort===key;
-  const up=['road','setup'].includes(key)!==!!f.hrReverse;
-  const info=(['road','setup'].includes(key)?'Отклонение от плана в минутах на выезд':label);
-  return btn('hr10Sort',key,label+(selected?ico(up?'arrow-up':'arrow-down',12):''),'hrSort15'+(selected?' on':''),
-   'Сортировка · '+info+(selected?(up?' · по возрастанию':' · по убыванию'):''))
- };
- const cell=(label,val,sub,cls='')=>'<span data-label="'+label+'"><b class="'+cls+'">'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
- function duration(label,time,plan,n){
-  if(!n)return cell(label,'—','Нет замеров');
-  const mins=v=>number(Math.round(v/n*10)/10)+' мин';
-  const delta=Math.round((time-plan)/n*10)/10;
-  return cell(label,mins(time),(!delta?'По плану':(delta<0?'−':'+')+number(Math.abs(delta))+' мин')+' · '+n,
-   delta<0?'hrAhead15':delta>0?'hrOver15':'')
- }
- const line=r=>{
-  const total=r.visits.length;
-  const who='<span class="hrName15">'+ico('chevron-right',13)+'<span><b>'+esc(r.person.name)+'</b><small>'+
-   (total?count(total,'выезд','выезда','выездов'):'Нет выездов')+'</small></span></span>';
-  if(!total)return '<div class="hrGrid15 hrAbsent15">'+who+cols.map(([,label])=>cell(label,'—')).join('')+'</div>';
-  return '<details class="hrFold15" data-hr-person15="'+esc(r.person.id)+'"'+(f.hrOpen15?.includes(r.person.id)?' open':'')+'><summary class="hrGrid15">'+who+cell('Завершено',r.done+' / '+total,'Стартов '+r.started)+
-   cell('Вовремя',hrPct10(r.timely,r.arrivals),r.arrivals?r.timely+' из '+r.arrivals:'Нет отметок')+
-   duration('Дорога',r.road,r.roadPlan,r.legs)+duration('Настройка',r.setup,r.setupPlan,r.setups)+
-   cell('Проблемы',number(r.incidents),'')+cell('Доля сбора',r.done?hr7(r.units/100):'—','')+'</summary>'+
-   hrVisits15(r,orders)+'</details>'
- };
- const total='<div class="hrCounts15">'+metric('Завершено',k.finished+' из '+k.count)+metric('Запусков записи',number(k.launches))+
-  metric('Выездов с проблемами',number(k.issues))+metric('Собрано',hr7(k.units/100))+'</div>';
- const mobile=sel('hrSortSmall15',cols.flatMap(([key,name])=>{
-  const duration=['road','setup'].includes(key);
-  const title=duration?name+' · отклонение':name;
-  return [[key+'|0',title+(duration?' ↑':' ↓')],[key+'|1',title+(duration?' ↓':' ↑')]]
- }),f.hrSort?f.hrSort+'|'+Number(!!f.hrReverse):'','По числу выездов','id="hrSortSmall15" aria-label="Сортировать сотрудников"');
- return '<section class="bodyScroll hrRoster10 hrPerformance15">'+(k.count?
-  total+mobile+'<div class="hrGrid15 hrHeader15"><span>Оператор</span>'+cols.map(col=>click(...col)).join('')+'</div>'+
-  rows.map(line).join('')+
-  '<p>Дорога и настройка показаны в среднем за выезд. Под временем — отклонение от плана и число замеров. «Вовремя» сравнивает подтверждённые прибытия с последней версией графика.</p>'+
-  '<details class="hrCaption15"><summary>Как считаются показатели</summary><p>Дорога длится от личной отметки о выезде до прибытия. Настройка общая для бригады, от прибытия последнего участника до запуска записи, включая подготовку и фото. Без обеих отметок замер пропускается. Отрицательная разница означает экономию времени относительно плана.</p>'+
-  '<p>В сводке выезд учитывается один раз. В строках команды он попадает к каждому участнику. Часы завершённой записи делятся поровну между ними с округлением до сотых. Одна или несколько проблем на выезде считаются одним случаем независимо от причины. Отменённые задания исключены. Эти показатели не меняют начисления автоматически.</p></details>':
-  empty('Нет выездов за этот '+(date?'день':'месяц'),'Выберите другой период. После сохранения смены в планировании здесь появятся назначения и отметки операторов.','','calendar-range'))+'</section>'
-}
-

@@ -76,27 +76,33 @@ function readOrder7(d){
  });
  const locationIds=$$('[name="osite"]:checked',menu).map(x=>x.value);
  const nullable=x=>x==null||x===''?null:Number(x);
- return {id:edit.id||'',name:orderTitle9(d.oclient,requirements),client:customerName9(d.oclient),owner:ownerName9(d.oowner),...builderBriefFields12(edit),
+ return {id:edit.id||'',name:revisedTitle29(orderById7(edit.id),d.oclient,requirements),client:customerName9(d.oclient),owner:ownerName9(d.oowner),...builderBriefFields12(edit),
     stage:edit.initial?.stage||orderById7(edit.id)?.stage||'draft',due:d.odue||'',
     country:d.ocountry,city:d.ocity,maxRate:nullable(d.omax),siteLimit:nullable(d.olimit),hoursPerDevice:nullable(d.operdevice),note:d.onote,locationIds,requirements,
     ...(edit.sourceSlack?{sourceSlack:edit.sourceSlack}:{})}
 }
 function orderSubmit(d){
  if(fly==='order'&&$('#live7'))updateLive7();
- const o=readOrder7(d);if(!o.id)o.id=id();
+ const o=readOrder7(d);
+ if(o.id){
+  const current=orderById7(o.id);
+  if(!current||current.plan||edit.base12&&edit.base12!==draftRev12(current))return error('Заказ изменился или был удалён. Сохраните черновик и откройте его как копию.');
+  o.stage=current.stage||'draft'
+ }else o.id=id();
  if(typeof approvalFor16==='function'&&approvalFor16(o))return error('Перед изменением заказа откройте план и нажмите «Изменить план».');
  if(!o.client)return error('Укажите клиента.');
  if(!o.owner)return error('Укажите владельца заказа.');
  if(!o.requirements.length||o.requirements.some(r=>!r.l1&&!fold(r.topic)))return error('Укажите категорию L1 или материал и процесс.');
  if(edit.problem)return error(edit.problem);
  if(outsideCountry11(o).length)return error('Закреплённая локация находится за пределами страны заказа. Измените страну или снимите привязку.');
+ if(o.city&&[...o.locationIds,...o.requirements.map(r=>r.siteId).filter(Boolean)].some(k=>fold(findLoc(k)?.city)!==fold(o.city)))return error('Город закреплённой локации не совпадает с городом заказа. Измените город или снимите привязку.');
  if(o.sourceSlack&&db.orders.some(x=>x.id!==o.id&&x.sourceSlack===o.sourceSlack))return error('Для этого сообщения уже есть заказ.');
  if(o.requirements.some(r=>r.siteId&&o.locationIds.length&&!o.locationIds.includes(r.siteId)))return error('Проверьте привязку локаций и общие ограничения.');
  if(new Set(o.requirements.map(ordKey)).size!==o.requirements.length)return error('Объедините часы в одинаковых требованиях или укажите разные процессы.');
  if(!orderValid(o))return error('Проверьте категории, объём часов, стоимость и лимиты.');
  const c=ensureCustomer9(o.client);
  if(!c)return error('Проверьте название клиента.');
- o.client=c.name;o.clientId=c.id;o.name=orderTitle9(c.name,o.requirements);
+ o.client=c.name;o.clientId=c.id;o.name=revisedTitle29(orderById7(o.id),c.name,o.requirements);
  finishDraft12();
  if(edit.fromLanding)blankIntake9();
  const index=db.orders.findIndex(x=>x.id===o.id);
@@ -111,7 +117,7 @@ function orderSubmit(d){
 function orderMeta9(o,planning=false){
  const info=(icon,x,cls='')=>'<span class="'+cls+'">'+ico(icon,14)+esc(x)+'</span>';
  const late=o.due&&o.due<day()&&(!o.plan||lifeTotals8(o).remaining>0);
- const client=!planning&&o.clientId?btn('custOpen',o.clientId,ico('building-2',14)+'<span class="clip">'+esc(o.client)+'</span>','txt metaLink9','Клиент · '+o.client):
+ const client=!planning&&o.clientId?btn('custOpen',o.clientId,ico('building-2',14)+'<span class="clip" translate="no">'+esc(o.client)+'</span>','txt metaLink9','Клиент · '+o.client):
   o.client?info('building-2',o.client):'';
  const source=planning?(o.sourceSlack?'<span>'+slackIcon8()+'Из Slack</span>':''):sourceTag8(o);
  return '<div class="meta7 orderMeta9">'+stageControl8(o,planning)+client+
@@ -126,7 +132,7 @@ function orderDetail7(o){
  ib('ordDuplicate',o.id,'copy','Создать копию заказа','',15)+ib('ordDelete',o.id,'trash-2','Удалить заказ' ,'',15);
  const pending=db.drafts12?.find(d=>d.order?.id===o.id);
  return orderFrame10(o,'details',actions)+'<section class="bodyScroll board7">'+orderMeta9(o)+(typeof feasPanel15==='function'?feasPanel15(o,plan):'')+
- (pending?'<p class="note7">Есть черновик правок. '+btn('resumeDraft12',pending.id,'Продолжить редактирование','txt link')+'</p>':'')+(o.note?'<p class="note7">'+esc(o.note)+'</p>':'')+
+ (pending?'<p class="note7">Есть черновик правок. '+btn('resumeDraft12',pending.id,'Продолжить редактирование','txt link')+'</p>':'')+(o.note?'<p class="note7" translate="no">'+esc(o.note)+'</p>':'')+
  planHead7(o,plan)+requirementFilter10(plan)+'<div id="oLines10">'+orderLines10(o,plan)+'</div></section>'
 }
 function reqName7(r){
@@ -201,13 +207,13 @@ function lineView7(o,line,live){
  const no=matches.length?'':'<div class="ordMiss">'+noMatch7(o,r)+' '+(live||o.plan?'':btn('ordEdit',o.id,'Изменить условия','txt link'))+'</div>';
  return '<section class="line7">'+lead+(matches.length?group('main','Основные площадки')+group('reserve','Резерв')+
    group('idea','Смежные процессы и гипотезы')+group('blocked','Ограничения'):no)+
- (excluded.length?'<div class="skipped7"><span>Исключены вручную</span>'+excluded.map(l=>live||o.plan?'<span>'+esc(l.name)+'</span>':btn('ordUndo',JSON.stringify([index,l.id]),ico('undo-2',13)+esc(l.name),'txt','Вернуть · '+l.name)).join('')+'</div>':'')+'</section>'
+ (excluded.length?'<div class="skipped7"><span>Исключены вручную</span>'+excluded.map(l=>live||o.plan?'<span translate="no">'+esc(l.name)+'</span>':btn('ordUndo',JSON.stringify([index,l.id]),ico('undo-2',13)+esc(l.name),'txt','Вернуть · '+l.name)).join('')+'</div>':'')+'</section>'
 }
 function candidate7(m,index,live,locked=false){
  const l=m.loc,key=JSON.stringify([index,l.id]),eligible=['main','reserve'].includes(m.bucket);
- const name='<span class="locTitle7">'+dotStatus(l.status)+'<b>'+esc(l.name)+'</b></span>';
+ const name='<span class="locTitle7">'+dotStatus(l.status)+'<b translate="no">'+esc(l.name)+'</b></span>';
  const address=[l.city,aname(l.agent),typeof levelLabel9==='function'?levelLabel9(l):''].filter(Boolean).join(' · ');
- const place='<span class="site7">'+name+'<small>'+esc(address)+'</small>'+(!live&&l.address?'<small>'+esc(l.address)+'</small>':'')+modeBadge11(l,m.cat)+'</span>';
+ const place='<span class="site7">'+name+'<small>'+esc(address)+'</small>'+(!live&&l.address?'<small translate="no">'+esc(l.address)+'</small>':'')+modeBadge11(l,m.cat)+'</span>';
  const why='<span class="reason7">'+esc(TAX[m.cat]?.[1]||'Без категории')+ctxNote(m.hit)+workDetails12(m.work)+
  '<small>'+esc(m.ready?'Съёмка, право на сбор и GPS подтверждены':m.reasons.join(' · '))+'</small></span>';
  const pricing='<span class="amount7">'+(m.hours?'<b>'+hr7(m.hours)+'</b>':'—')+'<small>'+(m.limit!=null&&eligible?'лимит '+hr7(m.limit):l.cap+' устр.')+'</small></span>'+

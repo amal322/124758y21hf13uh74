@@ -69,7 +69,7 @@ function regRow7(o,p){
  const d=regInfo9(o,p);
  const volume=(title,hours,kind)=>'<span class="rValue9 '+(hours?kind:'')+'"><small>'+title+'</small>'+hr7(hours)+'</span>';
  return btn('ordOpen',o.id,
-  '<span class="rName9"><b class="clip">'+esc(o.name)+'</b><small class="clip">'+esc(d.req||ordHours(o))+'</small></span>'+
+  '<span class="rName9"><b class="clip" translate="no">'+esc(o.name)+'</b><small class="clip">'+esc(d.req||ordHours(o))+'</small></span>'+
   '<span class="rStage9 '+d.stage+'">'+ico(d.icon,14)+d.status+'</span>'+regOwner9(o)+d.dateLine+
   volume('Основа',p.readyHours,'base')+volume('Резерв',p.reserveHours,'reserve')+volume('Не хватает',p.gap,'gap')+
   '<span class="rValue9 estimate" title="'+esc(d.hint)+'"><small>Сбор ≈</small>'+d.estimate+'</span>'+ico('chevron-right',14),
@@ -80,7 +80,7 @@ function regBoardCard9(o,p){
  const segment=(value,kind)=>value&&p.hours?'<i class="'+kind+'" style="width:'+(value*100/p.hours)+'%"></i>':'';
  const cover=[p.readyHours?'Основа '+hr7(p.readyHours):'',p.reserveHours?'Резерв '+hr7(p.reserveHours):'',p.gap?'Не хватает '+hr7(p.gap):''].filter(Boolean).join(' · ');
  const meter='<span class="rMeter9" aria-hidden="true">'+segment(p.readyHours,'base')+segment(p.reserveHours,'reserve')+segment(p.gap,'gap')+'</span><span class="rCaption9">'+esc(cover)+'</span>';
- const open=btn('ordOpen',o.id,'<b>'+esc(o.name)+'</b><span class="clip">'+esc(d.req||ordHours(o))+'</span>'+meter+
+ const open=btn('ordOpen',o.id,'<b translate="no">'+esc(o.name)+'</b><span class="clip">'+esc(d.req||ordHours(o))+'</span>'+meter+
   '<span class="rCardPeople9">'+regOwner9(o)+d.dateLine+'</span>','rOpen9','',d.attr);
  const action=canUndo?btn('ordRegDraft',o.id,ico('undo-2',13)+'Вернуть в очередь','txt'):
    !hasOwner?btn('ordOwner9',o.id,'Назначить владельца'+ico('user-round-plus',13),'txt'):

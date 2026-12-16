@@ -70,7 +70,26 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(response.getheader("Cache-Control"), "no-store")
             self.assertNotIn(TOKEN.encode(), content)
             self.assertNotIn(KEY.encode(), content)
-            return content if path == "/" else json.loads(content)
+            return content if path in ("/", "/money") else json.loads(content)
+
+    def test_money_page_isolated_sessions_and_money_only_http(self):
+        page=self.http('/money')
+        self.assertIn('Личный ключ'.encode(),page)
+        keys=self.orders.money.keys
+        for key in keys.values():self.assertNotIn(key.encode(),page)
+        self.http('/api/money',{'op':'list'},403)
+        for user,key in keys.items():
+            session=self.http('/api/money',{'op':'login','key':key})
+            headers={'X-Money-Session':session['token']}
+            report=self.http('/api/money',{'op':'list','role':'amal'},headers=headers)
+            self.assertEqual(report['role'],user)
+            self.assertEqual('payroll' in report['pages'],user in ('amal','islam'))
+            self.http('/api/money',{'op':'logout'},headers=headers)
+            self.http('/api/money',{'op':'list'},403,headers=headers)
+        self.orders.money_only=True
+        self.assertEqual(self.http('/'),page)
+        self.http('/api/workspace?scope=live',status=404)
+        self.http('/api/status',status=404)
 
     def wait_for_idle(self):
         app = self.orders
@@ -171,7 +190,8 @@ class ServiceTests(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(self.cache.stat().st_mode & 0o777, 0o700)
             self.assertEqual(self.orders.path.stat().st_mode & 0o777, 0o600)
-        for path in self.cache.iterdir():
+        for path in self.cache.rglob("*"):
+            if not path.is_file(): continue
             self.assertNotIn(KEY.encode(), path.read_bytes())
             self.assertNotIn(TOKEN.encode(), path.read_bytes())
 

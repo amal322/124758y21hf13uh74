@@ -8,3 +8,10 @@ backups/
 .venv/
 *.log
 .DS_Store
+money-private/
+**/money-private/
+**/before-*.json
+**/access.json
+*.xlsx
+*.xls
+*.pem

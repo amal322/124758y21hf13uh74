@@ -142,6 +142,25 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(self.items()[1]["edited"], THIRD)
         self.assertEqual(self.items()[0]["ts"], almost)
 
+    def test_explicit_deletions_and_blank_edits_remove_stale_sources(self):
+        self.reply(page(message(FIRST), message(SECOND), message(THIRD)),
+                   page(message(FIRST, subtype='tombstone', hidden=True),
+                        message(SECOND, text='', edited={'ts': THIRD})),
+                   page(message('1779999912.000003', subtype='message_deleted', deleted_ts=THIRD, hidden=True)))
+        self.assertEqual(self.pull()['added'], 3)
+        self.assertEqual(self.pull()['updated'], 2)
+        self.assertEqual([r["ts"] for r in self.items()], [THIRD])
+        self.assertEqual(self.pull()['updated'], 1)
+        self.assertFalse(self.items())
+
+    def test_malformed_page_rolls_back_deletions(self):
+        self.reply(page(message(SECOND)),
+                   page(message(SECOND, subtype='tombstone'), message(THIRD, text='\ud800')), page())
+        self.assertEqual(self.pull()['added'], 1)
+        self.assertFalse(self.pull()['ok'])
+        self.assertTrue(self.pull()['ok'])  # Confirm channel access again.
+        self.assertEqual([r["ts"] for r in self.items()], [SECOND])
+
     def test_rate_limit_shared_by_workspace_and_survives_restart(self):
         self.reply(page(message()), FakeResponse(b"", 429, retry=95))
         result = self.pull("C123", "C456", "C789")

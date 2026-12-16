@@ -232,16 +232,38 @@ def _message_body(message):
 
 
 def _store(db, scope, channel, ts, entry):
-    if entry.get("type", "message") != "message" or entry.get("hidden"):
+    if entry.get("type", "message") != "message":
+        return 0, 0
+
+    def forget(target):
+        # Only remove a cached message on explicit evidence. Its absence
+        # from a partial history page is not evidence of deletion.
+        return 0, db.execute("DELETE FROM slack8_message WHERE scope=? AND channel=? AND ts=?",
+                             (scope, channel, target)).rowcount
+
+    subtype = entry.get("subtype")
+    if subtype == "tombstone":
+        return forget(ts)
+    if subtype == "message_deleted":
+        return forget(_micros(entry.get("deleted_ts")))
+    if entry.get("hidden"):
         return 0, 0
     if entry.get("subtype") not in (None, "bot_message", "thread_broadcast", "file_share", "me_message"):
         return 0, 0
     body = _message_body(entry)
-    if not body:
-        return 0, 0
     author = str(entry.get("user") or entry.get("bot_id") or "")
     edited = entry.get("edited")
     stamp = str(edited.get("ts", "")) if isinstance(edited, dict) else ""
+    if not body:
+        if stamp and isinstance(entry.get("text"), str):
+            _micros(stamp)
+            return forget(ts)
+        return 0, 0
+    try:
+        for value in (body, author, stamp):
+            value.encode("utf-8")
+    except UnicodeError:
+        raise _SlackError("bad_response") from None
     row = db.execute("SELECT body,author,edited FROM slack8_message WHERE scope=? AND channel=? AND ts=?",
                      (scope, channel, ts)).fetchone()
     if row and tuple(row) == (body, author, stamp):

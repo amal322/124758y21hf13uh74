@@ -33,7 +33,7 @@ function askInline(text,yesLabel,callback,kind=warningKind12(yesLabel),extra){
 function rateGuard5(accept){
  const form=$('form.rate5');
  if(!form||!form.dirty5)return false;
- askInline(form.classList.contains('roomEdit13')?'Отменить изменения размера помещения и состава выезда?':form.classList.contains('modeEdit11')?'Отменить изменения режима сбора?':'Отменить изменения ставки?','Не сохранять',()=>{closeInlineRate(false);accept()});return true
+ askInline(form.classList.contains('roomEdit13')?'Отменить изменения размера помещения и состава выезда?':form.classList.contains('modeEdit11')?'Отменить изменение класса партнёра?':'Отменить изменения ставки?','Не сохранять',()=>{closeInlineRate(false);accept()});return true
 }
 function leave5(next){
  if(fly==='order')return leaveEditor12(next);
@@ -72,7 +72,7 @@ function pop(el,content,css=''){
 function modal(key,title,body,saveText='Сохранить',wide=false){
  closeFloat();closeInlineRate(false);fly=key;
  const params=key==='filter',win=$('.window');
- if(mobileNav){mobileNav=false;root.classList.remove('mobileNav')}
+ if(mobileNav){mobileNav=false;layoutNav29()}
  menu.className=params?'advanced5':'dock5';
  menu.innerHTML='<section aria-labelledby="dock5Title" class="dialog '+(wide?'wide':'')+'"><form id="modal"><div class="dhead"><h2 id="dock5Title">'+title+'</h2><span class="spacer"></span>'+ib('dismiss','','x','Закрыть')+'</div><div class="dbody">'+body+'</div><div class="err" role="alert" hidden></div>'+(saveText?'<div class="dfoot">'+(params?btn('clear','','Сбросить','txt'):'')+'<div class="spacer"></div>'+btn('dismiss','','Отмена','txt')+'<button class="btn violet" type="submit">'+saveText+'</button></div>':'')+'</form></section>';
  if(params)$('.bar').after(menu);
@@ -107,7 +107,7 @@ function openPin5(key){
  if(!mapobj||view!=='map'){track();picked={type:'loc',id:key};mapFocus=key;globePosition=null;closeFloat();render();return}
  track();closeFloat();closeInlineRate(false);checked.clear();
  if(!picked)previousScroll5=$('.mapscroll')?.scrollTop||0;
- mobileNav=false;root.classList.remove('mobileNav');
+ mobileNav=false;layoutNav29();
  mapFocus=key;globePosition=null;
  setInspector5({type:'loc',id:key});
  if(!mapobj.show(key)){mapFocus='';mapobj.blur?.()}

@@ -42,7 +42,7 @@ function payFacts21(month,data=db){
     if(!done&&!halted&&to!==null)issues.push('Запись ещё не завершена');
     if(done&&(!lifeNumber8(j.actual)||recorded!=null&&recorded!==j.actual))issues.push('Проверьте фактический сбор');
     if(personal.filter(e=>e.type==='depart').length>1||!halted&&shared.filter(e=>e.type===endType).length>1)issues.push('Повторные отметки');
-    // Match hrKpis15, including the remainder of a hundredth of an hour.
+    // Match kSplit31, including the remainder of a hundredth of an hour.
     const collected=(Math.floor(units/crew.length)+(i<units%crew.length?1:0))/100;
     const sources=[...new Set([...personal,...shared].map(source))].join(' · ')||'Журнал смены';
     const visit={date:run.date,orderId:run.orderId,orderName:orders.get(run.orderId)||'Заказ',shift:shiftNo18(run),

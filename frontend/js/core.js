@@ -1,7 +1,7 @@
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)], clone=obj=>JSON.parse(JSON.stringify(obj)), esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])), uniq=a=>[...new Set(a)], id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9), fold=s=>String(s??'').toLowerCase().replaceAll('ё','е').replaceAll(/фарр?у[хҳ]/gu,'фарух').replace(/[^a-zа-я0-9\p{L}]/giu,' ').replace(/\s+/g,' ').trim(), number=n=>n.toLocaleString('ru-RU'), count=(n,a,b,c)=>number(n)+' '+(n%100>=11&&n%100<=14?c:n%10===1?a:[2,3,4].includes(n%10)?b:c), sites=n=>count(n,'локация','локации','локаций'), cap=rows=>rows.reduce((v,l)=>v+l.cap,0), places=n=>count(n,'место','места','мест'), dt=d=>d?.split('-').reverse().join('.')||'', day=()=>new Date(Date.now()+18e6).toISOString().slice(0,10), todayLabel=d=>d===day()?'Сегодня':dt(d).slice(0,-5), pretty=d=>new Date(d).toLocaleString('ru',{timeZone:'Asia/Tashkent',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), blankFilters=()=>({country:'',city:'',agent:'',environments:'',l1:'',l2:'',orderId:'',matchOrder:'',district:'',memo:'',permit:'',io:'',phone:'',max:'',status:'',level:'',mode:'',roomSize:'',crew:'',min:'',q:'',noIdeas:'',gps:''});
 const ico=(n,z=16,extra='')=>'<svg class="ico '+extra+'" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" fill="none" aria-hidden="true">'+(ART[n]||ART['map-pin'])+'</svg>';
 const attr=(a,k='')=>' data-act="'+a+'" data-key="'+esc(k)+'"', tip=t=>t?' title="'+esc(t)+'" aria-label="'+esc(t)+'"':'', btn=(a,k,inner,c='',t='',more='')=>'<button type="button" class="'+c+'"'+attr(a,k)+tip(t)+' '+more+'>'+inner+'</button>', ib=(a,k,icoName,t,c='',z=16,more='')=>btn(a,k,ico(icoName,z),'ib '+c,t,more), opts=(arr,val,empty)=> (empty!==undefined?'<option value="">'+esc(empty)+'</option>':'')+arr.map(x=>{let [k,v]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(k)+'" '+(String(k)===String(val)?'selected':'')+'>'+esc(v)+'</option>'}).join(''), sel=(name,arr,val,empty,more='')=>'<select name="'+name+'" '+more+'>'+opts(arr,val,empty)+'</select>', inp=(name,val='',pl='',more='')=>'<input name="'+name+'" value="'+esc(val)+'" placeholder="'+esc(pl)+'" '+more+'>', field=(label,control,cls='')=>'<label class="fld '+cls+'"><span>'+label+'</span>'+control+'</label>', lineTitle=(txt,sub='')=>'<div class="sectitle">'+txt+'<span>'+sub+'</span></div>';
-const statusNames={green:'Уже снимали',yellow:'Готовы к съёмке',red:'Недоступна'}, screens={finance:['Финансы','wallet'],home:['Главная','house'],list:['Локации','map-pin'],map:['Карта','map'],agents:['Агенты','users-round'],cats:['Покрытие L1 / L2','layers'],orders:['Customers and Orders','package'],people:['HR & Payroll','users-round'],contracts:['Контракты','file-pen-line'],connections:['Подключения','plug'],planning:['Планирование','calendar-range'],history:['История изменений','history'],search:['Поиск','search']};
+const statusNames={green:'Уже снимали',yellow:'Готовы к съёмке',red:'Недоступна'}, screens={orderfin:['Финансы заказов','chart-pie'],finance:['Деньги','wallet'],home:['Главная','house'],list:['Локации','map-pin'],map:['Карта','map'],agents:['Агенты','users-round'],cats:['Покрытие L1 / L2','layers'],orders:['Customers and Orders','package'],people:['HR & Payroll','users-round'],contracts:['Контракты','file-pen-line'],connections:['Подключения','plug'],planning:['Планирование','calendar-range'],history:['История изменений','history'],search:['Поиск','search']};
 const regionNames=new Intl.DisplayNames(['ru'],{type:'region'}), countryName=code=>/^[A-Z]{2}$/.test(code)?regionNames.of(code):code||'Без страны', allCodes='UZ PL KZ KG TJ TR AE US AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KE KI KP KR KW LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TZ TH TL TG TK TO TT TN TM TC TV UG UA GB UM UY VU VE VN VG VI WF EH YE ZM ZW AX GG XK'.split(' '), countryChoices=allCodes.map(c=>[c,countryName(c)]).sort((a,b)=>a[1].localeCompare(b[1],'ru')), flag=c=>c==='UZ'||c==='PL'?'<span class="flag '+c+'"></span>':'<span class="flag other">'+String.fromCodePoint(...[...c].map(x=>x.codePointAt(0)+127397))+'</span>';
 const iconFor=l=>({soro:'hotel',assahih:'landmark',isbon:'recycle',fresco:'coffee',moyka:'spray-can',avto:'car-front',mebel:'armchair',teplica:'sprout',samsa:'croissant',phones:'smartphone',shash:'utensils',tandyr:'wheat',atelie:'scissors',ideal:'factory',textile:'shirt',shohi:'origami',kondit:'cake-slice',halal:'beef',avtonew:'wrench',cleanmach:'brush-cleaning',gulobod:'sofa'})[l.id]||'building-2';
 const statusHint={green:'На локации уже проводили съёмку',yellow:'Агент подтвердил готовность. Съёмок ещё не было',red:'Сейчас площадка недоступна для съёмки'};
@@ -27,7 +27,7 @@ function matchCategory(l,k,o,r,work,match){
  return !match.direct||!r.l1||TAX[k]?.[0]===r.l1&&(r.l2===null||k===r.l2)
 }
 function matchesCat(l,k,filter){
- if(filter.mode&&modeKey11(l,k)!==filter.mode)return false;
+ if(filter.mode&&partnerClass28(l,k)!==filter.mode)return false;
  if(filter.matchOrder){
    const o=db.orders.find(x=>x.id===filter.matchOrder);
    if(!matchScope(l,o)||!o.requirements.some(r=>matchCategory(l,k,o,r)))return false
@@ -59,12 +59,11 @@ function normalize(x){
 let KEY='egox.network.01-17',pref=KEY+'-view';
 const workspaceKey16=KEY,trainingKey16=KEY+'-training';
 const root=$('#root'),menu=$('#float'),isNarrow=()=>innerWidth<1070;
-let db=clone(SEED),storable=true,prefs=defaultPrefs(),readError=false,hadWorkspace16=false;
+let db=clone(SEED),storable=true,prefs=defaultPrefs(),readError=false;
 function loadData(){
- KEY=workspaceKey16;pref=KEY+'-view';hadWorkspace16=false;
+ KEY=workspaceKey16;pref=KEY+'-view';
  try{
   const raw=onCloud23?null:localStorage.getItem(KEY)||localStorage.getItem('egox.network.01-16')||localStorage.getItem('egox.network.01-15')||localStorage.getItem('egox.network.01-14')||localStorage.getItem('egox.network.01-13')||localStorage.getItem('egox.network.01-12')||localStorage.getItem('egox.network.01-11')||localStorage.getItem('egox.network.01-10')||localStorage.getItem('egox.network.01-9')||localStorage.getItem('egox.network.01-8')||localStorage.getItem('egox.network.01-7')||localStorage.getItem('egox.network.01-6')||localStorage.getItem('egox.network.01-5')||localStorage.getItem('egox.network.01-4')||localStorage.getItem('egox.network.01-3')||localStorage.getItem('egox.network.01-2')||localStorage.getItem('egox.network.01-1');
-  hadWorkspace16=!!raw;
   if(raw){
    const x=normalize(JSON.parse(raw));
    if(x?.training16||!valid(x))throw Error('data');
@@ -76,7 +75,7 @@ function loadData(){
   if(pr)prefs=sanePrefs(pr)
  }catch{prefs=defaultPrefs()}
 }
-let globePosition=null,picker=null,view='orders', f=blankFilters(), date=day(), picked=null, mapobj=null, mapFocus='', groupRows=null, compact=false, mobileNav=false, collapsed=new Set(), checked=new Set(), edit=null, fly='', forward=[], back=[],activeTab=0,tabID=1,tabs=[], searchType='all', inForm=false;
+let globePosition=null,picker=null,view='home', f=blankFilters(), date=day(), picked=null, mapobj=null, mapFocus='', groupRows=null, compact=false, mobileNav=false, collapsed=new Set(), checked=new Set(), edit=null, fly='', forward=[], back=[],activeTab=0,tabID=1,tabs=[], searchType='all', inForm=false;
 function snapshot(){return {view,f:{...f},date,picked:picked?{...picked}:null,mapFocus,searchType,globePosition:view==='map'?globePosition:null}}
 function tabSave(){let tab=tabs.find(t=>t.id===activeTab);if(tab)tab.state=snapshot()}
 function restore(s){if(!s)return;groupRows=null;globePosition=s.globePosition||null;({view,date,picked,mapFocus,searchType}=clone(s));f={...s.f}; if(picked&&!entity(picked.type,picked.id))picked=null;if(f.matchOrder&&!db.orders.some(o=>o.id===f.matchOrder))f.matchOrder='';if(f.orderId&&!db.orders.some(o=>o.id===f.orderId))f.orderId='';checked.clear();closeFloat();mobileNav=false;render()}
@@ -108,7 +107,10 @@ function searchLoc(l,q,knownOnly=false,filter=null){
  const query=fold(q);
  if(!query||fold(roomText13(l)).includes(query))return true;
  const leaves=modeLeaves19(l,filter);
- if(leaves.some(k=>fold(modeLabel11(l,k)).includes(query)))return true;
+ if(leaves.some(k=>{
+  const label=modeLabel11(l,k);
+  return fold(label).includes(query)||window.EgoxUI&&fold(window.EgoxUI.label(label)).includes(query)
+ }))return true;
  const site=filter&&l.cats?.length&&leaves.length<l.cats.length?
   {...l,cats:leaves,processes:l.processes?.filter(p=>leaves.includes(p.l2))}:l;
  if(site.processes?.some(p=>fold(p.name).includes(query)))return true;
@@ -127,7 +129,7 @@ function filtered(filter=f){
    // Best matching category first. Use hours only to break ties within a mode.
    const compare=(a,b)=>a.rank-b.rank||b.hours-a.hours;
    const scores=new Map(r.map(l=>[l,modeLeaves19(l,filter).map(k=>({
-    rank:modeRank11(l,k),hours:collection19(l,k)?.hours??-1
+    rank:partnerKeys28.indexOf(partnerClass28(l,k)),hours:collection19(l,k)?.hours??-1
    })).sort(compare)[0]]));
    r.sort((a,b)=>compare(scores.get(a),scores.get(b)))
   }
@@ -148,8 +150,8 @@ function filtered(filter=f){
 }
 function savePrefs(){try{localStorage.setItem(pref,JSON.stringify(prefs))}catch(e){if(!onServer23)storable=false}}
 function log(type,key,title,action,details=''){db.events.unshift({type,id:key,title,action,details,at:new Date().toISOString()})}
-function persist(){
- if(typeof opDraft15!=='undefined')opDraft15=null;
+function persist(preserveDraft24=false){
+ if(!preserveDraft24&&typeof opDraft15!=='undefined')opDraft15=null;
  try{
   if(readError||!!db.training16!==(KEY===trainingKey16))throw Error('Проверьте тип базы перед сохранением.');
   if(onServer23){
@@ -166,6 +168,8 @@ function toast(msg){if(!msg)return;let x=$('#toast');x.textContent=msg;x.title=m
 function download(name,mime,str){let u=URL.createObjectURL(new Blob([str],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function valid(x){
  try{
+  if(!financeValid25(x)||!tasksValid25(x))return false;
+  if(x?.ai24!==undefined&&!aiValid24(x.ai24))return false;
   if(x?.v!==3||![x.agents,x.locs,x.events,x.orders].every(Array.isArray))return false;
   if(![x.agents,x.locs,x.orders].every(arr=>new Set(arr.map(y=>y.id)).size===arr.length&&arr.every(y=>typeof y.id==='string'&&/^[a-z0-9_-]+$/i.test(y.id)&&typeof y.name==='string'&&y.name.trim())))return false;
   const strings=(o,fields)=>fields.every(k=>o[k]===undefined||typeof o[k]==='string');

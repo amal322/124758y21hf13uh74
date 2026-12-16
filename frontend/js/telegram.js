@@ -31,40 +31,40 @@ function tgText15(until){
  return new Date(until*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
 }
 function tgRosterCount20(){
- const people=operators20();
+ const people=db.people;
  return 'Привязано · '+people.filter(p=>telegramReady15(p.id)).length+' из '+people.length
 }
 function tgRows15(){
  const linked=new Set(integr8.telegramPaired||[]);
- const rows=operators20();
- // A former operator may still have a live binding or an unexpired invite.
+ const rows=[...db.people].sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ // A former employee may still have a live binding or an unexpired invite.
  // Keep the revoke action available without disclosing or renewing the link.
  for(const id of new Set([...linked,...tgInvites15.keys()])){
   if(rows.some(p=>p.id===id))continue;
-  const invite=tgInvites15.get(id),person=db.people.find(p=>p.id===id);
+  const invite=tgInvites15.get(id);
   if(!linked.has(id)&&!(invite?.expires>Date.now()/1000&&invite.bot===integr8.telegramBot))continue;
-  rows.push({id,operator:false,name:person?person.name+' · выезды отключены':'Нет в HR · '+id})
+  rows.push({id,former:true,operator:false,name:'Нет в HR · '+id})
  }
- if(!rows.length)return '<p class="cnCaption13 tgBlank15">Добавьте операторов в HR &amp; Payroll. Здесь можно будет создать персональную ссылку для каждого.</p>';
+ if(!rows.length)return '<p class="cnCaption13 tgBlank15">Добавьте сотрудников в HR &amp; Payroll. Здесь можно будет создать персональную ссылку для каждого.</p>';
  return '<ul class="tgRoster15">'+rows.map(p=>{
   const paired=linked.has(p.id),invite=tgInvites15.get(p.id);
-  const show=operator20(p)&&!paired&&invite?.expires>Date.now()/1000&&invite.bot===integr8.telegramBot;
-  const stage=paired?dot13('Привязан','ok'):show?dot13('Ожидаем вход','pending'):p.paused?dot13('Вне плана'):'';
+  const show=!p.former&&!paired&&invite?.expires>Date.now()/1000&&invite.bot===integr8.telegramBot;
+  const stage=paired?dot13('Привязан','ok'):show?dot13('Ожидаем вход','pending'):operator20(p)&&p.paused?dot13('Вне плана'):'';
   const action=paired?btn('conn13TgUnpair',p.id,'Отвязать','txt cnDanger13','Отвязать · '+p.name):
-   !operator20(p)?btn('conn13TgRevoke',p.id,'Отозвать ссылку','txt cnDanger13','Отозвать ссылку · '+p.name):
+   p.former?btn('conn13TgRevoke',p.id,'Отозвать ссылку','txt cnDanger13','Отозвать ссылку · '+p.name):
    btn('conn13TgPair',p.id,ico(show?'refresh-cw':'link',13)+(show?'Обновить':'Создать ссылку'),'btn',(show?'Обновить':'Создать')+' ссылку · '+p.name);
   const details=show?'<div class="tgInvite15"><div class="tgCopy15">'+
    inp('invite',invite.url,'','readonly autocomplete="off" spellcheck="false" aria-label="Ссылка для '+esc(p.name)+'"')+
    btn('conn13TgCopy',p.id,ico('copy',13)+'Копировать','btn','Копировать ссылку · '+p.name)+'</div>'+
    '<div class="tgLinkHint15"><small>Разовая ссылка до '+tgText15(invite.expires)+'. Передайте её только этому сотруднику.</small>'+
    btn('conn13TgRevoke',p.id,'Отозвать','txt cnDanger13','Отозвать ссылку · '+p.name)+'</div></div>':'';
-  return '<li><div class="tgWorker15">'+ico('user-round',14)+'<b class="clip">'+esc(p.name)+'</b>'+stage+action+'</div>'+details+'</li>'
+  return '<li><div class="tgWorker15">'+ico('user-round',14)+'<b class="clip" translate="no">'+esc(p.name)+'</b>'+(!p.former?'<small>'+(operator20(p)?'Выезды и задачи':'Задачи')+'</small>':'')+stage+action+'</div>'+details+'</li>'
  }).join('')+'</ul>'
 }
 function telegramSettings15(enabled){
  const active=active13('telegram');
- const header='<div class="cnSetTitle13"><h3>Бот для смен</h3><span>'+ico('lock-keyhole',13)+'Личные чаты</span></div>';
- const steps='<p class="cnCaption13">Подтвердите и разошлите маршруты на сегодня или завтра по Ташкенту. Для каждой смены и заказа оператор получит отдельное расписание. В день выезда запустите нужную смену и опубликуйте задания с кнопками. Команда /plan показывает активные выезды по времени, включая другие заказы. Оператор отмечает прибытие, отправляет фото и подтверждает начало записи. При сбое бот запрашивает число свободных устройств.</p>';
+ const header='<div class="cnSetTitle13"><h3>Бот для смен и задач</h3><span>'+ico('lock-keyhole',13)+'Личные чаты</span></div>';
+ const steps='<p class="cnCaption13">В таск-менеджере сохраните задачу с исполнителем и отправьте её в Telegram из карточки. Для выездов подтвердите и разошлите маршруты на сегодня или завтра по Ташкенту. Для каждой смены и заказа оператор получит отдельное расписание. В день выезда запустите нужную смену и опубликуйте задания с кнопками. Команда /plan показывает активные выезды по времени, включая другие заказы. В новых сменах каждый отмечает выезд, прибытие, начало и конец своей настройки. Старший отправляет фото и подтверждает начало и завершение записи. При сбое бот запрашивает число свободных устройств.</p>';
  const info='<p class="cnCaption13">Для пересчёта в реальном времени оставьте локальный сервис и одну вкладку EGOX открытыми. После остановки сервиса токен, привязки и очередь событий удаляются.</p>';
  if(!active)return '<section id="tgSettings15">'+header+'<form method="post" id="tgSetup15" autocomplete="off" class="cnForm13">'+
   secretField13('Токен Telegram Bot API','token','telegram','1234567890:AA…',512,enabled)+
@@ -73,9 +73,9 @@ function telegramSettings15(enabled){
  return '<section id="tgSettings15">'+header+connTest13('telegram')+connNote13('telegram')+
   '<div class="cnSync13"><span id="tgLive15">'+esc(tgLiveText15())+'</span>'+btn('conn13TgRefresh','',ico('refresh-cw',13)+'Обновить','txt')+'</div>'+
   '<p id="tgWarning15" class="cnMessage13 err" role="status">'+esc(tgWarning15)+'</p>'+
-  '<div class="cnSetTitle13 tgHeading15"><h3>Операторы</h3><span id="tgRosterCount20">'+tgRosterCount20()+'</span></div>'+
-  (db.people.some(operator20)?'<p class="cnCaption13">Передайте оператору персональную ссылку. В течение 15 минут он должен открыть чат с @'+esc(integr8.telegramBot)+' и нажать «Старт». Задания поступят после публикации смены.</p>':'')+
-  '<div id="tgRows15">'+tgRows15()+'</div><details class="cnHelp13"><summary>'+ico('circle-help',14)+'Как работает смена'+ico('chevron-down',13)+'</summary>'+steps+info+'</details></section>'
+  '<div class="cnSetTitle13 tgHeading15"><h3>Сотрудники</h3><span id="tgRosterCount20">'+tgRosterCount20()+'</span></div>'+
+  (db.people.length?'<p class="cnCaption13">Передайте сотруднику персональную ссылку. В течение 15 минут он должен открыть чат с @'+esc(integr8.telegramBot)+' и нажать «Старт». Выезды поступят после публикации смены. Обычную задачу отправьте из её карточки.</p>':'')+
+  '<div id="tgRows15">'+tgRows15()+'</div><details class="cnHelp13"><summary>'+ico('circle-help',14)+'Как отправить задания'+ico('chevron-down',13)+'</summary>'+steps+info+'</details></section>'
 }
 function tgRowsRefresh15(){
  const heading=$('#tgRosterCount20');
@@ -135,7 +135,7 @@ async function tgChange15(path,id=''){
  if(!telegramReady15()||saving13||view!=='connections'||f.provider!=='telegram')return;
  const note=$('#tgSettings15 .apiNote8');
  const person=db.people.find(p=>p.id===id);
- if(path==='pair'&&(!operator20(person)||telegramReady15(id)))return;
+ if(path==='pair'&&(!person||telegramReady15(id)))return;
  if(path==='unpair'&&(!id||(!telegramReady15(id)&&!tgInvites15.has(id))))return;
  const revoke=path==='unpair'&&tgInvites15.has(id);
  saving13=true;
@@ -160,7 +160,7 @@ async function tgChange15(path,id=''){
 async function telegramAct15(action,id,el){
  if(!telegramReady15()||saving13||view!=='connections'||f.provider!=='telegram')return;
  if(action==='conn13TgRefresh')return telegramPoll15();
- if(['conn13TgCopy','conn13TgPair'].includes(action)&&!operator20(db.people.find(p=>p.id===id)))return;
+ if(['conn13TgCopy','conn13TgPair'].includes(action)&&!db.people.some(p=>p.id===id))return;
  if(action==='conn13TgCopy'){
   const entry=tgInvites15.get(id);
   if(!entry||entry.expires<=Date.now()/1000||entry.bot!==integr8.telegramBot){
@@ -209,7 +209,10 @@ async function tgDrain15(){
   if(rev!==tgRevision15||tgStale15||!telegramReady15())return;
   if(blocked.has(e.scope))continue;
   let accepted=false;
-  try{accepted=!!(await telegramEvent15(e))}catch{}
+  try{
+   const task=e.type==='taskStart'||e.type==='taskEnd';
+   accepted=!!(await (task?taskBotEvent31(e):telegramEvent15(e)))
+  }catch{}
   if(accepted)ack.push(e.id);
   else blocked.add(e.scope)
  }
@@ -218,7 +221,7 @@ async function tgDrain15(){
   const result=await api8('telegram/ack',{ids:ack});
   if(rev===tgRevision15)integr8.telegramPending=result.pending
  }
- if(rev===tgRevision15)tgWarn15(blocked.size?'Не все события удалось записать. Проверьте смену и сохранение данных. События остаются в очереди.':'')
+ if(rev===tgRevision15)tgWarn15(blocked.size?'Не все события удалось записать. Проверьте задачи, смену и сохранение данных. События остаются в очереди.':'')
 }
 async function telegramPoll15(){
  clearTimeout(tgTimer15);tgTimer15=null;

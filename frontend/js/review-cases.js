@@ -24,7 +24,9 @@ function rvSample22(){
     opApply15(o,r,ev);return true
    }
    const arr=driver.arrive+delay,start=Math.max(arr+j.setup,j.start+delay)+setup;
-   if(!add('depart',driver.depart)||!add('arrive',arr)||!add('photo',start-1,{photo:'sample'})||!add('start',start))return;
+   if(!add('depart',driver.depart)||!add('arrive',arr))return;
+   if(r.setup25&&(!add('setupStart',Math.max(arr,j.start-j.setup))||!add('setupEnd',start)))return;
+   if(!add('photo',r.setup25?start:start-1,{photo:'sample'})||!add('start',start))return;
    if(finish)add('done',Math.max(start+1,j.end),{hours:Math.max(0,j.hours-loss)})
   }
   visit('example2',18,6,0);
@@ -72,7 +74,7 @@ function rvStore22(feed,rows,action,args={}){
   const v=x.visit,r=v.r;
   const log={at,action,note,ownerName:owner?owner.name:prev.ownerName||'',title:x.title,
    order:r.orderId,orderName:v.order?.name||'Заказ',date:r.date,shift:shiftNo18(r),ref:v.ref,
-   pid:x.pid,site:v.j?.siteId||'',name:v.j?.name||'',operator:x.pid?rvWho17(v,x.pid):'',team:v.j?.crew.map(p=>p.personId)||[],state:v.j?.state||''};
+   pid:x.pid,site:v.j?.siteId||'',name:v.j?.name||'',operator:x.pid?rvWho17(v,x.pid):'',team:x.personal25?[x.pid]:v.j?.crew.map(p=>p.personId)||[],state:v.j?.state||''};
   pending.push([x.id,{...prev,status,at,sent:true,...(owner?{owner:owner.id,ownerName:owner.name}:{}),
     trail22:[log,...rvCase22(feed,x).history]}])
  }
@@ -126,7 +128,7 @@ function rvSummary22(visits,signals,today=opDay15(Date.now())){
   }
   const shift=runs.get(r.id);
   if(narrow)shift.target+=lifeUnits8(j.hours);
-  j.crew.forEach(p=>team.add(p.personId));
+  j.crew.forEach(p=>{if(!f.rvPerson17||f.rvPerson17===p.personId)team.add(p.personId)});
   if(j.state==='recording'&&(v.rehearsal||r.date===today)){active++;devices+=j.devices}
   if(j.state==='done'){shift.recorded+=lifeUnits8(j.actual);done++}
   else if((v.rehearsal||r.date>=today)&&!opDone15(j)&&!j.blockers?.length)shift.forecast+=lifeUnits8(j.hours)
@@ -140,7 +142,7 @@ function rvSummary22(visits,signals,today=opDay15(Date.now())){
 }
 function rvCsv22(m){
  const rows=[];
- const label=m.feed.prefs.fixture?'Пример смены':trainingMode16()?'Учебная база':'Рабочая база';
+ const label=m.feed.prefs.fixture?'Пример смены':trainingMode16()?'Учебная база':'EGOX';
  if(m.status==='decisions'){
   rows.push(['Дата решения','Дата смены','Смена','Заказ','Локация','Сигнал','Действие','Ответственный','Комментарий']);
   for(const h of m.decisions)rows.push([rvMoment22(h.at),h.date,h.shift,h.orderName,h.name,h.title,rvStatusText22[h.action],h.ownerName,h.note])
@@ -148,13 +150,15 @@ function rvCsv22(m){
   rows.push(['Дата смены','Смена','Заказ','Локация','Оператор','Источник','Дата события','Время','Событие','Подробности']);
   for(const e of m.events)rows.push([e.visit.r.date,shiftNo18(e.visit.r),e.visit.order?.name,e.visit.j?.name,e.pid?rvWho17(e.visit,e.pid):'',rvSource22(e.e),e.eventDate||e.visit.r.date,rvClock17(e.minute),e.title,e.text])
  }else if(['metrics','team'].includes(m.status)){
-  rows.push(['Дата','Смена','Заказ','Локация','Оператор','Статус','Дорога по плану, мин','Дорога по факту, мин','Общая настройка по плану, мин','Общая настройка по факту, мин','Запуск по плану','Запуск по факту','Доля фактического сбора, ч']);
+  rows.push(['Дата','Смена','Заказ','Локация','Оператор','Статус','Дорога по плану, мин','Дорога по факту, мин','Общая настройка по плану, мин','Общая настройка по факту, мин','Запуск по плану','Запуск по факту','Доля фактического сбора, ч','Начало личной настройки','Окончание личной настройки','Личная настройка, мин','Проверка отметок настройки']);
   for(const v of m.jobs)for(const [i,l] of v.timings.legs.entries()){
    const pid=l.p.personId;
    if(f.rvPerson17&&f.rvPerson17!==pid)continue;
    const value=v.j.state==='done'?lifeUnits8(v.j.actual):null,n=v.j.crew.length;
+   const own=v.r.setup25?l.setup25:null;
    rows.push([v.r.date,shiftNo18(v.r),v.order?.name,v.j.name,l.p.name,opStates15[v.j.state],l.plan,l.road,v.timings.setupPlan,v.timings.setup,rvClock17(v.base.start),rvClock17(v.timings.start),
-    value===null?null:(Math.floor(value/n)+(i<value%n?1:0))/100])
+    value===null?null:(Math.floor(value/n)+(i<value%n?1:0))/100,
+    rvClock17(own?.start),rvClock17(own?.end),own?.minutes,own?.warning])
   }
  }else{
   rows.push(['Дата','Смена','Заказ','Локация','Оператор','Время','Важность','Тип','Сигнал','Описание','Статус','Ответственный','Рекомендация','Последняя запись']);

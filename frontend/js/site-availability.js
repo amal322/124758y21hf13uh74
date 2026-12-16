@@ -22,7 +22,7 @@ function workCatalog12(row,selected){
  return '<div class="workCatalog12">'+list.map(({p,l})=>{
   const r={l1:parent,l2:k,topic:p.name,siteId:l.id};
   const on=selected.has(ordKey(r));
-  return btn('ordLiveWork12',JSON.stringify([l.id,p.id]),'<span>'+ico(on?'check':'plus',13)+esc(p.name)+(loc?'':'<small>'+esc(l.name)+'</small>')+'</span><span>'+workText12(p)+'</span>','workChoice12 '+(on?'on':''),(on?'Выбрано':'Добавить процесс')+' · '+p.name+' · '+l.name,'aria-pressed="'+on+'"')
+  return btn('ordLiveWork12',JSON.stringify([l.id,p.id]),'<span>'+ico(on?'check':'plus',13)+esc(p.name)+(loc?'':'<small translate="no">'+esc(l.name)+'</small>')+'</span><span>'+workText12(p)+'</span>','workChoice12 '+(on?'on':''),(on?'Выбрано':'Добавить процесс')+' · '+p.name+' · '+l.name,'aria-pressed="'+on+'"')
  }).join('')+'</div>'
 }
 function workGroups12(o,r){
@@ -45,7 +45,7 @@ function workFields12(row,r,o){
  const groups=workGroups12(o,r),active=groups.filter(g=>g.units>0);
  const label=active.length>1?'Разбить по процессам':'Уточнить процесс';
  const html=groups.length?'<span class="workCaption12">Работники площадки · за смену</span>'+
-   groups.map(g=>'<div class="workGroup12"><b>'+esc(g.name)+'</b>'+
+   groups.map(g=>'<div class="workGroup12"><b translate="no">'+esc(g.name)+'</b>'+
     g.rows.map(({p,l})=>'<div><span class="clip" title="'+esc(l.name)+'">'+esc(l.name)+'</span><span>'+workText12(p)+'</span></div>').join('')+'</div>').join('')+
    (!r.topic&&active.length?btn('ordLiveWork12','split',ico('layers',13)+label+(active.length>1?' · '+active.length:''),'txt link splitWork12','Разделить часы строки пропорционально доступным часам работников'):''):
    r.l1||r.topic?'<small>Нет данных о работниках. Укажите процессы в карточке локации.</small>':'';
@@ -122,7 +122,7 @@ function planWork12(o,p){
   const reason=loc?.status==='red'?'Площадка недоступна':!rows.length?'Нет данных о работниках':'';
   const data=rows.map(proc=>{
    const k=key+':'+proc.id,n=events.get(k)||0;events.set(k,n+1);
-   return '<div class="pwItem12"><span>'+esc(proc.name)+'</span><span>'+number(proc.workers)+' чел.</span><span>'+hr7(proc.hours)+'/чел.</span><b>'+hr7(processHours12(proc))+'/смену</b></div>'
+   return '<div class="pwItem12"><span translate="no">'+esc(proc.name)+'</span><span>'+number(proc.workers)+' чел.</span><span>'+hr7(proc.hours)+'/чел.</span><b>'+hr7(processHours12(proc))+'/смену</b></div>'
   }).join('');
   const countShifts=rows.length?(supply?Math.ceil(Math.round(s.hours*100)/supply):0):null;
   const need=countShifts===null?'':countShifts?count(countShifts,'смена','смены','смен'):'Нет доступных часов';

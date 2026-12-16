@@ -7,6 +7,18 @@
   return currentShift16()
  };
  let t=reset(),d=t.r.date;
+ // Hourly readings use [start,end), ignore canceled/failed work and
+ // only increment confirmed hours when the completion was received.
+ const visit={id:'onsite',start:510,end:570,devices:4,hours:3.5,state:'done',actual:3};
+ const points=timelinePoints17([visit,{...visit,id:'failed',state:'issue'},{...visit,id:'off',state:'cancelled'}],
+   [{jobId:'onsite',type:'done',minute:575}],[510,540,570,575]);
+ eq(points.map(x=>[x.devices,x.planned,x.actual]),[[4,0,0],[4,1.75,0],[0,3.5,0],[0,3.5,3]]);
+ const late=clone(t.r),leg=late.jobs[0].crew[0];
+ leg.projectedFree=leg.free+23;
+ ok(timeline15('list',late,t.o).includes('data-title="Свободен"><b>'+opClock15(leg.projectedFree)));
+ ok(timeline15('gantt',late,t.o).includes('Ожидание · 23 мин'));
+ const hourly=simHours17({run:{jobs:[{...visit,crew:[{personId:'staff',depart:480,free:540,handoff18:{end:545}}]}],cfg:{start:480,end:600},date:d},planned:{operators:1,devices:4}});
+ ok(hourly.includes('9:00 · 1 оп.'));
  const a={start:480,end:840,target:0},b={start:840,end:1200,target:0};
  const pair=()=>{
   let c=currentShift16(),raw=c.raw;
@@ -35,6 +47,8 @@
  for(const j of r1.jobs){
   const marks=j.crew.flatMap(p=>[['depart',p.depart,p],['arrive',p.arrive,p]]);
   marks.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])*-1);
+  for(const p of j.crew)marks.push(['setupStart',j.start-j.setup,p]);
+  for(const p of j.crew)marks.push(['setupEnd',j.start,p]);
   marks.push(['photo',j.start,j.crew[0]],['start',j.start,j.crew[0]],['done',j.end,j.crew[0]]);
   for(const [type,minute,p] of marks){
     const e={scope:r1.id,id:'proof'+(++n),jobId:j.id,personId:p.personId,type,minute,at:Date.parse(d+'T00:00:00+05:00')+minute*60000,source:'manual',hours:j.hours,photo:type==='photo'?'proofimg':undefined};
@@ -45,6 +59,11 @@
  const r2=opSaved15(t2.raw,d,2);eq(r2.id,ids[1]);eq(opSaved15(t2.raw,d).id,ids[0]);
  eq(lifeUnits8(r2.hours)+lifeUnits8(r1.hours),21800);
  eq(opSummary15(r2).facts,0);
+ // Viewing the PM shift must not forget its booking after AM is finished.
+ for(const current of [morning(),later()]){
+  const hold=simBuild15(current.o,current.r).pending;
+  eq(hold?.count,1);eq(hold.hours,r2.hours);eq(hold.runs[0].id,r2.id)
+ }
  const firstPeople=r1.jobs.flatMap(j=>j.crew.map(c=>c.personId));
  ok(r2.jobs.some(j=>j.crew.some(p=>firstPeople.includes(p.personId))));
  ok(!r2.jobs.some(j=>opBlocked15(t2.raw,r2,j).length));

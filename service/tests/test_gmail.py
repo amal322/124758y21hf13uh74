@@ -161,9 +161,37 @@ class GmailTests(unittest.TestCase):
         self.assertFalse(self.http('/api/gmail/disconnect', {})['gmail'])
         self.assertIsNone(self.orders.gmail.session)
         self.http('/api/gmail/file', {'id': '123abc', 'attachmentId': 'AA-b_3'}, 409)
-        for path in self.cache.iterdir():
+        for path in self.cache.rglob("*"):
+            if not path.is_file(): continue
             for secret in (ACCESS, REFRESH, APP['clientSecret'], SUBJECT):
                 self.assertNotIn(secret.encode(), path.read_bytes())
+
+    def test_detached_body_does_not_include_forwarded_mail(self):
+        self.login()
+        parts = [
+            dict(mimeType='message/rfc822', filename='forward.eml',
+                 parts=[dict(mimeType='text/plain', body=encoded(b'other contract'))]),
+            dict(mimeType='text/html', body={'attachmentId': 'unused-html'}),
+            dict(mimeType='text/plain', body={'attachmentId': 'unnamed-file'},
+                 headers=[{'name': 'Content-Disposition', 'value': 'attachment'}]),
+            dict(mimeType='text/plain', body={'attachmentId': 'body-id'}),
+            dict(mimeType='text/plain', filename='file.txt', body={'attachmentId': 'unused-file'}),
+        ]
+        self.api.reset_mock()
+        self.api.side_effect = [{'payload': {'parts': parts}}, encoded(BODY.encode())]
+        self.assertEqual(self.http('/api/gmail/body', {'id': '123abc'}), {'text': BODY})
+        self.assertEqual(self.api.call_count, 2)
+        self.assertEqual(self.api.call_args.args[0], mail.GMAIL + 'messages/123abc/attachments/body-id')
+
+    def test_malformed_mail_and_refresh_are_provider_errors(self):
+        self.login()
+        self.api.side_effect = [{'payload': {'parts': [None]}}, {'size': 500, 'data': 'YQ=='},
+                                {'access_token': ['broken']}]
+        self.http('/api/gmail/body', {'id': '123abc'}, 502)
+        self.http('/api/gmail/file', {'id': '123abc', 'attachmentId': 'AA-b_3'}, 502)
+        self.orders.gmail.session['expiry'] = 1
+        self.http('/api/gmail/search', {}, 502)
+        self.assertEqual(self.orders.gmail.session['token'], ACCESS)
 
     def test_size_errors_and_invalid_paths(self):
         self.login()

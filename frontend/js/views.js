@@ -1,9 +1,26 @@
-function topbar(){
-return '<header class="top"><div class="topnav">'+ib('toggleNav','','panel-left','Боковая панель','toggle',16)+'<div class="spacer"></div>'+ib('go','history','history','История изменений','history',15)+ib('back','','chevron-left','Назад','',16,back.length?'':'disabled')+ib('forward','','chevron-right','Вперёд','',16,forward.length?'':'disabled')+'</div><div class="tabs">'+tabs.map(t=>'<div class="tab '+(activeTab===t.id?'current':'')+'">'+btn('tab',t.id,ico(t.state.view==='planning'&&t.state.f.opReviews?'git-pull-request':screens[t.state.view][1])+'<span>'+esc(tabLabel9(t.state))+'</span>','tabname')+(tabs.length>1?ib('closeTab',t.id,'x','Закрыть вкладку','',13):'')+'</div>').join('')+ib('newTab','','plus','Новая вкладка','addtab',16)+'</div><span id="toast" role="status" aria-live="polite"></span></header>'}
-function homeView(){
- const shortcuts=[['map','Locations',sites(db.locs.length)],['orders','Customers and Orders',count(db.orders.length,'заказ','заказа','заказов')],['planning','Планирование',count(planOrders11().length,'заказ','заказа','заказов')],['people','HR & Payroll',count(db.people.length,'сотрудник','сотрудника','сотрудников')],['connections','Подключения','Gmail · Slack · OpenAI · Telegram']];
- return header('Главная',null,null,ib('go','search','search','Поиск'))+'<div class="bodyScroll homeView"><div class="launch"><div class="homeMark">'+LOGO.mark+'</div>'+lineTitle('Рабочая область')+shortcuts.map(([k,label,hint])=>btn('go',k,ico(screens[k][1],17)+'<b>'+label+'</b><span class="spacer"></span><span>'+hint+'</span>'+ico('chevron-right',14),'launchRow')).join('')+'</div></div>'
+// Change only the grid when opening the sidebar. Replacing the document
+// here would also discard uploads, selections and the signed-in Money iframe.
+function compactShell29(){
+ return view==='finance'||view==='search'?!f.sideOpen29:compact
 }
+function navOpen29(){return isNarrow()?mobileNav:!compactShell29()}
+function layoutNav29(){
+ root.classList.toggle('compact',compactShell29());
+ root.classList.toggle('mobileNav',mobileNav);
+ $('.top .toggle')?.setAttribute('aria-expanded',String(navOpen29()))
+}
+function toggleNav29(){
+ if(isNarrow())mobileNav=!mobileNav;
+ else if(view==='finance'||view==='search')f.sideOpen29=!f.sideOpen29;
+ else compact=!compact;
+ layoutNav29()
+}
+window.matchMedia?.('(max-width:1069px)')?.addEventListener?.('change',()=>{
+ mobileNav=false;layoutNav29()
+});
+function topbar(){
+return '<header class="top"><div class="topnav">'+ib('toggleNav','','panel-left','Боковая панель','toggle',16,'aria-expanded="'+navOpen29()+'"')+'<div class="spacer"></div>'+(view==='home'?'':ib('go','history','history','История изменений','history',15))+ib('back','','chevron-left','Назад','',16,back.length?'':'disabled')+ib('forward','','chevron-right','Вперёд','',16,forward.length?'':'disabled')+'</div><div class="tabs">'+tabs.map(t=>'<div class="tab '+(activeTab===t.id?'current':'')+'">'+btn('tab',t.id,ico(t.state.view==='planning'&&t.state.f.opReviews?'git-pull-request':screens[t.state.view][1])+'<span>'+esc(tabLabel9(t.state))+'</span>','tabname',tabLabel9(t.state))+(tabs.length>1?ib('closeTab',t.id,'x','Закрыть вкладку','',13):'')+'</div>').join('')+ib('newTab','','plus','Новая вкладка','addtab',16)+'</div><span id="toast" role="status" aria-live="polite"></span></header>'}
+function homeView(){return aiHome24()}
 function header(title,total,action,more=''){
 return '<div class="head"><h1>'+title+'</h1>'+(total==null?'':'<span class="tally">'+total+'</span>')+(action==='newLoc'&&['map','list'].includes(view)?btn('goKeep',view==='map'?'list':'map',view==='map'?ico('list',14)+'Все локации':ico('map',14)+'Карта','switch5'):'')+'<div class="spacer"></div>'+more+(action?btn(action,'',ico('plus',15)+(action==='newAgent'?'Новый агент':'Новая локация'),'primaryAction'):'')+'</div>'}
 function toolbar(){
@@ -76,12 +93,12 @@ const list=L1(targets).sort((a,b)=>targets.filter(i=>TAX[i][0]===b).length-targe
 return '<div class="bodyScroll">'+(list.length?'<div class="simpleTable"><div class="catgrid hd"><span>Категория</span><span>Города</span><span>Агенты</span><span>Локации</span><span></span></div>'+list.map(l1=>{let g=targets.filter(i=>TAX[i][0]===l1),k='cov'+l1;
 return '<div class="group">'+btn('collapse',k,ico(collapsed.has(k)?'chevron-right':'chevron-down',13)+ico('layers',15)+esc(l1)+'<span class="qty">'+g.length+' L2</span>','toggleGroup')+'<div class="spacer"></div>'+btn('byL1',l1,'Локации '+ico('chevron-right',13),'txt')+'</div>'+(!collapsed.has(k)?g.map(i=>{let ls=rows.filter(l=>l.cats.includes(i)&&matchesCat(l,i,f));return btn('byL2',i,'<span class="clip">'+esc(TAX[i][1])+'</span><span class="clip">'+esc(uniq(ls.map(l=>l.city)).join(', '))+'</span><span class="clip">'+esc(uniq(ls.map(l=>aname(l.agent))).join(', '))+'</span><span>'+ls.length+'</span>'+ico('chevron-right',14),'catgrid tr',TAX[i][1])}).join(''):'')}).join('')+'</div>':empty('Нет привязанных категорий','Укажите L1 и L2 в карточке локации.',btn('goKeep','list','К локациям','btn'),'layers'))+'</div><footer class="summary">'+sites(rows.length)+' · '+list.length+' L1 · '+targets.length+' L2<span class="spacer"></span>По карточкам локаций</footer>'}
 function historyRows(list){return list.map(e=>'<div class="eventrow">'+ico(e.type==='loc'?'map-pin':e.type==='order'?'package':'user-round',16)+'<div>'+(['contract','person','hr'].includes(e.type)?btn('go',e.type==='contract'?'contracts':'people',esc(e.title),'evname'):e.type==='order'&&!db.orders.some(o=>o.id===e.id)?esc(e.title):btn(e.type==='order'?'ordOpen':e.type==='customer'?'custOpen':e.type,e.id,esc(e.title),'evname'))+'<span> · '+esc(e.action)+'</span>'+(e.details?'<p>'+esc(e.details)+'</p>':'')+'</div><time>'+esc(pretty(e.at))+'</time></div>').join('')}
-function historyView(){const logs=historyEntries13();return header('История изменений',logs.length)+'<div class="bodyScroll"><div class="historyList">'+historyRows(logs)+'</div>'+(logs.length?'':empty('Пока нет изменений','Здесь появятся изменения статусов, контактов, документов и назначений агентов.','','history'))+'</div>'}
+function historyView(){const logs=historyEntries13();return header('Журнал событий',logs.length)+'<div class="bodyScroll"><div class="historyList">'+historyRows(logs)+'</div>'+(logs.length?'':empty('Пока нет изменений','Здесь появятся изменения статусов, контактов, документов и назначений агентов.','','history'))+'</div>'}
 function searchHits(){
  const q=fold(f.q),locs=db.locs.filter(l=>searchLoc(l,q)),agents=db.agents.filter(a=>fold([a.name,countryName(a.country),a.phone].join(' ')).includes(q)),pair=cats(db.locs).filter(i=>fold(TAX[i].join(' ')).includes(q));
  if(!q)return empty('Поиск','Найдите заказ по клиенту или локацию по процессу, городу, агенту и категории.','','search');
  function section(k,t,arr,html){if((searchType!=='all'&&searchType!==k)||!arr.length)return '';return '<div class="sectitle">'+t+'<span>'+arr.length+'</span></div>'+arr.map(html).join('')}
- let results=section('customers','Клиенты',(db.customers||[]).filter(c=>fold([c.name,c.contact,c.email,c.phone,c.website].join(' ')).includes(q)),c=>btn('custOpen',c.id,ico('building-2')+'<b class="clip">'+esc(c.name)+'</b><span class="clip">'+esc(c.contact||c.website)+'</span>','hit'))+section('orders','Заказы',db.orders.filter(o=>fold([o.name,o.client,o.owner,o.note,...o.requirements.flatMap(reqSearch7)].join(' ')).includes(q)),o=>btn('ordOpen',o.id,ico('package')+'<b class="clip">'+esc(o.name)+'</b><span class="clip">'+esc(o.client||ordRegion(o))+' · '+ordHours(o)+'</span>','hit'))+section('list','Локации',locs,l=>btn('loc',l.id,ico(iconFor(l))+'<div class="ctxHit"><b class="clip">'+esc(l.name)+'</b>'+ctxNote(ctxRecord(l,q))+'</div><span class="clip">'+esc(l.city)+' · '+esc(aname(l.agent))+'</span>','hit ctxFound'))+section('agents','Агенты',agents,a=>btn('agent',a.id,avatar(a.id)+'<b>'+esc(a.name)+'</b><span>'+esc(countryName(a.country))+'</span>','hit'))+section('cats','Категории',pair,i=>btn('byL2',i,ico('layers')+'<b class="clip">'+esc(TAX[i][1])+'</b><span class="clip">'+esc(TAX[i][0])+'</span>','hit'));
+ let results=section('customers','Клиенты',(db.customers||[]).filter(c=>fold([c.name,c.contact,c.email,c.phone,c.website].join(' ')).includes(q)),c=>btn('custOpen',c.id,ico('building-2')+'<b class="clip" translate="no">'+esc(c.name)+'</b><span class="clip">'+esc(c.contact||c.website)+'</span>','hit'))+section('orders','Заказы',db.orders.filter(o=>fold([o.name,o.client,o.owner,o.note,...o.requirements.flatMap(reqSearch7)].join(' ')).includes(q)),o=>btn('ordOpen',o.id,ico('package')+'<b class="clip" translate="no">'+esc(o.name)+'</b><span class="clip">'+esc(o.client||ordRegion(o))+' · '+ordHours(o)+'</span>','hit'))+section('list','Локации',locs,l=>btn('loc',l.id,ico(iconFor(l))+'<div class="ctxHit"><b class="clip" translate="no">'+esc(l.name)+'</b>'+ctxNote(ctxRecord(l,q))+'</div><span class="clip">'+esc(l.city)+' · '+esc(aname(l.agent))+'</span>','hit ctxFound'))+section('agents','Агенты',agents,a=>btn('agent',a.id,avatar(a.id)+'<b translate="no">'+esc(a.name)+'</b><span>'+esc(countryName(a.country))+'</span>','hit'))+section('cats','Категории',pair,i=>btn('byL2',i,ico('layers')+'<b class="clip">'+esc(TAX[i][1])+'</b><span class="clip">'+esc(TAX[i][0])+'</span>','hit'));
  return results?'<div class="hits">'+results+'</div>':empty('Ничего не найдено','Попробуйте указать часть названия.','','search-x')
 }
 function searchView(){return '<div class="head searchhead">'+ico('search',17)+inp('q',f.q,'Заказ, клиент, локация, агент или категория…','id="globq" autocomplete="off" type="search"')+'</div><div class="bar"><div class="pills">'+[['all','Все'],['list','Локации'],['orders','Заказы'],['customers','Клиенты'],['agents','Агенты'],['cats','Категории']].map(([k,title])=>btn('stype',k,title,'pill '+(searchType===k?'on':''))).join('')+'</div></div><div class="bodyScroll" id="results">'+searchHits()+'</div>'}
@@ -100,16 +117,19 @@ function render(reset=false){
  lastMapFilter5=signature;lastNonEnv14=base14;
 
  let el=$('.bodyScroll'), y=reset?0:el?.scrollTop||0,x=reset?0:el?.scrollLeft||0,sideY=reset?0:$('.sideScroll')?.scrollTop||0;
- mapobj?.destroy();mapobj=null;field14=null;tabSave();let rows=filtered();
- let body=view==='finance'?finView24():view==='home'?homeView():view==='orders'?ordersView():view==='contracts'?contractsView10():view==='people'?peopleView10():view==='connections'?settingsView8():view==='planning'?planner11():view==='agents'?agentsView():view==='history'?historyView():view==='search'?searchView():header(screens[view][0],view==='cats'?null:rows.length,'newLoc',ctxHeader())+toolbar()+(view==='list'?renderList(rows):view==='cats'?coverage(rows):renderMap(rows));
- root.className=[compact||view==='search'?'compact':'',mobileNav?'mobileNav':'',picked?'detail':'' ].join(' ');
- root.innerHTML=topbar()+rail()+side()+'<main class="window"><div class="pane">'+body+'</div>'+(picked?detailPanel():'')+'</main>';
- if($('.bodyScroll')){$('.bodyScroll').scrollTop=y;$('.bodyScroll').scrollLeft=x}$('.sideScroll').scrollTop=sideY;
+ mapobj?.destroy();mapobj=null;field14=null;tabSave();aiRoute24();let rows=filtered();
+ let body=view==='orderfin'?finView24():view==='home'?homeView():view==='finance'?moneyFrame32():view==='orders'?ordersView():view==='contracts'?contractsView10():view==='people'?peopleView10():view==='connections'?settingsView8():view==='planning'?planner11():view==='agents'?agentsView():view==='history'?historyView():view==='search'?searchView():header(view==='list'?'Список локаций':screens[view][0],view==='cats'?null:rows.length,'newLoc',ctxHeader())+toolbar()+(view==='list'?renderList(rows):view==='cats'?coverage(rows):renderMap(rows));
+ root.className=[compactShell29()?'compact':'',mobileNav?'mobileNav':'',picked?'detail':'' ].join(' ');
+ root.innerHTML=topbar()+rail()+side()+'<main class="window"><div class="pane">'+body+'</div>'+(picked?detailPanel():'')+'<div id="aiDock24">'+aiDock24()+'</div></main>';
+ aiMounted24();
+ if($('.bodyScroll')){$('.bodyScroll').scrollTop=y;$('.bodyScroll').scrollLeft=x}if($('.sideScroll'))$('.sideScroll').scrollTop=sideY;
  if($('#allcheck'))$('#allcheck').indeterminate=!!checked.size&&checked.size<rows.length;
  if(view==='map')activateMap(rows,camera);
  if(view==='planning'&&!fly)riskMounted10();
  if(typeof autoRisk16==='function')autoRisk16();
- if(['orders','connections','planning','contracts'].includes(view)&&typeof window!=='undefined')refreshIntegrations8();
+ const monitor31=onServer23&&!integr8.available&&(view==='people'||view==='home'&&f.aiPage24==='tasks'||
+  db.tasks25?.rows.some(t=>t.bot31)||db.runs15?.some(r=>r.live&&r.date===day()));
+ if((monitor31||['orders','connections','planning','contracts'].includes(view))&&typeof window!=='undefined')refreshIntegrations8();
  $('.tab.current')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 

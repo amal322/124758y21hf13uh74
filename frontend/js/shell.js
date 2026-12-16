@@ -2,30 +2,21 @@
 const areas13=[
  ['home','house','Главная'],['map','map-pin','Locations'],['orders','package','Customers and Orders'],
  ['planning','calendar-range','Планирование'],['people','users-round','HR & Payroll'],
- ['connections','plug','Подключения'],['history','history','История изменений'],['search','search','Поиск']
+ ['finance','wallet','Деньги'],['connections','plug','Подключения'],['history','history','История изменений'],['search','search','Поиск']
 ];
 function currentArea13(){return view==='contracts'?'orders':['list','agents','cats'].includes(view)?'map':view}
-function workspaceMode16(){
- if(typeof trainingMode16!=='function')return '';
- const train=trainingMode16(),state=train?'Учебная':'Рабочая';
- const target=train?'рабочую':'учебную';
- const title=train?'Учебные данные хранятся отдельно. Внешние сервисы отключены.':'Рабочие данные сохраняются отдельно от учебных.';
- const action='Перейти в '+target+' базу';
- const current='<span class="modeState16"><i></i>'+state+'<span> база</span></span>';
- const destination='<span class="modeTarget16">'+(train?'В рабочую':'В учебную')+'</span>'+ico('arrow-right-left',13);
- return '<div class="mode16'+(train?' training':'')+'" title="'+title+'">'+
-  btn('training16Toggle','',current+destination,'modeSwitch16',title+' '+action)+
-  (train?ib('training16Reset','','rotate-ccw','Сбросить учебную базу','',13):'')+'</div>'
+function moduleAgent28(){
+ const trigger=aiTrigger24();
+ return trigger?'<div class="moduleAgent28">'+trigger+'</div>':''
 }
 function rail(){
  const current=currentArea13();
- return workspaceMode16()+'<nav class="rail" aria-label="Модули">'+btn('go','home',LOGO.mark,'brandSign','Главная EGOX')+
- areas13.map(([v,icon,t])=>{
+ return moduleAgent28()+'<nav class="rail" aria-label="Модули">'+btn('go','home',LOGO.mark,'brandSign','Главная EGOX')+
+ areas13.filter(([v])=>v!=='history'||view!=='home').map(([v,icon,t])=>{
   const reviews=current==='planning'&&!!f.opReviews,selected=current===v&&!reviews;
   return ib('go',v,icon,t,selected?'on':'',15,selected?'aria-current="page"':'')+(v==='planning'?
    btn('rv17Open','','<span class="rvRail22">'+ico('git-pull-request',15)+'<i data-rv22-dot '+(reviewsCount17()?'':'hidden')+'></i></span>','ib'+(reviews?' on':''),'Reviews',reviews?'aria-current="page"':''):'')
- }).join('')+(finOwner24()?ib('go','finance','wallet','Финансы',current==='finance'?'on':'',15,current==='finance'?'aria-current="page"':''):'')+
- '<div class="spacer"></div>'+ib('data','','database','Данные и резервные копии',storable?'':'warn',15)+'</nav>'
+ }).join('')+ '<div class="spacer"></div>'+ib('appearance27','','settings','Настройки','',16)+ib('data','','database','Данные и резервные копии',storable?'':'warn',15)+'</nav>'
 }
 function navsection(key,label,contents,extra=''){
  const open=!collapsed.has(key);
@@ -40,6 +31,7 @@ const historyKeys13=[['loc','map-pin','Локации'],['agent','contact-round'
 function historyEntries13(){return db.events.filter(e=>!f.eventType||e.type===f.eventType)}
 function workspaceNav13(area){
  switch(area){
+ case 'finance':return onCloud23&&typeof finOwner24==='function'&&finOwner24()?finSide24():navItem13('go','finance','wallet','Деньги');
  case 'orders':return orderSidebar12();
  case 'planning':return planSide11();
  case 'people':return orgSide20();
@@ -47,9 +39,8 @@ function workspaceNav13(area){
  case 'history':return navItem13('events13','','history','Все изменения',db.events.length,!f.eventType)+navsection('events13','По объектам',historyKeys13.map(([key,icon,label])=>navItem13('events13',key,icon,label,db.events.filter(e=>e.type===key).length,f.eventType===key)).join(''));
  case 'map':return navItem13('go','map','map','Карта',db.locs.length,['map','list'].includes(view))+'<div class="nav4">'+nav4Facets()+'</div>';
  case 'search':return navItem13('go','search','search','Поиск',null,true);
- case 'finance':return finSide24();
- default:return navItem13('go','home','house','Главная',null,true)+navItem13('go','history','history','История изменений')+
- navsection('work','Рабочая область',areas13.slice(1,6).map(([v,i,t])=>navItem13('go',v,i,t)).join(''))
+ case 'orderfin':return finSide24();
+ default:return aiNav24()
  }
 }
 function side(){
@@ -58,9 +49,9 @@ function side(){
   map:['newLoc','square-pen','Добавить локацию'],orders:['ordLaunch9','square-pen','Создать заказ'],
   people:['hr10New','square-pen','Создать сотрудника'],connections:['conn13Reload','refresh-cw','Обновить статусы'],
   planning:(area==='planning'&&!f.orderId&&!f.opDemo&&!f.opSim&&!f.opHistory&&!f.opLogic&&!f.opReviews&&!f.opNight17&&db.orders.some(o=>['active','review'].includes(o.stage)))?['focus13','search','Найти план']:null,
-  home:['go','search','Поиск','search']
+  home:aiPage24()==='tasks'?['task25New','plus','Новая задача']:aiPage24()==='chat'?['ai24New','square-pen','Новый чат']:aiPage24()==='start'?['task25New','square-pen','Новая задача']:null
  }[area];
- const title=btn('go',area,'<span class="clip">'+esc(name)+'</span>','sectionName',name);
+ const title=area==='home'?btn('go','home',LOGO.word,'sectionName word27','EGOX'):btn('go',area,'<span class="clip">'+esc(name)+'</span>','sectionName',name);
  return '<aside class="side" aria-label="'+esc(name)+'"><div class="sidehead">'+title+
  '<div class="spacer"></div>'+ib('tools','','ellipsis','Меню раздела','',15)+
  (primary?ib(primary[0],primary[3]||'',primary[1],primary[2],'circle',14):'')+'</div><div class="sideScroll">'+workspaceNav13(area)+'</div>'+
@@ -71,7 +62,7 @@ function menuTools(el){
  const contents=(items?choice('shell13Fold','open','Развернуть группы','chevrons-up-down')+choice('shell13Fold','close','Свернуть группы','chevrons-down-up'):'')+
  (currentArea13()==='map'?choice('newAgent','','Добавить агента','user-round-plus'):'')+
  (currentArea13()==='orders'?choice('custNew','','Добавить клиента','user-round-plus'):'')+
- choice('toggleNav','','Скрыть меню','panel-left-close');
+ choice('appearance27','','Настройки','settings')+choice('toggleNav','','Скрыть меню','panel-left-close');
  pop(el,contents,'shellMenu13')
 }
 function toggleGroup13(k,el){

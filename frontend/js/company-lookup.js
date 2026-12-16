@@ -73,7 +73,7 @@ function companyFacts10(c,row){
 }
 function customerHint10(name,existing){
  if(!name)return '';
- if(existing)return '<div class="coPicked10">'+custLogo9(existing)+'<span class="clip">'+esc(existing.name)+'</span>'+
+ if(existing)return '<div class="coPicked10">'+custLogo9(existing)+'<span class="clip" translate="no">'+esc(existing.name)+'</span>'+
  '<small class="clip">'+esc(existing.contact||existing.website||existing.companyEmail||'')+'</small></div>';
  return '<div class="coHint10"><span>Клиент не найден</span>'+btn('cust10Add','',ico('plus',14)+'<span class="clip">Добавить «'+esc(name)+'»</span>','txt link','Добавить клиента «'+name+'»','aria-expanded="false"')+'</div>'
 }

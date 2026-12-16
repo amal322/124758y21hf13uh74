@@ -96,7 +96,7 @@ function scheduleConflicts18(r,prior=[],jobId=''){
   const prior=busy.get(personId),who=current.leg.name+' · ';
   if(prior.stops+slots.length>Math.min(prior.limit18,r.cfg.maxStops16||Infinity))errors.add(who+'превышен дневной лимит выездов.');
   if((prior.strictDuty17||r.cfg.duty17===1)&&slots.some(s=>s.focus&&s.role!==prior.duty17))
-   errors.add(who+'в другой смене назначен иной режим сбора.');
+   errors.add(who+'в другой смене назначена другая роль.');
   const all=[...prior.spans18,...slots].sort((a,b)=>a.start-b.start||a.end-b.end);
   let last=null;
   for(const span of all){

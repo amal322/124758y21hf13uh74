@@ -1,5 +1,6 @@
 /* Intake is an editable draft, separate from the saved customer and order registers. */
 function tabLabel9(s){
+ if(s.view==='home')return ({chat:team24[s.f.aiKey24]?.[0]||'AI',tasks:'Tasks',signals:'Сигналы',analytics:'Analytics'})[s.f.aiPage24]||'Обзор';
  if(s.view==='planning'&&s.f.opReviews)return 'Reviews';
  if(s.view==='connections'&&s.f.provider)return provider13(s.f.provider)?.name||'Подключения';
  if(s.view==='planning'&&s.f.orderId)return orderById7(s.f.orderId)?.name||screens.planning[0];
@@ -14,6 +15,11 @@ function tabLabel9(s){
 function orderTitle9(name,rows){
  const n=(rows||[]).reduce((t,r)=>t+Math.round((+r.hours||0)*100),0)/100;
  return (customerName9(name)||'Без клиента')+' · '+number(n)+' ч'
+}
+// Imported orders may have names chosen by the customer instead of a generated title.
+function revisedTitle29(order,name,rows){
+ if(order?.name&&order.name!==orderTitle9(order.client,order.requirements))return order.name;
+ return orderTitle9(name,rows)
 }
 function clientControl9(name='',id='clientList9',needed=true){
  return inp('oclient',name,'Выберите или введите компанию','list="'+id+'" maxlength="120" autocomplete="off" aria-label="Клиент" '+(needed?'required':''))+
@@ -31,7 +37,7 @@ function ownerName9(s){
  return ownerOptions9().find(p=>customerKey9(p)===customerKey9(name))||name
 }
 function ownerForm9(o){
- modal('owner9','Владелец заказа','<div class="own9"><span>'+esc(o.name)+'</span>'+field('Кто отвечает за заказ',ownerControl9(o.owner))+'</div>');
+ modal('owner9','Владелец заказа','<div class="own9"><span translate="no">'+esc(o.name)+'</span>'+field('Кто отвечает за заказ',ownerControl9(o.owner))+'</div>');
  edit={id:o.id}
 }
 function changeOwner9(data){
@@ -49,7 +55,7 @@ function updateTitle9(o){
  if(!heading)return;
  const name=customerName9(o.client);
  syncInlineCustomer10($('#modal',menu));
- const value=name?orderTitle9(name,o.requirements):o.id?'Изменить заказ':'Новый заказ';
+ const value=name?revisedTitle29(orderById7(o.id),name,o.requirements):o.id?'Изменить заказ':'Новый заказ';
  heading.textContent=value;heading.title=value;
  const info=$('#customerNote9',menu);
  if(!info)return;
@@ -84,10 +90,11 @@ function orderLanding9(){
 function workspaceInput9(x){
  const form=x.form;
  if(form?.id==='launch9'){
-  draftIntake9.seq++;
-  if(x.id==='newText9')draftIntake9.text=x.value;
-  if(x.name==='oclient')draftIntake9.client=x.value;
-  const n=$('#initialNote9');if(n)n.textContent=''
+  if(x.id==='newText9'){
+   draftIntake9.seq++;draftIntake9.text=x.value;
+   const n=$('#initialNote9');if(n)n.textContent=''
+  }
+  if(x.name==='oclient')draftIntake9.client=x.value
  }
  if(x.name==='oclient'&&fly==='order'&&form?.id==='modal')updateTitle9(orderFields8())
 }
@@ -101,16 +108,20 @@ async function acceptLaunchFile9(file,approved=false){
  const form=$('#launch9');if(!form||!file||fly)return;
  const d=draftIntake9,n=$('#initialNote9'),input=$('#launchFile9');input.value='';
  if(!approved&&d.text.trim())return askInline('Заменить описание текстом из файла?','Заменить',()=>acceptLaunchFile9(file,true));
- const ticket=++d.seq;
+ const ticket=++d.seq;form.dataset.readTicket9=String(ticket);
  n.textContent='Читаем файл…';form.classList.add('reading9');
  try{
   const text=await readBriefFile8(file);
-  if(!form.isConnected||d.seq!==ticket)return;
+  if(!form.isConnected||draftIntake9!==d||d.seq!==ticket)return;
   d.file=file.name;d.text=text;d.original=text;
   $('#newText9').value=text;$('#fileSummary9').hidden=false;$('#fileSummary9 span').textContent=file.name;
   n.textContent='';$('#newText9').scrollTop=0;writeIntake12()
- }catch(e){if(form.isConnected&&ticket===d.seq)n.textContent=e.message}
- finally{form.classList.remove('reading9')}
+ }catch(e){if(form.isConnected&&draftIntake9===d&&ticket===d.seq)n.textContent=e.message}
+ finally{
+  if(form.dataset.readTicket9===String(ticket)){
+   delete form.dataset.readTicket9;form.classList.remove('reading9')
+  }
+ }
 }
 function beginRequest9(manual){
  const form=$('#launch9');if(!form||form.classList.contains('reading9'))return;

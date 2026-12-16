@@ -40,7 +40,7 @@ function pageLimits9(o){
 }
 function pageProps9(o){
  const c=pageClient9(o),row=(icoName,key,body)=>'<dt>'+ico(icoName,15)+esc(key)+'</dt><dd>'+body+'</dd>';
- const customer=c?btn('custOpen',c.id,'<span>'+esc(c.name)+'</span>'+ico('arrow-up-right',13),'docLink9','Открыть карточку клиента '+c.name):esc(o.client||'Не указан');
+ const customer=c?btn('custOpen',c.id,'<span translate="no">'+esc(c.name)+'</span>'+ico('arrow-up-right',13),'docLink9','Открыть карточку клиента '+c.name):esc(o.client||'Не указан');
  const contact=c?[c.contact,c.role,c.email,c.phone].filter(Boolean).map(esc):[];
  return '<dl class="docProps9">'+
  row('building-2','Клиент',customer)+

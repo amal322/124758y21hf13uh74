@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -25,6 +26,37 @@ _APPLICATION = int.from_bytes(b"EGOX", "big")
 _INIT = threading.Lock()
 _BAD_DB = "База EGOX повреждена или имеет другой формат. Проверьте резервную копию."
 _BAD_DATA = "Некорректный формат данных EGOX. Проверьте исходную копию."
+
+
+# name, SQLite type, position within primary key. All columns are NOT NULL.
+REVISIONS = (("scope", "TEXT", 1), ("revision", "INTEGER", 2), ("updated_ms", "INTEGER", 0),
+             ("raw_bytes", "INTEGER", 0), ("digest", "BLOB", 0), ("payload", "BLOB", 0))
+PHOTOS = (("key", "TEXT", 1), ("mime", "TEXT", 0), ("digest", "BLOB", 0), ("payload", "BLOB", 0))
+
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return obj
+
+
+def _finite_float(token):
+    number = float(token)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite number")
+    return number
+
+
+def read_json_bytes(raw):
+    """Read an unambiguous JSON document, suitable for round-tripping to JS."""
+    value = json.loads(raw.decode("utf-8"), parse_constant=_finite_float,
+                       parse_float=_finite_float, object_pairs_hook=_unique_object)
+    # Python accepts unmatched surrogates in JSON escapes. They cannot be saved
+    # as UTF-8 or returned to the browser. Valid emoji pairs still round-trip.
+    if b"\\ud" in raw or b"\\uD" in raw:
+        json.dumps(value, ensure_ascii=False).encode("utf-8")
+    return value
 
 
 class WorkspaceError(Exception):
@@ -52,7 +84,7 @@ def _metadata(revision, updated, size):
     return {"revision": revision, "updatedAt": updated, "bytes": size}
 
 
-def _validate(scope, data):
+def _validate(scope, data, *, writing=False):
     if not isinstance(data, dict) or set(data) != {"db", "reviews"}:
         raise WorkspaceError(400, _BAD_DATA)
     db, reviews = data["db"], data["reviews"]
@@ -75,6 +107,49 @@ def _validate(scope, data):
         rows = db.get(key, [] if key != "events" else None)
         if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
             raise WorkspaceError(400, _BAD_DATA)
+    # These additions are optional on earlier snapshots. When present, validate
+    # the shape before committing a revision, including uniqueness across boards.
+    tasks = db.get("tasks25", {"rows": [], "columns": [], "next": 1, "me": ""})
+    ai = db.get("ai24", {"threads": [], "tasks": [], "seen": []})
+    if (not isinstance(tasks, dict) or type(tasks.get("next")) is not int or tasks["next"] < 1
+            or not isinstance(tasks.get("me"), str) or not isinstance(ai, dict)
+            or not isinstance(ai.get("seen"), list) or not all(isinstance(s, str) for s in ai["seen"])):
+        raise WorkspaceError(400, _BAD_DATA)
+    def identifiers(rows):
+        if not isinstance(rows, list):
+            raise WorkspaceError(400, _BAD_DATA)
+        known = set()
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"] or row["id"] in known:
+                raise WorkspaceError(400, _BAD_DATA)
+            known.add(row["id"])
+        return known
+    if identifiers(ai.get("tasks")) & identifiers(tasks.get("rows")):
+        raise WorkspaceError(400, _BAD_DATA)
+    identifiers(ai.get("threads"))
+    extra_stages = identifiers(tasks.get("columns"))
+    # Match the browser's board invariants on new writes. Older revisions
+    # remain readable for repair, even if a previous client allowed bad IDs.
+    if writing:
+        stages = {"new", "work", "review", "done"}
+        if stages & extra_stages or tasks["next"] >= 2**53:
+            raise WorkspaceError(400, _BAD_DATA)
+        stages.update(extra_stages)
+        numbers = set()
+        for task in tasks["rows"]:
+            seq, stage = task.get("seq"), task.get("stage")
+            if (type(seq) is not int or not 1 <= seq < tasks["next"] or seq in numbers
+                    or not isinstance(stage, str) or stage not in stages):
+                raise WorkspaceError(400, _BAD_DATA)
+            numbers.add(seq)
+    document_ids = identifiers(db.get("finance25", []))
+    for row in db.get("finance25", []):
+        if row.get("kind") not in ("income", "expense"):
+            raise WorkspaceError(400, _BAD_DATA)
+        payment_ids = identifiers(row.get("payments"))
+        if writing and payment_ids & document_ids:
+            raise WorkspaceError(400, _BAD_DATA)
+        document_ids.update(payment_ids)
     if not isinstance(reviews, dict) or not isinstance(reviews.get("entries"), dict):
         raise WorkspaceError(400, _BAD_DATA)
     if any(not isinstance(v, dict) for v in reviews["entries"].values()):
@@ -86,7 +161,7 @@ def _validate(scope, data):
 
 
 def _encode(scope, data):
-    _validate(scope, data)
+    _validate(scope, data, writing=True)
     try:
         raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     except (TypeError, ValueError, RecursionError):
@@ -104,7 +179,7 @@ def _decode(scope, row):
         raw = codec.decompress(payload, size + 1)
         if not codec.eof or codec.unused_data or len(raw) != size or hashlib.sha256(raw).digest() != digest:
             raise ValueError
-        data = json.loads(raw.decode())
+        data = read_json_bytes(raw)
         _validate(scope, data)
         return data
     except (WorkspaceError, zlib.error, ValueError, TypeError, RecursionError):
@@ -146,14 +221,33 @@ def _storage():
         raise WorkspaceError(503, "Не удалось открыть или записать базу EGOX. Проверьте файл и место на диске.") from None
 
 
+def _verify_layout(conn):
+    """Apply identical structural checks to startup, backups and restore."""
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if (conn.execute("PRAGMA application_id").fetchone()[0] != _APPLICATION
+            or version not in (1, 2)
+            or tuple(conn.execute("PRAGMA quick_check").fetchone()) != ("ok",)):
+        raise WorkspaceError(500, _BAD_DB)
+    tables = {"workspace_revisions": REVISIONS}
+    if version == 2:
+        tables["workspace_photos"] = PHOTOS
+    objects = set(conn.execute("SELECT type, name FROM sqlite_master"))
+    if objects != {("table", table) for table in tables}:
+        raise WorkspaceError(500, _BAD_DB)
+    for table, expected in tables.items():
+        columns = list(conn.execute(f"PRAGMA table_xinfo({table})"))
+        if not columns:  # SQLite before 3.26
+            columns = list(conn.execute(f"PRAGMA table_info({table})"))
+        actual = tuple((row[1], row[2], row[5]) for row in columns)
+        if actual != expected or not all(row[3] for row in columns):
+            raise WorkspaceError(500, _BAD_DB)
+    return version
+
+
 def verify_snapshot(conn):
     """Check a consistent SQLite snapshot without changing its contents."""
     with _storage():
-        version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if (conn.execute("PRAGMA application_id").fetchone()[0] != _APPLICATION
-                or version not in (1, 2)
-                or tuple(conn.execute("PRAGMA quick_check").fetchone()) != ("ok",)):
-            raise WorkspaceError(500, _BAD_DB)
+        version = _verify_layout(conn)
         for scope, *row in conn.execute(
             "SELECT scope,revision,updated_ms,raw_bytes,digest,payload FROM workspace_revisions"
         ):
@@ -179,6 +273,7 @@ class WorkspaceStore:
             else:
                 os.close(fd)
                 new_db = True
+            self._file = self.path.stat()
             with self._connection(initializing=True) as conn:
                 conn.execute("BEGIN IMMEDIATE")
                 version = conn.execute("PRAGMA user_version").fetchone()[0]
@@ -193,9 +288,8 @@ class WorkspaceStore:
                         PRIMARY KEY(scope, revision)
                     ) WITHOUT ROWID""")
                     conn.execute(f"PRAGMA application_id = {_APPLICATION}")
-                elif (conn.execute("PRAGMA application_id").fetchone() != (_APPLICATION,)
-                      or version not in (1, 2) or conn.execute("PRAGMA quick_check").fetchone() != ("ok",)):
-                    raise WorkspaceError(500, _BAD_DB)
+                else:
+                    _verify_layout(conn)
                 if version < 2:
                     conn.execute("""CREATE TABLE workspace_photos (
                         key TEXT NOT NULL PRIMARY KEY,
@@ -213,6 +307,11 @@ class WorkspaceStore:
         # Never silently recreate a deleted or replaced database.
         uri = self.path.as_uri() + "?mode=rw"
         with _storage(), closing(sqlite3.connect(uri, timeout=8, uri=True)) as conn:
+            conn.execute("PRAGMA trusted_schema=OFF")
+            # A second valid EGOX database may have the same revision numbers.
+            # Do not apply a stale tab's edits if the file was replaced in use.
+            if self.path.is_symlink() or not os.path.samestat(self.path.stat(), self._file):
+                raise WorkspaceError(409, "Файл базы заменён. Сохраните локальную копию и перезапустите сервер.")
             if not initializing:
                 if (conn.execute("PRAGMA application_id").fetchone() != (_APPLICATION,)
                         or conn.execute("PRAGMA user_version").fetchone() != (2,)):
@@ -239,6 +338,7 @@ class WorkspaceStore:
     def put(self, scope, expected, data):
         _check_scope(scope)
         _revision(expected, 0)
+        _revision(expected + 1, 1)
         encoded = _encode(scope, data)
         with self._connection() as conn:
             # A single write lock covers checking the head, appending and pruning.
@@ -293,19 +393,25 @@ class WorkspaceStore:
     def backup(self) -> Path:
         """Publish a consistent private copy of both workspaces after checking it."""
         folder = self.path.parent / "backups"
-        with _storage(), self._connection() as source:
-            folder.mkdir(mode=0o700, exist_ok=True)
-            if folder.is_symlink():
-                raise WorkspaceError(500, "Выберите обычную папку для резервных копий.")
-            fd, name = tempfile.mkstemp(prefix=time.strftime("egox-%Y%m%d-%H%M%S-"), suffix=".tmp", dir=folder)
-            os.close(fd)
-            partial = Path(name)
-            target = partial.with_suffix(".sqlite3")
-            try:
-                with closing(sqlite3.connect(partial)) as dest:
-                    source.backup(dest)
-                    verify_snapshot(dest)
-                partial.replace(target)
-                return target
-            finally:
-                partial.unlink(missing_ok=True)
+        with self._connection() as source:
+            return publish_snapshot(source, folder)
+
+
+def publish_snapshot(source, folder):
+    """Use the same schema and payload checks for HTTP backups and CLI restore."""
+    with _storage():
+        folder.mkdir(mode=0o700, exist_ok=True)
+        if folder.is_symlink():
+            raise WorkspaceError(500, "Выберите обычную папку для резервных копий.")
+        fd, name = tempfile.mkstemp(prefix=time.strftime("egox-%Y%m%d-%H%M%S-"), suffix=".tmp", dir=folder)
+        os.close(fd)
+        partial = Path(name)
+        target = partial.with_suffix(".sqlite3")
+        try:
+            with closing(sqlite3.connect(partial)) as dest:
+                source.backup(dest)
+                verify_snapshot(dest)
+            partial.replace(target)
+            return target
+        finally:
+            partial.unlink(missing_ok=True)

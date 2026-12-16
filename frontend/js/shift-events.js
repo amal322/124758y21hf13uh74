@@ -4,9 +4,31 @@ const liveScopes15=new Set(),opBusy15=new Set(),opSyncErrors15=new Map();
 // Cached only for scopes that the dispatcher explicitly published in this session.
 const livePayload18=new WeakMap();
 function opPhase15(r,j,pid){
- if(opDone15(j)||pid===j.crew[0].personId)return j.state;
+ if(opDone15(j)||j.state==='recording'||pid===j.crew[0].personId)return j.state;
  const e=r.events.filter(e=>e.jobId===j.id&&e.personId===pid);
  return e.some(v=>v.type==='arrive')?'arrived':e.some(v=>v.type==='depart')?'enroute':'planned'
+}
+// Personal checkpoints do not change the job's shared state. The lead can
+// release a crew even if a helper lost contact, leaving that interval open.
+function opSetup25(r,j,pid){
+ if(!r.setup25)return undefined;
+ let stage=0;
+ for(const e of r.events)if(e.jobId===j.id&&e.personId===pid){
+  if(e.type==='setupEnd')return 2;
+  if(e.type==='setupStart')stage=1
+ }
+ return stage
+}
+function opNext25(r,j,pid){
+ const phase=opPhase15(r,j,pid);
+ if(phase==='planned')return 'depart';
+ if(phase==='enroute')return 'arrive';
+ if(phase==='arrived'&&r.setup25){
+  const mark=opSetup25(r,j,pid);
+  if(mark<2)return mark===0?'setupStart':'setupEnd'
+ }
+ if(pid!==j.crew[0].personId)return '';
+ return ({arrived:'photo',ready:'start',recording:'done'})[phase]||''
 }
 function opPrior15(r,j,p){
  return r.jobs.filter(x=>x.id!==j.id&&opActive15(x)&&x.crew.some(q=>q.personId===p.personId&&q.depart<p.depart))
@@ -141,11 +163,12 @@ function opPayload15(o,r){
     'Настройка с '+opClock15(j.start-j.setup)+' · запись '+opClock15(j.start)+'–'+opClock15(j.end),
     (i?'Помощник':'Старший')+' · до '+opClock15(p.free)+(j.mode==='assisted'||j.mode==='unknown'?' · сопровождение':' · передача устройств'),
     p.handoff18?'Затем до «'+p.handoff18.to+'» к '+opClock15(p.handoff18.by)+' · в пути ≈ '+p.handoff18.min+' мин':'',
-    j.fromJob?'Замена из резерва':'',i?'Подтвердите выезд и прибытие. Старший ведёт запись.':'Пришлите фото готовой площадки без лиц и личных данных. Запустите устройства и подтвердите старт.'
+    j.fromJob?'Замена из резерва':'',
+    r.setup25?'Отметьте выезд и прибытие, затем начало и конец своей настройки. '+(i?'Запись ведёт старший.':'Пришлите фото без лиц и личных данных. Включите запись и подтвердите старт.'):i?'Подтвердите выезд и прибытие. Старший ведёт запись.':'Пришлите фото готовой площадки без лиц и личных данных. Запустите устройства и подтвердите старт.'
    ].filter(Boolean).join('\n').slice(0,2600);
-   tasks.push({id:j.id,personId:p.personId,date:r.date,depart:p.depart,assisted:j.mode==='assisted'||j.mode==='unknown',
+   tasks.push({id:j.id,personId:p.personId,date:r.date,order:o.name,location:j.name,operator:p.name,depart:p.depart,assisted:j.mode==='assisted'||j.mode==='unknown',
     waitFor:opPrior15(r,j,p).filter(x=>x.state!=='done').map(x=>x.id),waitExternal:status==='planned'&&!!opOtherWait18(r,j,p),
-    devices:j.devices,hours:j.hours,status,lead:!i,text,textUz:opTextUz15(o,r,j,p,i,addr),...(notice16(r,j)?{notice:notice16(r,j),noticeUz:noticeUz16(r,j)}:{}),...(l?.exact?{lat:l.lat,lng:l.lng}:{})})
+    devices:j.devices,hours:j.hours,status,lead:!i,text,textUz:opTextUz15(o,r,j,p,i,addr),...(r.setup25?{setup25:opSetup25(r,j,p.personId)}:{}),...(notice16(r,j)?{notice:notice16(r,j),noticeUz:noticeUz16(r,j)}:{}),...(l?.exact?{lat:l.lat,lng:l.lng}:{})})
   }
  }
  return {scope:r.id,tasks,blocked}
@@ -203,14 +226,15 @@ function opEventError15(r,j,e){
  if(!j.crew.some(p=>p.personId===e.personId))return 'Оператора нет в задании.';
  const last=r.events.filter(v=>v.jobId===j.id&&v.personId===e.personId).at(-1);
  if(last&&last.minute>e.minute)return 'Время раньше предыдущей отметки.';
- if(e.personId!==j.crew[0].personId&&!['depart','arrive'].includes(e.type))return 'Событие отмечает старший оператор.';
+ if(e.personId!==j.crew[0].personId&&!['depart','arrive'].includes(e.type)&&!opIsSetup25(e.type))return 'Событие отмечает старший оператор.';
  const phase=opPhase15(r,j,e.personId);
  if(e.type==='depart'){
   const waiting=opWaiting15(r,j,j.crew.find(p=>p.personId===e.personId),e.minute);
   if(waiting)return waiting
  }
  if(e.type==='issue')return phase==='recording'||!Number.isInteger(e.free)||e.free<=0||e.free>j.devices?'Проверьте число свободных устройств.':'';
- if(phase!==({depart:'planned',arrive:'enroute',photo:'arrived',start:'ready',done:'recording'})[e.type])return 'Сначала завершите предыдущий этап.';
+ if(e.type!==opNext25(r,j,e.personId))return 'Сначала завершите предыдущий этап.';
+ if(e.type==='start'&&r.setup25&&r.events.some(v=>v.jobId===j.id&&v.minute>e.minute))return 'Старт записи раньше отметок бригады. Проверьте время.';
  if(e.type==='photo'&&!e.photo)return 'Прикрепите фото площадки.';
  if(e.type==='start'&&!r.events.some(v=>v.jobId===j.id&&v.type==='photo'&&v.photo))return 'Сначала подтвердите настройку фотографией.';
  if(e.type==='done'&&(!lifeNumber8(e.hours)||e.hours>j.hours))return 'Факт должен быть в пределах задания.';
@@ -257,6 +281,11 @@ function opApply15(o,r,e,decision){
  const before=new Map(r.jobs.map(x=>[x.id,x.start]));
  let j=r.jobs.find(x=>x.id===e.jobId),error=opEventError15(r,j,e);
  if(error)throw Error(error);
+ if(opIsSetup25(e.type)){
+  // An individual may finish before the team. Only the shared photo and
+  // recording markers drive release times, route changes and order totals.
+  r.events.push(e);r.rev=(r.rev||0)+1;return
+ }
  const lead=e.personId===j.crew[0].personId;
  const leg=j.crew.find(p=>p.personId===e.personId),original=r.baseline.find(v=>v.id===j.id)||j;
  const scheduled=original.crew.find(p=>p.personId===e.personId)||leg;

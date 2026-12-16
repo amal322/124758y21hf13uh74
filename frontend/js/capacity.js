@@ -42,7 +42,7 @@ function hrForm10(p,month){
  const input=(key,label,value,opts='')=>field(label,inp(key,value??'','','type="number" min="0" max="1000000" step="0.01" '+opts));
  const num=(key,label,value)=>field(label,inp(key,value??0,'','type="number" min="0" max="1000000" step="1" required'));
  return '<form id="hrForm10" data-person="'+esc(p?.id)+'" autocomplete="off">'+
- '<div class="hrTop10">'+btn('hr10Close','',ico('chevron-left',14)+parent,'txt')+'<h2>'+(p?'Карточка сотрудника':f.newHead20?'Новый руководитель':f.newOperator20?'Новый оператор':'Новый сотрудник')+'</h2></div>'+
+ '<div class="hrTop10">'+btn('hr10Close','',ico('chevron-left',14)+parent,'txt')+'<h2>'+(p?'Карточка сотрудника':f.newHead20?'Новый руководитель':f.newOperator20?'Новый оператор':'Новый сотрудник')+'</h2><span class="spacer"></span>'+(p?btn('hr10MetricFocus',p.id,ico('gauge',15)+'KPI','txt'):'')+'</div>'+
  personIdentity20(p,operator)+work+
  '<h3>График выездов</h3><div class="hrWeek10">'+hrDays10.map((label,d)=>'<label><input type="checkbox" name="week" value="'+d+'" '+((p?p.week.includes(d):d<5)?'checked':'')+'><span>'+label+'</span></label>').join('')+
  '<label class="hrPause10"><input type="checkbox" name="paused" '+(p?.paused?'checked':'')+'>Вне планирования</label></div>'+
@@ -70,11 +70,11 @@ function hrPreview10(r,operator=$('#hrForm10')?.elements?.operator?.checked??tru
 }
 function peopleView10(){
  const rows=db.people||[],month=hrMonthValue10(),one=rows.find(p=>p.id===f.personId);
- if(one||f.hrNew)return header('HR & Payroll')+'<section class="bodyScroll">'+hrForm10(one,month)+'</section>';
+ if(one||f.hrNew)return header('Карточка сотрудника')+'<section class="bodyScroll">'+hrForm10(one,month)+'</section>';
  if(f.orgEditor20)return deptEditor20();
  if(!f.hrSchedule18&&!f.hrKpi&&!f.hrPay20)return orgPage20();
  const add=btn('hr10New','',ico('plus',15)+'Сотрудник','primaryAction');
- const title=header('HR & Payroll',null,null,add);
+ const title=header(f.hrSchedule18?'График смен':'Показатели сотрудников',null,null,add);
  const tabs=hrTabs15(month);
  if(f.hrSchedule18)return title+tabs+hrScheduleView18(rows,month);
  if(f.hrKpi)return title+tabs+hrPerformance15(rows,month);
@@ -102,7 +102,8 @@ function peopleAct10(a,k,el){
   return go('people',{hrSchedule18:true,hrDate:picked,hrMonth:picked.slice(0,7)})
  }
  if(view!=='people')return;
- const state={pyPerson:f.pyPerson||'',pyTab:f.pyTab||'sheet',pyDept:f.pyDept||'',pyStatus:f.pyStatus||'',pySearch:f.pySearch||'',pySort:f.pySort||'',pyDesc:!!f.pyDesc,hrMonth:hrMonthValue10(),hrPay20:!!f.hrPay20,hrDirectory20:!!f.hrDirectory20,orgQuery20:f.orgQuery20||'',orgRole20:f.orgRole20||'',orgDept20:f.orgDept20||'',orgExpanded20:f.orgExpanded20||[],hrKpi:!!f.hrKpi,hrSort:f.hrSort||'',hrReverse:!!f.hrReverse,hrDate:f.hrDate||'',hrSchedule18:!!f.hrSchedule18};
+ const state={kpi31:f.kpi31,hrOpen15:f.hrOpen15,pyPerson:f.pyPerson||'',pyTab:f.pyTab||'sheet',pyDept:f.pyDept||'',pyStatus:f.pyStatus||'',pySearch:f.pySearch||'',pySort:f.pySort||'',pyDesc:!!f.pyDesc,hrMonth:hrMonthValue10(),hrPay20:!!f.hrPay20,hrDirectory20:!!f.hrDirectory20,orgQuery20:f.orgQuery20||'',orgRole20:f.orgRole20||'',orgDept20:f.orgDept20||'',orgExpanded20:f.orgExpanded20||[],hrKpi:!!f.hrKpi,hrSort:f.hrSort||'',hrReverse:!!f.hrReverse,hrDate:f.hrDate||'',hrSchedule18:!!f.hrSchedule18};
+ if(a.startsWith('hr10Metric'))return kpiAction31(a,k);
  if(a==='hr10OpenRun'){
   const r=capacityRuns16().find(x=>x.id===k);
   if(!r)return toast('План изменился. Обновите страницу.');
@@ -295,7 +296,7 @@ function crewRisks13(m){
  const where=n=>'на '+count(n,'площадке','площадках','площадках');
  if(m.crewSizeUnknown||m.crewModeUnknown){
   const fields=[m.crewSizeUnknown?'размер помещения '+where(m.crewSizeUnknown):'',
-   m.crewModeUnknown?'режим сбора '+where(m.crewModeUnknown):''].filter(Boolean);
+   m.crewModeUnknown?'класс партнёра '+where(m.crewModeUnknown):''].filter(Boolean);
   risk.push('Для расчёта состава уточните '+fields.join(' и ')+'.')
  }
  if(m.crewLaunchGap){
@@ -318,7 +319,7 @@ function hrBreakdown10(m){
  return '<div class="hrBreakdown10"><div><span>Команда</span><span>Вне заказов</span><span>В срок</span><span>За период</span></div>'+
   rows.map(p=>{
    const days=hrPeriod10(hrDays10.map((_,i)=>p.week.includes(i)?1:0),a,b);
-   return '<div><span>'+esc(p.name)+'</span><span>'+hrPct10(p.external,p.capacity)+'</span><span>'+hrPct10(p.onTime,p.tasks)+'</span><span>'+hr7(hrRound10(days*hrFree10(p)))+'</span></div>'
+   return '<div><span translate="no">'+esc(p.name)+'</span><span>'+hrPct10(p.external,p.capacity)+'</span><span>'+hrPct10(p.onTime,p.tasks)+'</span><span>'+hr7(hrRound10(days*hrFree10(p)))+'</span></div>'
   }).join('')+'</div>'
 }
 function hrRiskBody10(m,o){

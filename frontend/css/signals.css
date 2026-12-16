@@ -1,0 +1,35 @@
+/* Signals share the Tasks table. Only the content of each row is specific. */
+#signals28 .tkStrip25{overflow-x:auto;scrollbar-width:none}
+#signals28 .tkStrip25 small{font-size:var(--type-caption);font-variant-numeric:tabular-nums}
+#signals28 .tkNew25[disabled]{cursor:default;opacity:.47;background:none}
+#signals28 .sigIcon28,.sigScan28,.sigActions28{display:flex;align-items:center;gap:6px}
+.sigGroup28-bad .sigIcon28{color:#ee898c}
+.sigGroup28-warn .sigIcon28{color:#deb470}
+.sigGroup28-read .sigIcon28{color:#9c9ca1}
+.sigRow28{display:grid;grid-template-columns:minmax(100px,15%) minmax(0,1fr) max-content;align-items:center;gap:15px;padding:0 10px 0 26px;min-height:56px;border-radius:4px}
+.sigRow28+.sigRow28{border-top:1px solid #242425}
+.sigRow28:hover{background:#19191a}
+#signals28 .sigRow28 .sigSource28{justify-content:flex-start;font-size:var(--type-caption);color:#acacb3;gap:8px;min-width:0;border-radius:5px;padding:6px 0}
+#signals28 .sigRow28 .sigSource28:hover,#signals28 .sigRow28 .sigText28:hover{background:none;color:white}
+#signals28 .sigText28{display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow-wrap:anywhere;padding:11px 0;line-height:1.45}
+#signals28 .sigRow28.read .sigText28{color:#b0b0b5}
+#signals28 .sigActions28 .tkSoft25{color:#b5b5bd;padding:5px 8px}
+#signals28 .sigActions28 .tkSoft25:hover{color:white}
+@container (max-width:760px){
+ .sigRow28{grid-template-columns:minmax(0,1fr) auto;padding:6px 8px 8px 12px;gap:0 6px}
+ #signals28 .sigText28{grid-column:1/-1;grid-row:2;padding:3px 0}
+ .sigActions28{gap:3px}
+}
+@container (max-width:575px){
+ #signals28 .tkTools25{gap:5px;padding:10px 10px 7px}
+ #signals28 .tkRow25{gap:5px}
+ #signals28 .tkStrip25{gap:4px}
+ #signals28 .tkStrip25 button{font-size:var(--type-caption);padding-inline:8px}
+ #signals28 .sigScan28{margin-left:auto}
+ #signals28 .tkTop25{padding-inline:14px}
+}
+@container (max-width:370px){
+ #signals28 .tkStrip25{flex-wrap:wrap}
+ #signals28 .sigRow28{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+ #signals28 .sigRow28 .sigActions28{margin-left:auto}
+}

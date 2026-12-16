@@ -47,23 +47,48 @@ function rvSave17(store){
 const rvKey17=(...parts)=>JSON.stringify(parts);
 const rvMin17=(a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&b>=a?b-a:null;
 const rvClock17=m=>Number.isInteger(m)?opClock15(m):'—';
+// An individual interval must be attributable to this person. A coworker's
+// confirmation or a crew photograph cannot substitute for a missing mark.
+function rvPersonalSetup25(events,personId,arrival,release){
+ const times=type=>events.filter(e=>e.personId===personId&&e.type===type).map(e=>e.minute);
+ const starts=times('setupStart'),ends=times('setupEnd'),start=starts[0],end=ends[0];
+ const clock=m=>Number.isInteger(m)&&m>=0&&m<1440;
+ let warning='';
+ if(starts.length>1||ends.length>1)warning='Повторные отметки настройки';
+ else if(start!==undefined&&(!clock(start)||!clock(arrival)||start<arrival||clock(release)&&start>release)||
+         end!==undefined&&(!clock(end)||!clock(start)||end<start||clock(release)&&end>release))
+  warning='Нарушен порядок отметок настройки';
+ else if(clock(release)){
+  if(!clock(start))warning='Нет отметок начала и окончания настройки';
+  else if(!clock(end))warning='Нет отметки окончания настройки'
+ }
+ return {start,end,warning,minutes:warning?null:rvMin17(start,end)}
+}
 function rvTimings17(j,base,events){
  const mark=(p,t)=>events.find(e=>e.personId===p.personId&&e.type===t)?.minute;
+ const lead=j.crew[0],start=mark(lead,'start'),done=mark(lead,'done');
  const legs=j.crew.map(p=>{
   const original=base?.crew?.find(q=>p.personId===q.personId)||p;
   const depart=mark(p,'depart'),arrive=mark(p,'arrive');
-  return {p,original,depart,arrive,road:rvMin17(depart,arrive),plan:rvMin17(original.depart,original.arrive)}
+  const setup25=rvPersonalSetup25(events,p.personId,arrive,start);
+  // Keep the source stamps for review, exclude interrupted visits from KPI.
+  if(j.state==='issue'||j.state==='cancelled')setup25.minutes=null;
+  return {p,original,depart,arrive,road:rvMin17(depart,arrive),plan:rvMin17(original.depart,original.arrive),setup25}
  });
  const arrived=legs.length&&legs.every(x=>Number.isInteger(x.arrive))?Math.max(...legs.map(x=>x.arrive)):null;
- const lead=j.crew[0],start=mark(lead,'start'),done=mark(lead,'done');
  return {legs,start,done,setup:rvMin17(arrived,start),setupPlan:base?.setup??j.setup}
 }
-function rvEvent17(e,r,j,base){
+function rvEvent17(e,r,j,base,timings){
  const type=e.type,late=r.cfg?.late16??15,leg=base?.crew?.find(p=>p.personId===e.personId)||j.crew.find(p=>p.personId===e.personId);
  const expected={depart:leg?.depart,arrive:leg?.arrive,start:base?.start??j.start,done:base?.end??j.end}[type];
  const delay=late>0&&Number.isInteger(expected)&&e.minute-expected>=late?e.minute-expected:0;
  const missed=type==='done'?Math.max(0,lifeUnits8(j.hours)-lifeUnits8(e.hours))/100:0;
  const text=[];
+ if(type==='setupEnd'&&r.setup25){
+  const setup=timings?.legs.find(l=>l.p.personId===e.personId)?.setup25;
+  if(setup?.warning)text.push(setup.warning);
+  else if(Number.isInteger(setup?.minutes))text.push('Личная настройка · '+rvClock17(setup.start)+'–'+rvClock17(setup.end)+' · '+setup.minutes+' мин')
+ }
  if(type==='done')text.push('Собрано '+hr7(e.hours)+' из '+hr7(j.hours));
  if(type==='issue'){
   const moved=e.moved||0;
@@ -94,6 +119,7 @@ function rvFeed17(at=Date.now()){
   const current=!rehearsal&&r.date===today&&(r.launchedAt16?at>=r.launchedAt16:r.live||r.events.length>0);
   const baseJobs=new Map((r.baseline||[]).map(j=>[j.id,j])),byJob=new Map();
   for(const e of r.events){
+   if(e.scope&&e.scope!==r.id)continue;
    if(!byJob.has(e.jobId))byJob.set(e.jobId,[]);
    byJob.get(e.jobId).push(e)
   }
@@ -112,7 +138,7 @@ function rvFeed17(at=Date.now()){
    const visit={...run,j,base,ref:rvKey17(r.id,j.id),log,timings};
    visits.push(visit);byId.set(j.id,visit);
    for(const e of log){
-    const ev=rvEvent17(e,r,j,base),type=e.type;
+    const ev=rvEvent17(e,r,j,base,timings),type=e.type;
     events.push({...ev,visit,e,minute:e.minute,pid:e.personId});
     if(type==='issue'){
      const full=j.state==='issue'&&e===log.filter(q=>q.type==='issue').at(-1);
@@ -131,10 +157,15 @@ function rvFeed17(at=Date.now()){
    // Only the next missing milestone per person. Never infer a missed mark
    // on a future run, a preview, or from the wall clock in training.
    for(const [index,leg] of timings.legs.entries()){
+    // Once the lead starts recording, the missing personal marks are
+    // grouped into one review for each affected assistant.
+    if(r.setup25&&index&&Number.isInteger(timings.start))continue;
     let type='',expected;
     if(!Number.isInteger(leg.depart)){type='depart';expected=leg.p.depart}
     else if(!Number.isInteger(leg.arrive)){type='arrive';expected=leg.p.arrive}
-    else if(!index&&timings.legs.every(x=>Number.isInteger(x.arrive))){
+    else if(!index&&(Number.isInteger(timings.start)||timings.legs.every(x=>Number.isInteger(x.arrive)))){
+     // A late individual setup already has its own actionable alert.
+     if(r.setup25&&!Number.isInteger(timings.start)&&!Number.isInteger(leg.setup25.end))continue;
      if(!Number.isInteger(timings.start)){type='start';expected=j.start}
      else if(!Number.isInteger(timings.done)){type='done';expected=j.end}
     }
@@ -183,7 +214,7 @@ function rvNotify17(feed){
  try{
   const first=fresh.find(x=>x.priority==='bad')||fresh[0];
   // No operator, venue or customer names on a locked screen.
-  const notice=new Notification((first.visit.rehearsal?'Учебная база · ':'')+'Reviews · '+count(fresh.length,'новый сигнал','новых сигнала','новых сигналов'),
+  const notice=new Notification((first.visit.rehearsal?'Пример смены · ':'')+'Reviews · '+count(fresh.length,'новый сигнал','новых сигнала','новых сигналов'),
    {body:(first.priority==='bad'?'Критическое отклонение':'Изменение в смене')+' · '+dt(first.visit.r.date)+' · '+shiftLabel18(first.visit.r)+'\nОткрыть центр контроля',tag:'egox-reviews-'+prefs.scope,silent:true});
   notice.onclick=()=>{window.focus?.();notice.close?.();if(prefs.scope===rvScope17())act('rv17Open',first.id)};
   for(const item of fresh)prefs.entries[item.id]={...prefs.entries[item.id],status:'new',sent:true,at:Date.now()};
@@ -239,15 +270,17 @@ function rvVisit17(v){
   return '<div><small>'+label+'</small><b>'+rvClock17(plan)+' → '+rvClock17(actual)+'</b>'+
    (gap!==null?'<small class="'+(gap>0?'rvLate17':'')+'">'+(gap>0?'+':'')+gap+' мин</small>':'')+'</div>'
  };
- const duration=(label,plan,actual)=>'<div><small>'+label+'</small><b>'+((plan??'—')+' → '+(actual??'—'))+' мин</b></div>';
+ const duration=(label,plan,actual,detail='')=>'<div><small>'+label+'</small><b>'+((plan??'—')+' → '+(actual??'—'))+' мин</b>'+(detail?'<small>'+detail+'</small>':'')+'</div>';
+ const speed=l=>l.road>0&&l.p.km>0?number(Math.round(l.p.km*60/l.road))+' км/ч':'—';
  const legs=t.legs.filter(l=>!f.rvPerson17||l.p.personId===f.rvPerson17);
- return '<section class="rvVisit17"><div class="rvRow17"><b>'+esc(j.name)+'</b><span class="rvTag17">'+esc(opStates15[j.state])+'</span>'+
+ return '<section class="rvVisit17"><div class="rvRow17"><b translate="no">'+esc(j.name)+'</b><span class="rvTag17">'+esc(opStates15[j.state])+'</span>'+
  '<small>'+dt(v.r.date)+' · '+esc(v.order?.name)+' · '+journalShift18(v.r)+' · '+esc(j.process)+'</small><span class="spacer"></span>'+rvOpen17(v,'Выезд')+'</div>'+
  legs.map(l=>'<div class="rvGrid17"><div><b>'+esc(l.p.name)+'</b><small>'+esc(l.p.from)+' → '+esc(j.name)+'</small></div>'+
- planFact('Выезд',l.original.depart,l.depart)+planFact('Прибытие',l.original.arrive,l.arrive)+duration('Дорога',l.plan,l.road)+
- '<div><small>Расчётная скорость</small><b>'+(l.road>0&&l.p.km>0?number(Math.round(l.p.km*60/l.road))+' км/ч':'—')+'</b></div></div>').join('')+
+ planFact('Выезд',l.original.depart,l.depart)+planFact('Прибытие',l.original.arrive,l.arrive)+duration('Дорога',l.plan,l.road,v.r.setup25?speed(l):'')+
+ (v.r.setup25?duration('Личная настройка',t.setupPlan,l.setup25.minutes):
+ '<div><small>Расчётная скорость</small><b>'+speed(l)+'</b></div>')+'</div>').join('')+
  '<div class="rvGrid17 shared"><div><b>Бригада · '+j.devices+' устр.</b><small>Сбор '+hr7(j.hours)+' → '+(j.state==='done'?hr7(j.actual):'—')+'</small></div>'+
- planFact('Начало записи',v.base.start,t.start)+planFact('Завершение',v.base.end,t.done)+duration('Настройка',t.setupPlan,t.setup)+
+ planFact('Начало записи',v.base.start,t.start)+planFact('Завершение',v.base.end,t.done)+duration('Подготовка бригады',t.setupPlan,t.setup)+
  '<div><small>Минут на устройство</small><b>'+(j.devices&&t.setup!==null?number(hrRound10(t.setup/j.devices)):'—')+'</b></div></div></section>'
 }
 function reviewsPulse17(force=false){
