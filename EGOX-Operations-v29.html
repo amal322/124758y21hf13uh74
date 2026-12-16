@@ -29573,12 +29573,20 @@ const botAlias29={'ресторан фреско':'fresco','фреско':'fresc
  'теплица':'teplica','парник':'teplica','мусорка (картон)':'isbon','мусорка':'isbon','макулатура':'isbon','тесто':'testo','гончар':'gonchar','гончарка':'gonchar','саг':'sag','стройка':'stroyka','тортики':'tortiki'};
 const botFold29=s=>fold(s).replace(/[«»"'.,()·—-]+/g,' ').replace(/\s+/g,' ').trim();
 function botGuess29(name){
- const key=botFold29(name);
- if(botAlias29[key]&&db.locs.some(l=>l.id===botAlias29[key]))return botAlias29[key];
- const words=new Set(key.split(' ').filter(w=>w.length>2));
+ const key=botFold29(name),has=id=>db.locs.some(l=>l.id===id);
+ if(botAlias29[key]&&has(botAlias29[key]))return botAlias29[key];
+ // A known name inside a longer one: the place named first wins
+ // («Гончарка авто тех хизмат» is the pottery, not the car service).
+ let pick=null;
+ for(const [k,id] of Object.entries(botAlias29)){
+  const i=(' '+key+' ').indexOf(' '+k+' ');
+  if(i>=0&&has(id)&&(!pick||i<pick.i||i===pick.i&&k.length>pick.k.length))pick={i,k,id}
+ }
+ if(pick)return pick.id;
+ const words=key.split(' ').filter(w=>w.length>3);
  let best='',score=0;
  for(const l of db.locs){
-  const lw=botFold29(l.name).split(' ').filter(w=>w.length>2),hit=lw.filter(w=>words.has(w)).length;
+  const lw=botFold29(l.name).split(' ').filter(w=>w.length>3),hit=lw.filter(w=>words.some(x=>x.startsWith(w)||w.startsWith(x))).length;
   if(hit>score){best=l.id;score=hit}
  }
  return best
@@ -29626,11 +29634,16 @@ function botRows29(day){
 // Built from the chosen day: bot points and «Поле» points, then edited by hand.
 function botPlanText29(day){
  const next=new Date(Date.parse(day+'T12:00:00Z')+864e5),dm=String(next.getUTCDate()).padStart(2,'0')+'/'+String(next.getUTCMonth()+1).padStart(2,'0');
- const lines=new Map();
+ const lines=new Map(),group=new Map();
+ // Several bot rows for one point (different operators) become one line:
+ // most devices, earliest time, the shortest bot name.
  for(const r of botRows29(day)){
   const n=Math.max(Number(r.devices)||0,Number(r.max_devices)||0,Number(r.plan_devices)||0);if(!n)continue;
-  lines.set(r.loc||r.name,r.name+' '+n+' '+(botTime29(r.plan_time)||botTime29(r.started)||'08:00'))
+  const k=r.loc||r.name,t=botTime29(r.plan_time)||botTime29(r.started)||'08:00',g=group.get(k);
+  if(!g)group.set(k,{name:r.name,n,t});
+  else{g.n=Math.max(g.n,n);if(t<g.t)g.t=t;if(r.name.length<g.name.length)g.name=r.name}
  }
+ for(const [k,g] of group)lines.set(k,g.name+' '+g.n+' '+g.t);
  for(const x of (bot29.ws?.value?.days||[]).filter(x=>x.d===day&&Number(x.dev)>0)){
   if(lines.has(x.id))continue;
   const l=db.locs.find(y=>y.id===x.id);lines.set(x.id,(l?.name||x.id).replace(/\s*[·(].*$/,'')+' '+x.dev+' '+(x.st||'08:00'))
