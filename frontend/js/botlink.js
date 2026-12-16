@@ -8,7 +8,7 @@ const bot29={state:'idle',data:null,error:'',map:{},ws:null,day:''};
 const botAlias29={'ресторан фреско':'fresco','фреско':'fresco','кафе':'fresco','сервис авто тех хизмат':'avto','авто тех':'avto','автотех':'avto','авто тех хизмат':'avto',
  'телефоны трц':'phones','телефон':'phones','мойка ковров':'moyka','мойка':'moyka','ковры':'moyka','шашлык':'shash','шашлыки':'shash','пекарня':'samsa','пекарная':'samsa',
  'тандыр-пекарня':'tandyr','тандыр':'tandyr','мебельный':'mebel','мебель старый':'mebel','мебель новая':'gulobod','мебельный 2':'gulobod','гулобод':'gulobod','ателье фаррух':'atelie',
- 'теплица':'teplica','парник':'teplica','мусорка (картон)':'isbon','мусорка':'isbon','макулатура':'isbon','тесто':'testo','гончар':'gonchar','саг':'sag','стройка':'stroyka','тортики':'tortiki'};
+ 'теплица':'teplica','парник':'teplica','мусорка (картон)':'isbon','мусорка':'isbon','макулатура':'isbon','тесто':'testo','гончар':'gonchar','гончарка':'gonchar','саг':'sag','стройка':'stroyka','тортики':'tortiki'};
 const botFold29=s=>fold(s).replace(/[«»"'.,()·—-]+/g,' ').replace(/\s+/g,' ').trim();
 function botGuess29(name){
  const key=botFold29(name);
@@ -60,6 +60,21 @@ function botRows29(day){
   return {...r,loc,fact,volH,ws,wsMeas:ws.some(d=>d.meas),wsHours:Math.round(ws.reduce((a,d)=>a+(Number(d.vol??d.rep)||0),0)*10)/10}
  })
 }
+// «План: ДД/ММ» for the bot (v3 reads the plan from the leader's message).
+// Built from the chosen day: bot points and «Поле» points, then edited by hand.
+function botPlanText29(day){
+ const next=new Date(Date.parse(day+'T12:00:00Z')+864e5),dm=String(next.getUTCDate()).padStart(2,'0')+'/'+String(next.getUTCMonth()+1).padStart(2,'0');
+ const lines=new Map();
+ for(const r of botRows29(day)){
+  const n=Math.max(Number(r.devices)||0,Number(r.max_devices)||0,Number(r.plan_devices)||0);if(!n)continue;
+  lines.set(r.loc||r.name,r.name+' '+n+' '+(botTime29(r.plan_time)||botTime29(r.started)||'08:00'))
+ }
+ for(const x of (bot29.ws?.value?.days||[]).filter(x=>x.d===day&&Number(x.dev)>0)){
+  if(lines.has(x.id))continue;
+  const l=db.locs.find(y=>y.id===x.id);lines.set(x.id,(l?.name||x.id).replace(/\s*[·(].*$/,'')+' '+x.dev+' '+(x.st||'08:00'))
+ }
+ return 'План: '+dm+'\n'+[...lines.values()].join('\n')
+}
 function botPaint29(){
  const box=document.getElementById('bot29Body');if(!box)return;
  if(bot29.state==='loading'&&!bot29.data){box.innerHTML='<p class="bodytext">Читаю состояние бота…</p>';return}
@@ -88,6 +103,8 @@ function botPaint29(){
    '</tbody><tfoot><tr><td colspan="5">Итого за день</td><td>'+number(sum(r=>botNum29(r.collected)))+' ч</td><td>'+number(sum(r=>r.volH))+' ч</td><td>'+number(sum(r=>r.fact?.hours))+' ч</td><td>'+
    number(Math.round((bot29.ws?.value?.days||[]).filter(x=>x.d===bot29.day).reduce((a,x)=>a+(Number(x.vol??x.rep)||0),0)*10)/10)+' ч</td><td></td></tr></tfoot></table></div>':
    '<p class="bodytext">За этот день в боте нет точек.</p>')+
+  '<h3 class="bot29H">План на завтра для бота</h3><p class="bodytext">Собран по выбранному дню: точки бота и «Поле». Поправьте и отправьте боту от руководителя — тогда операторы получат маршрут, а бот будет следить за запуском.</p>'+
+  '<textarea id="bot29Plan" class="bot29Plan" rows="7" aria-label="План для бота">'+esc(botPlanText29(bot29.day))+'</textarea>'+btn('bot29Copy','','Скопировать план','btn')+
   '<p class="bodytext">«Часы по боту» — по времени работы, не больше 6 ч на устройство. «Объём карт» — то, что операторы прислали в боте (занято ÷ 22 ГБ). «В «Поле»» записывает объём как замер; оценки и факт руководителя не записываются.</p>'+
   btn('bot29Reload','','Обновить','btn')
 }
@@ -115,7 +132,11 @@ async function botAct29(a,k){
  if(a==='bot29Open')return botOpen29();
  if(a==='bot29Reload')return botLoad29();
  if(a==='bot29Day'){bot29.day=k;return botPaint29()}
- if(a==='bot29Write')return botWrite29(k)
+ if(a==='bot29Write')return botWrite29(k);
+ if(a==='bot29Copy'){
+  const t=document.getElementById('bot29Plan')?.value||'';
+  try{await navigator.clipboard.writeText(t);toast('План скопирован. Отправьте его боту.')}catch{document.getElementById('bot29Plan')?.select();toast('Выделите текст и скопируйте.')}
+ }
 }
 document.addEventListener('change',async e=>{
  const name=e.target?.dataset?.bot29Map;if(name===undefined)return;

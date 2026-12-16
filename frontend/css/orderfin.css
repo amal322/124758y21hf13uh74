@@ -59,3 +59,5 @@
 .bot29Table td small{display:block;color:var(--sub,#9a9ba3)}
 .bot29Table tfoot td{font-weight:var(--weight-strong)}
 .bot29Table select{max-width:190px;font-size:var(--type-caption)}
+.bot29H{font-size:var(--type-heading);font-weight:var(--weight-strong);margin:14px 0 4px}
+.bot29Plan{width:100%;box-sizing:border-box;font-family:var(--type-family);font-size:var(--type-body);background:var(--field,#151619);color:var(--text,#e8e8ea);border:1px solid var(--line,#33343a);border-radius:8px;padding:8px;margin:6px 0}
