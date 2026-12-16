@@ -24,6 +24,8 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
+import initSqlJs from "npm:sql.js@1.10.3";
+
 class Fail extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -102,6 +104,43 @@ async function remove(body: any, me: { email: string; role: string }) {
   return { removed: email };
 }
 
+// The field bot keeps its state as one gzip-compressed SQLite file in
+// egox_fieldbot_state. Owners read it here; the bot itself is not touched.
+let sqlReady: Promise<any> | null = null;
+function sqlJs() {
+  sqlReady ??= fetch("https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.wasm")
+    .then((r) => { if (!r.ok) throw new Fail(502, "Не удалось загрузить SQLite."); return r.arrayBuffer(); })
+    .then((wasmBinary) => initSqlJs({ wasmBinary }));
+  return sqlReady;
+}
+async function botDb() {
+  const r = await api("/rest/v1/egox_fieldbot_state?select=data,updated_at,info&limit=1");
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  if (!row?.data) throw new Fail(404, "Состояние бота не найдено.");
+  const bin = Uint8Array.from(atob(row.data), (c) => c.charCodeAt(0));
+  const raw = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  const SQL = await sqlJs();
+  return { db: new SQL.Database(raw), at: row.updated_at as string, info: row.info ?? {} };
+}
+const rows = (db: any, sql: string, params: unknown[] = []) => {
+  const st = db.prepare(sql); st.bind(params); const out: any[] = [];
+  while (st.step()) out.push(st.getAsObject());
+  st.free(); return out;
+};
+async function botSchema(me: { role: string }) {
+  if (me.role !== "owner") throw new Fail(403, "Только для владельцев.");
+  const { db, at, info } = await botDb();
+  try {
+    const tables = rows(db, "select name from sqlite_master where type='table' order by name").map((t) => {
+      const name = String(t.name).replace(/"/g, "");
+      const cols = rows(db, `pragma table_info("${name}")`).map((c) => c.name + ":" + (c.type || "?"));
+      const n = rows(db, `select count(*) n from "${name}"`)[0]?.n ?? 0;
+      return { name, n, cols };
+    });
+    return { at, version: info.version ?? "", tables };
+  } finally { db.close(); }
+}
+
 const idle = {
   service: "egox-operations-v17", connected: false, workspace: "", channels: [], days: 7, lastSync: 0, errors: [], pending: 0,
   busy: false, retryAfter: 0, llm: false, model: "", models: {}, modelError: "", gmail: false, gmailEmail: "", gmailPending: false,
@@ -116,6 +155,7 @@ Deno.serve(async (req) => {
     const me = await caller(req);
     const body = req.method === "POST" ? await req.json().catch(() => { throw new Fail(400, "Ожидается JSON."); }) : null;
     if (req.method === "GET" && path === "status") return json(200, idle);
+    if (req.method === "GET" && path === "bot/schema") return json(200, await botSchema(me));
     if (req.method === "POST" && path === "admin/member") return json(200, await member(body, me));
     if (req.method === "POST" && path === "admin/remove") return json(200, await remove(body, me));
     throw new Fail(404, "Метод не найден.");
