@@ -29643,11 +29643,14 @@ function botPlanText29(day){
   if(!g)group.set(k,{name:r.name,n,t});
   else{g.n=Math.max(g.n,n);if(t<g.t)g.t=t;if(r.name.length<g.name.length)g.name=r.name}
  }
- for(const [k,g] of group)lines.set(k,g.name+' '+g.n+' '+g.t);
+ // «Поле» adds points the bot did not see and corrects device counts upward.
  for(const x of (bot29.ws?.value?.days||[]).filter(x=>x.d===day&&Number(x.dev)>0)){
-  if(lines.has(x.id))continue;
-  const l=db.locs.find(y=>y.id===x.id);lines.set(x.id,(l?.name||x.id).replace(/\s*[·(].*$/,'')+' '+x.dev+' '+(x.st||'08:00'))
+  const g=group.get(x.id);
+  if(g){g.n=Math.max(g.n,Number(x.dev));continue}
+  const l=db.locs.find(y=>y.id===x.id);
+  group.set(x.id,{name:(l?.name||x.id).replace(/\s*[·(].*$/,''),n:Number(x.dev),t:x.st||'08:00'})
  }
+ for(const [k,g] of group)lines.set(k,g.name+' '+g.n+' '+g.t);
  return 'План: '+dm+'\n'+[...lines.values()].join('\n')
 }
 function botPaint29(){
