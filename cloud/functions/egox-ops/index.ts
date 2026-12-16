@@ -141,6 +141,26 @@ async function botSchema(me: { role: string }) {
   } finally { db.close(); }
 }
 
+// Site-days from the bot: plan, launch, devices, hours by time, card volume
+// and the leader's typed fact. Read-only; mapping to WorldSense points is done
+// in the page by the owner.
+async function botDays(me: { role: string }, q: URLSearchParams) {
+  if (me.role !== "owner") throw new Fail(403, "Только для владельцев.");
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const from = /^\d{4}-\d\d-\d\d$/.test(q.get("from") ?? "") ? q.get("from")! : day(new Date(Date.now() - 14 * 864e5));
+  const { db, at, info } = await botDb();
+  try {
+    const cards = new Map(rows(db, "select site_id, count(*) n, round(sum(used), 2) gb from cards group by site_id").map((c) => [c.site_id, c]));
+    const facts = new Map(rows(db, "select key, value from settings where key like 'fact:%'").map((f) => [String(f.key).slice(5), f.value]));
+    const list = rows(db, `select s.id, s.day, s.name, s.plan_site, s.plan_time, s.plan_devices, s.plan_hours, s.devices, s.max_devices,
+      s.status, s.arrived, s.started, s.ended, s.collected, s.confirmed, s.vol_gb, s.vol_h, u.name as operator
+      from sites s left join users u on u.tg_id = s.uid where s.day >= ? order by s.day, s.name`, [from])
+      .map((s) => ({ ...s, cards: cards.get(s.id)?.n ?? 0, cardsGb: cards.get(s.id)?.gb ?? 0, fact: facts.get(String(s.id)) ?? null }));
+    const users = rows(db, "select name, role, status, op_no, lang from users order by op_no");
+    return { at, version: info.version ?? "", from, rows: list, users };
+  } finally { db.close(); }
+}
+
 const idle = {
   service: "egox-operations-v17", connected: false, workspace: "", channels: [], days: 7, lastSync: 0, errors: [], pending: 0,
   busy: false, retryAfter: 0, llm: false, model: "", models: {}, modelError: "", gmail: false, gmailEmail: "", gmailPending: false,
@@ -155,6 +175,7 @@ Deno.serve(async (req) => {
     const me = await caller(req);
     const body = req.method === "POST" ? await req.json().catch(() => { throw new Fail(400, "Ожидается JSON."); }) : null;
     if (req.method === "GET" && path === "status") return json(200, idle);
+    if (req.method === "GET" && path === "bot/days") return json(200, await botDays(me, new URL(req.url).searchParams));
     if (req.method === "GET" && path === "bot/schema") return json(200, await botSchema(me));
     if (req.method === "POST" && path === "admin/member") return json(200, await member(body, me));
     if (req.method === "POST" && path === "admin/remove") return json(200, await remove(body, me));

@@ -142,6 +142,7 @@
     "js/wsimport.js",
     "js/sync.js",
     "js/access.js",
+    "js/botlink.js",
     "js/boot.js"
   ]
 }

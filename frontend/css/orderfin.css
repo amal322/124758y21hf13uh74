@@ -48,3 +48,14 @@
  .finLoc24{grid-template-columns:1fr}.finLocNums24{grid-template-columns:repeat(2,minmax(0,1fr))}
  .finRow24{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));font-size:var(--type-body)}
 }
+
+/* Field bot window */
+.bot29Days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bot29Days .pill.on{background:var(--sel,#2c2e40);color:var(--text,#e8e8ea)}
+.bot29Wrap{overflow:auto;max-height:52vh;border:1px solid var(--line,#33343a);border-radius:8px}
+.bot29Table{width:100%;border-collapse:collapse;font-size:var(--type-caption)}
+.bot29Table th,.bot29Table td{padding:6px 8px;border-bottom:1px solid var(--line,#2a2b30);text-align:left;vertical-align:top;white-space:nowrap}
+.bot29Table th{font-weight:var(--weight-medium);color:var(--sub,#9a9ba3);position:sticky;top:0;background:var(--panel,#1b1c20)}
+.bot29Table td small{display:block;color:var(--sub,#9a9ba3)}
+.bot29Table tfoot td{font-weight:var(--weight-strong)}
+.bot29Table select{max-width:190px;font-size:var(--type-caption)}

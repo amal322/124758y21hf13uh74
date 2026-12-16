@@ -154,7 +154,7 @@ async function history23(){
 }
 function data23(){
  const details='<div class="status23">'+ico('database',17)+'<span><b>'+(onCloud23?'Облачная база EGOX':'Локальная база · SQLite')+'</b><small>Версия '+store23.revision+' · '+formatTime23(store23.updatedAt)+'</small></span></div>';
- modal('data','Данные и резервные копии',cloudAccount23()+details+(onCloud23&&cloudUser23?.role==='owner'?'<div class="datalinks">'+choice('access24List','','Доступ к системе','key-round')+choice('sync24Run','','Синхронизировать с WorldSense','refresh-cw')+'</div>'+
+ modal('data','Данные и резервные копии',cloudAccount23()+details+(onCloud23&&cloudUser23?.role==='owner'?'<div class="datalinks">'+choice('access24List','','Доступ к системе','key-round')+choice('sync24Run','','Синхронизировать с WorldSense','refresh-cw')+choice('bot29Open','','Бот: факт и операторы','bot')+'</div>'+
   '<p class="bodytext">'+(sync24.at?'WorldSense: синхронизировано '+formatTime23(sync24.at)+(sync24.report?.conflicts?.length?' · расхождений '+sync24.report.conflicts.length:''):sync24.state==='error'?'WorldSense: '+esc(sync24.error):'WorldSense: синхронизация раз в 5 минут, пока открыта вкладка владельца.')+'</p>':'')+
   (store23.error?'<p class="bodytext late7">'+esc(store23.error)+'</p>':'')+
   '<p class="bodytext">'+(onCloud23?'База хранится в облаке EGOX и общая для команды. Копия в облаке сохраняет её на этот момент, фото выездов хранятся отдельно и не удаляются.':'Копия SQLite включает все данные EGOX из локальной базы, историю версий и фотографии, загруженные диспетчером.')+'</p>'+
