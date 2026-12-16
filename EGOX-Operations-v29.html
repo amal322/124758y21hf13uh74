@@ -1539,6 +1539,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .regGrid7.tr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"name name" "stage due" "target base" "reserve gap" "cost cost"}
 }
 
+
+/* Territories: one tooltip that follows the pointer. */
+.leaflet-tooltip.terrTip29{background:var(--panel,var(--lt6,#1b1c20));color:var(--text,var(--lt4,#e8e8ea));border:1px solid var(--line,var(--lt9,#33343a));border-radius:8px;padding:6px 9px;font-size:var(--type-caption);line-height:1.4;box-shadow:0 6px 18px var(--lt42,#0006);white-space:nowrap}
+.leaflet-tooltip.terrTip29 b{font-weight:var(--weight-strong)}
+.leaflet-tooltip-top.terrTip29::before{border-top-color:var(--line,var(--lt9,#33343a))}
 /* Orders use the same navigation, right-hand inspector and inline form as Locations. */
 .o7archived{font-size:var(--type-caption);color:var(--lt3,#919196);padding-left:11px}
 .landing7{display:flex;align-items:stretch;flex-direction:column}
@@ -7851,6 +7856,88 @@ function panel14(rows,snapshot){
  return head+subtitle+'<div class="mapscroll" id="mapResults14">'+body+'</div>'
 }
 
+/* Territories. The map is covered with the same world-fixed diamonds as
+   diamonds.js; every diamond belongs to the location nearest to its centre.
+   Neighbouring locations get different colours, so the borders show which
+   point is closer to any street. Only located sites take part. */
+const terrPalette29=['#7c83f7','#57ca8e','#e5b857','#e27775','#4fc3dc','#c58af9','#f29e4c','#9ad17c','#f7768e','#45c9b4','#b8a6ff','#ffbf70'];
+function terrOn29(){try{return localStorage.getItem('egox.territories29')==='1'}catch{return false}}
+function terrRemember29(on){try{localStorage.setItem('egox.territories29',on?'1':'0')}catch{/* the switch then lasts for this page */}}
+function terrKm29(a,b,c,d){
+ const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);
+ return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))
+}
+// Greedy colouring: each site avoids the colours of its four nearest neighbours.
+function terrColours29(sites){
+ const out=new Map(),order=[...sites].sort((p,q)=>String(p.id).localeCompare(String(q.id)));
+ for(const s of order){
+  const near=order.filter(o=>o!==s&&out.has(o.id)).map(o=>[terrKm29(s.lat,s.lng,o.lat,o.lng),out.get(o.id)])
+   .sort((p,q)=>p[0]-q[0]).slice(0,4).map(p=>p[1]);
+  out.set(s.id,terrPalette29.find(c=>!near.includes(c))||terrPalette29[out.size%terrPalette29.length])
+ }
+ return out
+}
+function terrNearest29(sites,lat,lng){
+ let a=null,b=null;
+ for(const s of sites){
+  const d=terrKm29(lat,lng,s.lat,s.lng);
+  if(!a||d<a.d){b=a;a={s,d}}else if(!b||d<b.d)b={s,d}
+ }
+ return [a,b]
+}
+const terrKmText29=d=>(d<10?d.toFixed(1):Math.round(d).toString()).replace('.',',')+' км';
+function terrTip29(lat,lng,sites){
+ const [a,b]=terrNearest29(sites,lat,lng);
+ if(!a)return '';
+ const name=x=>esc(x.s.name||x.s.id)+(x.s.exact===false?' · GPS примерный':'');
+ return '<b>'+name(a)+'</b> · '+terrKmText29(a.d)+(b?'<br>Следующая: '+name(b)+' · '+terrKmText29(b.d):'')
+}
+function atlasTerritory29(map,sites){
+ const pane=map.createPane('egox-terr');pane.style.zIndex='350';pane.style.pointerEvents='none';
+ const renderer=L.canvas({pane:'egox-terr',padding:.15});
+ const group=L.layerGroup().addTo(map),colours=terrColours29(sites);
+ const tip=L.tooltip({className:'terrTip29',direction:'top',offset:[0,-10],opacity:1});
+ let on=terrOn29(),hidden=false;
+ function clear(){group.clearLayers();map.closeTooltip(tip)}
+ function update(){
+  clear();
+  if(!on||hidden||!sites.length||map.getZoom()<5)return;
+  const z=map.getZoom(),bounds=map.getBounds().pad(.08);
+  let level=Math.min(20,Math.floor(z)+2),box;
+  // Keep about 32 px diamonds, but never more than ~9 000 on screen.
+  for(;level>0;level--){
+   const pts=[bounds.getNorthWest(),bounds.getNorthEast(),bounds.getSouthWest(),bounds.getSouthEast()]
+    .map(p=>diamondIndex14(Math.max(-85,Math.min(85,p.lat)),Math.max(-180,Math.min(179.999,p.lng)),level)).filter(Boolean);
+   if(pts.length<4)return;
+   box=[Math.min(...pts.map(p=>p[0]))-1,Math.max(...pts.map(p=>p[0]))+1,Math.min(...pts.map(p=>p[1]))-1,Math.max(...pts.map(p=>p[1]))+1];
+   if((box[1]-box[0]+1)*(box[3]-box[2]+1)<=18000)break
+  }
+  for(let u=box[0];u<=box[1];u++)for(let v=box[2];v<=box[3];v++){
+   const g=diamondGeometry14(level,u,v);
+   if(!bounds.contains(g.center))continue;
+   const [a]=terrNearest29(sites,g.center[0],g.center[1]);
+   if(!a||a.d>150)continue;
+   const c=colours.get(a.s.id),fill=a.d<2?.34:a.d<10?.26:a.d<40?.18:.1;
+   L.polygon(g.ring,{renderer,interactive:false,weight:.6,color:c,opacity:.45,fillColor:c,fillOpacity:fill}).addTo(group)
+  }
+ }
+ function hover(e){
+  if(!on||hidden||!sites.length)return;
+  const html=terrTip29(e.latlng.lat,e.latlng.lng,sites);
+  if(!html)return;
+  tip.setLatLng(e.latlng).setContent(html);
+  if(!map.hasLayer(tip))tip.addTo(map)
+ }
+ map.on('mousemove',hover);map.on('click',hover);
+ map.on('mouseout',()=>map.closeTooltip(tip));
+ return {
+  get on(){return on},
+  toggle(){on=!on;terrRemember29(on);update();return on},
+  hide(flag){hidden=flag;if(flag)clear()},
+  update,
+  destroy(){map.off('mousemove',hover);map.off('click',hover);clear()}
+ }
+}
 /* Environments is one inclusive selection over the taxonomy. The filter travels
    through tab history and forms as a sorted list of numeric leaf IDs. Site
    creation can still infer a single parent or a single selected leaf. */
@@ -8196,6 +8283,7 @@ function mountAtlas(el, rows, opts = {}) {
   const names=map.createPane('egox-names');
   names.classList.add('at-names');
   const layer=L.layerGroup().addTo(map);
+  const terr=!isPicker&&typeof atlasTerritory29==='function'&&sites.length?atlasTerritory29(map,sites):null;
   const tiles=L.gridLayer({tileSize:256,noWrap:true,keepBuffer:1,attribution:'Natural Earth'});
   // Only the low-resolution background is drawn here. See egoxStreets for the OSM underlay.
   tiles.createTile=({x,y,z})=>{
@@ -8306,6 +8394,8 @@ function mountAtlas(el, rows, opts = {}) {
   });
   const worldButton=button(viewBar,'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>','Показать весь мир','Мир',world);
   const fitButton=button(viewBar,'<path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="3"/>',isPicker?'Вернуться к метке':'Уместить все выбранные локации',isPicker?'К метке':'Все точки',fit);
+  const terrButton=terr?button(viewBar,'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12Z"/>','Территории: какая точка ближе','Территории',()=>terrButton.setAttribute('aria-pressed',String(terr.toggle()))):null;
+  if(terrButton)terrButton.setAttribute('aria-pressed',String(terr.on));
   const plus=button(zBar,'<path d="M5 12h14M12 5v14"/>','Приблизить','',()=>globe?.active?globe.zoom():map.zoomIn());
   const minus=button(zBar,'<path d="M5 12h14"/>','Отдалить','',()=>map.zoomOut());
   const streetBar=bar('at-street');
@@ -8577,7 +8667,7 @@ function mountAtlas(el, rows, opts = {}) {
     if(focus&&!sites.some(r=>r.id===focus&&map.getBounds().contains(here(r))))focus='';
     plus.disabled=z>=map.getMaxZoom();minus.disabled=z<=map.getMinZoom();
     fitButton.disabled=!isPicker&&!sites.length&&!regions.has(country);
-    if(!isPicker&&(manualWorld||z<=2.5)){showEarth();return}
+    if(!isPicker&&(manualWorld||z<=2.5)){terr?.hide(true);showEarth();return}
     if(!isPicker){
       if(globe?.active){
         const c=map.getCenter();globe.hide([c.lng,c.lat]);
@@ -8587,6 +8677,7 @@ function mountAtlas(el, rows, opts = {}) {
       el.classList.remove('onGlobe');worldButton.setAttribute('aria-pressed','false')
     }
     publishBounds();
+    terr?.hide(false);terr?.update();
     layer.clearLayers();names.replaceChildren();
     message();
     const pending=[],printed=new Set(),bounds=[];
@@ -8695,7 +8786,7 @@ function mountAtlas(el, rows, opts = {}) {
   if(!watcher)window.addEventListener('resize',resize);
   return {fit,show,blur,getCamera,getAnalysis:()=>viewport?.current()?.analysis,map:isPicker?map:undefined,destroy(){
     if(disposed)return;
-    disposed=true;globe?.destroy();clearTimeout(loadingTimer);watcher?.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('online',reloadStreets);if(streetFrame)cancelAnimationFrame(streetFrame);
+    disposed=true;terr?.destroy();globe?.destroy();clearTimeout(loadingTimer);watcher?.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('online',reloadStreets);if(streetFrame)cancelAnimationFrame(streetFrame);
     if(viewFrame14)cancelAnimationFrame(viewFrame14);
     if(viewport)map.off('move',pan14);
     if(opts.onManualMove)map.off('movestart',opts.onManualMove);

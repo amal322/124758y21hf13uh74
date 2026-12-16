@@ -165,6 +165,7 @@ function mountAtlas(el, rows, opts = {}) {
   const names=map.createPane('egox-names');
   names.classList.add('at-names');
   const layer=L.layerGroup().addTo(map);
+  const terr=!isPicker&&typeof atlasTerritory29==='function'&&sites.length?atlasTerritory29(map,sites):null;
   const tiles=L.gridLayer({tileSize:256,noWrap:true,keepBuffer:1,attribution:'Natural Earth'});
   // Only the low-resolution background is drawn here. See egoxStreets for the OSM underlay.
   tiles.createTile=({x,y,z})=>{
@@ -275,6 +276,8 @@ function mountAtlas(el, rows, opts = {}) {
   });
   const worldButton=button(viewBar,'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>','Показать весь мир','Мир',world);
   const fitButton=button(viewBar,'<path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="3"/>',isPicker?'Вернуться к метке':'Уместить все выбранные локации',isPicker?'К метке':'Все точки',fit);
+  const terrButton=terr?button(viewBar,'<path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12Z"/>','Территории: какая точка ближе','Территории',()=>terrButton.setAttribute('aria-pressed',String(terr.toggle()))):null;
+  if(terrButton)terrButton.setAttribute('aria-pressed',String(terr.on));
   const plus=button(zBar,'<path d="M5 12h14M12 5v14"/>','Приблизить','',()=>globe?.active?globe.zoom():map.zoomIn());
   const minus=button(zBar,'<path d="M5 12h14"/>','Отдалить','',()=>map.zoomOut());
   const streetBar=bar('at-street');
@@ -546,7 +549,7 @@ function mountAtlas(el, rows, opts = {}) {
     if(focus&&!sites.some(r=>r.id===focus&&map.getBounds().contains(here(r))))focus='';
     plus.disabled=z>=map.getMaxZoom();minus.disabled=z<=map.getMinZoom();
     fitButton.disabled=!isPicker&&!sites.length&&!regions.has(country);
-    if(!isPicker&&(manualWorld||z<=2.5)){showEarth();return}
+    if(!isPicker&&(manualWorld||z<=2.5)){terr?.hide(true);showEarth();return}
     if(!isPicker){
       if(globe?.active){
         const c=map.getCenter();globe.hide([c.lng,c.lat]);
@@ -556,6 +559,7 @@ function mountAtlas(el, rows, opts = {}) {
       el.classList.remove('onGlobe');worldButton.setAttribute('aria-pressed','false')
     }
     publishBounds();
+    terr?.hide(false);terr?.update();
     layer.clearLayers();names.replaceChildren();
     message();
     const pending=[],printed=new Set(),bounds=[];
@@ -664,7 +668,7 @@ function mountAtlas(el, rows, opts = {}) {
   if(!watcher)window.addEventListener('resize',resize);
   return {fit,show,blur,getCamera,getAnalysis:()=>viewport?.current()?.analysis,map:isPicker?map:undefined,destroy(){
     if(disposed)return;
-    disposed=true;globe?.destroy();clearTimeout(loadingTimer);watcher?.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('online',reloadStreets);if(streetFrame)cancelAnimationFrame(streetFrame);
+    disposed=true;terr?.destroy();globe?.destroy();clearTimeout(loadingTimer);watcher?.disconnect();window.removeEventListener('resize',resize);window.removeEventListener('online',reloadStreets);if(streetFrame)cancelAnimationFrame(streetFrame);
     if(viewFrame14)cancelAnimationFrame(viewFrame14);
     if(viewport)map.off('move',pan14);
     if(opts.onManualMove)map.off('movestart',opts.onManualMove);

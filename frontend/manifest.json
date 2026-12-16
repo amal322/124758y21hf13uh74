@@ -42,6 +42,7 @@
     "js/streets.js",
     "js/globe.js",
     "js/diamonds.js",
+    "js/territory.js",
     "js/environments.js",
     "js/atlas.js",
     "js/map-picker.js",

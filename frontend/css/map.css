@@ -202,3 +202,8 @@
  .regGrid7.tr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"name name" "stage due" "target base" "reserve gap" "cost cost"}
 }
 
+
+/* Territories: one tooltip that follows the pointer. */
+.leaflet-tooltip.terrTip29{background:var(--panel,#1b1c20);color:var(--text,#e8e8ea);border:1px solid var(--line,#33343a);border-radius:8px;padding:6px 9px;font-size:var(--type-caption);line-height:1.4;box-shadow:0 6px 18px #0006;white-space:nowrap}
+.leaflet-tooltip.terrTip29 b{font-weight:var(--weight-strong)}
+.leaflet-tooltip-top.terrTip29::before{border-top-color:var(--line,#33343a)}
