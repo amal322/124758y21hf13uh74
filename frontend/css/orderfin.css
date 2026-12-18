@@ -87,3 +87,4 @@
 .fact30Add select{max-width:260px}
 .fact30Sum{font-size:var(--type-body);font-weight:var(--weight-strong);margin:8px 0}
 .fact30Row.fact30Bad{border-color:var(--red,#d9534f)}
+.fact30Tag{font-size:var(--type-caption);color:var(--sub,#9a9ba3)}

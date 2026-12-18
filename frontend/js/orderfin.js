@@ -10,6 +10,7 @@ const finSharedKeys24=['ws3:orders','ws3:settings','ws3:costs'];
 const finFieldOrders24={'50k':'ord-50k','1150':'ord-1hbjjf'};
 const finExtraDest24=[['bom','BOM Orbbec','Закупка устройств: в себестоимость часа не входит'],['general','Общие расходы','Офис, бухгалтерия, сервисы, офисные зарплаты; делятся между заказами'],['personal','Личные','Не расходы компании']];
 const finMoveCats24=['Конвертация','Депозит','Корректировка'];
+const finEncord24='ord-encord',finFieldStart24='2026-11-26';
 const finGeneralCats24=['Офис и аренда','Офис','Связь и интернет','Юристы и бухгалтерия','Налоги и сборы','Банк и комиссии','Софт и подписки','Подписка','ИТ и инфраструктура'];
 const finFieldCats24=['Командировки','Логистика','Оплата носителям камер','Оборудование для сбора'];
 function finOwner24(){return onCloud23&&cloudUser23?.role==='owner'}
@@ -70,9 +71,10 @@ function finModel24(src,links,settings,orders){
  const codes={...finFieldOrders24,...(cfg?.main?{'50k':cfg.main}:{}),...(cfg?.closed?{[cfg.closed.code]:cfg.closed.id}:{})};
  let left=cfg?.closed?Number(cfg.closed.need)||0:Infinity;
  const facts=[];
- for(const d of [...(Array.isArray(field.days)?field.days:[])].sort((a,b)=>String(a.d).localeCompare(String(b.d)))){
+ const fdays=Array.isArray(field.days)?field.days:[],measured=new Set(fdays.filter(d=>d.meas).map(d=>d.d+'|'+d.id));
+ for(const d of [...fdays].sort((a,b)=>String(a.d).localeCompare(String(b.d)))){
   const h=Number(d.vol??d.rep)||0,order=codes[d.order]||'';
-  if(!h||!order)continue;
+  if(!h||!order||!d.meas&&measured.has(d.d+'|'+d.id))continue;
   if(cfg?.closed&&d.order===cfg.closed.code){const take=Math.min(h,Math.max(0,left));left-=take;if(take)facts.push({...d,o:order,h:take});if(h-take>0&&cfg.main)facts.push({...d,o:cfg.main,h:h-take})}
   else facts.push({...d,o:order,h})
  }
@@ -86,8 +88,18 @@ function finModel24(src,links,settings,orders){
  // General overhead per month is shared by recorded hours.
  const months=[...new Set(tx.map(t=>t.month))].sort();
  const per={};for(const d of dest)per[d.id]={id:d.id,name:d.name,order:d.order,in:0,out:0,overhead:0,ops:0,hours:0,months:{}};
+ // WorldSense tags spending with the client project «Encord», not with an order. From the
+ // start of the 50k and 1150 shoots (26.11) that spending is the field work of those two
+ // orders: it is shared between them by the hours recorded in the month.
+ const fieldIds=[...new Set(Object.values(codes))].filter(id=>per[id]&&id!==finEncord24);
  for(const t of tx){
   if(t.type==='move'||!t.dest||!per[t.dest])continue;
+  if(t.dest===finEncord24&&t.type==='out'&&t.date>=finFieldStart24&&fieldIds.length){
+   const share=fieldIds.map(id=>[id,hours[id]?.[t.month]||0]),sum=share.reduce((a,[,h])=>a+h,0);
+   const parts=sum?share.filter(([,h])=>h):[[fieldIds.includes(cfg?.main)?cfg.main:fieldIds[0],1]];
+   for(const [id,h] of parts){const p=per[id],v=t.usd*h/(sum||1);p.ops++;p.out+=v;p.fromEncord=(p.fromEncord||0)+v;p.months[t.month]??={in:0,out:0,overhead:0};p.months[t.month].out+=v}
+   t.split=true;continue
+  }
   const p=per[t.dest];p.ops++;p[t.type]+=t.usd;
   p.months[t.month]??={in:0,out:0,overhead:0};p.months[t.month][t.type]+=t.usd
  }
@@ -185,14 +197,14 @@ function finSummary24(m){
   finKpi24('Зарплаты в месяц',usd24(k.payroll),count(m.people.length,'человек','человека','человек'))+'</div>'+
   '<div class="finSection24"><h2>Заказы</h2>'+orders.map(p=>finOrderCard24(p,m)).join('')+'</div>'+
   (m.unshared?'<p class="finNote24">'+ico('circle-alert',14)+'Общие расходы '+usd24(m.unshared)+' пришлись на месяцы без часов съёмки и не разделены между заказами.</p>':'')+
-  '<p class="finNote24">'+ico('info',14)+'Деньги — из учёта WorldSense (курс '+number(m.s.fx)+' сум/$). Общие расходы делятся по доле записанных часов месяца. Учёт отсюда не меняется: привязки хранятся отдельно.</p>'
+  '<p class="finNote24">'+ico('info',14)+'Деньги — из учёта WorldSense (курс '+number(m.s.fx)+' сум/$). Общие расходы делятся по доле записанных часов месяца. Расходы проекта Encord с 26.11 — это съёмка 50k и 1150: они делятся между ними по записанным часам. Учёт отсюда не меняется: привязки хранятся отдельно.</p>'
 }
 function finOrderCard24(p,m){
  const bar=p.cost&&p.expected?Math.min(100,Math.round(p.cost/p.expected*100)):0;
  return '<div class="finOrder24">'+
   '<div class="finOrderHead24"><b>'+esc(p.name)+'</b><span>'+count(p.ops,'операция','операции','операций')+'</span></div>'+
   '<div class="finGrid24">'+
-  finKpi24('Поступило',usd24(p.in))+finKpi24('Прямые расходы',usd24(p.out))+finKpi24('Доля общих',usd24(p.overhead))+
+  finKpi24('Поступило',usd24(p.in))+finKpi24('Прямые расходы',usd24(p.out),p.fromEncord?'в т. ч. проект Encord с 26.11: '+usd24(p.fromEncord):'')+finKpi24('Доля общих',usd24(p.overhead))+
   finKpi24('Записано',h24(p.hours),p.accepted?'принято '+h24(p.accepted):'принятых нет в учёте')+
   finKpi24('Себестоимость часа',p.perAccepted?usdc24(p.perAccepted):usdc24(p.perHour),p.perAccepted?'на принятый':'на записанный')+
   finKpi24('Маржа',usd24(p.marginExpected??p.margin),p.expected!=null?'от ожидаемой выручки '+usd24(p.expected):'по деньгам',(p.marginExpected??p.margin)<0?'bad':'')+

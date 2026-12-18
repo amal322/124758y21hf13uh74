@@ -7,7 +7,7 @@
    cameras) keeps its own rate and its day volume is entered as it is.
    Readings are also kept in egox_ops_fin_settings (key cards.log), so the
    next day always has a base to subtract. */
-const fact30={state:'idle',day:'',rows:[],ws:null,log:{},error:'',paste:'',saved:''};
+const fact30={state:'idle',day:'',rows:[],ws:null,log:{},bot:[],error:'',paste:'',saved:''};
 const factModes30=[['used','Занято на картах, ГБ'],['free256','Свободно, карты 256 ГБ'],['free512','Свободно, карты 512 ГБ'],['dayGb','Объём за день, ГБ'],['dayH','Часы за день']];
 const factRate30=(d,loc)=>loc==='stroyka'?4.5:d<'2026-12-17'?22:8.5;
 const factR30=(n,p=1)=>Math.round((Number(n)||0)*10**p)/10**p;
@@ -31,7 +31,7 @@ function factBase30(loc,day){
 function factCalc30(r){
  const rate=Number(r.rate)>0?Number(r.rate):factRate30(fact30.day,r.loc),nums=factNums30(r.text);
  const used=nums.map(n=>n.cap!==undefined?Math.max(0,n.cap-n.free):r.mode==='free256'?Math.max(0,256-n.v):r.mode==='free512'?Math.max(0,512-n.v):n.v);
- const total=factR30(used.reduce((a,b)=>a+b,0),1),cards=used.length,flags=[];
+ const total=factR30(used.reduce((a,b)=>a+b,0),1),cards=used.length===1&&Number(r.cards)>1?Number(r.cards):used.length,flags=[];
  const auto=r.loc?factBase30(r.loc,fact30.day):{gb:0,from:''};
  let base=r.fresh?0:r.base!==''&&r.base!=null?Number(r.base)||0:auto.gb,dayGb=0,hours=0;
  if(r.mode==='dayH'){hours=total;dayGb=factR30(total*rate,1)}
@@ -52,19 +52,51 @@ function factRowsFor30(day){
  // What «Поле» already holds for the day: shown as entered, so it can be corrected.
  for(const x of days.filter(x=>x.d===day&&(Number(x.vol??x.rep)||0)>0)){
   const log=fact30.log[x.id]?.[day];
-  add(x.id,log?{mode:log.mode||'used',text:log.text??String(log.gb),dev:x.dev||'',base:log.base??'',st:x.st||'',en:x.en||''}:{mode:'dayH',text:String(factR30(x.vol??x.rep,2)),dev:x.dev||'',st:x.st||'',en:x.en||''})
+  add(x.id,{saved:true,...(log?{mode:log.mode||'used',text:log.text??String(log.gb),dev:x.dev||'',base:log.base??'',st:x.st||'',en:x.en||''}:{mode:'dayH',text:String(factR30(x.vol??x.rep,2)),dev:x.dev||'',st:x.st||'',en:x.en||''})})
  }
  // Points of the last shooting day before it, empty: today's route is usually the same.
  const prev=uniq(days.map(x=>x.d).filter(d=>d<day)).sort().at(-1);
  for(const x of days.filter(x=>x.d===prev))if(!rows.has(x.id))add(x.id,{dev:x.dev||''});
  return [...rows.values()]
 }
+// Card volumes operators entered in the bot for the day, one entry per point
+// (several operators at one point are added up). They fill empty rows; a row
+// already written to «Поле» only shows the bot's figure next to it.
+function factBotAgg30(){
+ const by=new Map;
+ for(const r of fact30.bot||[]){
+  const loc=botLoc29(r.name);if(!loc)continue;
+  const gb=botNum29(r.cardsGb)||botNum29(r.vol_gb),a=by.get(loc)||{loc,gb:0,cards:0,dev:0,st:'',en:'',names:[]};
+  a.gb=factR30(a.gb+gb,1);a.cards+=Number(r.cards)||0;a.dev=Math.max(a.dev,Number(r.devices)||0,Number(r.max_devices)||0);
+  const st=botTime29(r.started),en=botTime29(r.ended);if(st&&(!a.st||st<a.st))a.st=st;if(en&&en>a.en)a.en=en;a.names.push(r.name);by.set(loc,a)
+ }
+ return by
+}
+function factFromBot30(){
+ for(const a of factBotAgg30().values()){
+  let r=fact30.rows.find(x=>x.loc===a.loc);
+  if(!r){if(!a.gb&&!a.dev)continue;r={loc:a.loc,mode:'used',text:'',base:'',rate:'',dev:'',fresh:false,st:'',en:''};fact30.rows.push(r)}
+  r.botGb=a.gb;r.botCards=a.cards;r.botName=a.names.sort((x,y)=>x.length-y.length)[0];
+  if(!r.st)r.st=a.st;if(!r.en)r.en=a.en;if(!r.dev&&a.dev)r.dev=String(a.dev);
+  if(!r.saved&&!r.text&&a.gb&&a.loc!=='stroyka'){r.text=String(a.gb);r.mode='used';r.cards=a.cards;r.src='bot'}
+ }
+}
+// Tomorrow's plan for the bot from the day's points, in the leader's format.
+function factPlan30(){
+ const next=new Date(Date.parse(fact30.day+'T12:00:00Z')+864e5),dm=String(next.getUTCDate()).padStart(2,'0')+'/'+String(next.getUTCMonth()+1).padStart(2,'0');
+ const lines=fact30.rows.filter(r=>r.loc&&Number(r.dev)>0).map(r=>(r.botName||factName30(r.loc).replace(/\s*[·(].*$/,''))+' '+Number(r.dev)+' '+(r.st&&r.st<'12:00'?r.st:'08:00'));
+ return 'План: '+dm+'\n'+lines.join('\n')
+}
+// Telegram's share sheet: pick @egox_field_bot and send, the bot reads it as the leader's plan.
+function factTg30(text){window.open('https://t.me/share/url?url='+encodeURIComponent(text),'_blank','noopener')}
 async function factLoad30(day){
  fact30.state='loading';fact30.error='';factPaint30();
  try{
-  const [ws,own]=await Promise.all([cloudRpc23('egox_ops_ws_get',{p_keys:['ws3:field']}),cloudRpc23('egox_ops_fin_get',{})]);
+  const [ws,own,bot]=await Promise.all([cloudRpc23('egox_ops_ws_get',{p_keys:['ws3:field']}),cloudRpc23('egox_ops_fin_get',{}),cloudFn23('bot/days?from='+day).catch(()=>null)]);
   fact30.ws=ws['ws3:field'];fact30.log=own.settings?.['cards.log']||{};
-  fact30.day=day;fact30.rows=factRowsFor30(day);fact30.state='ready'
+  if(!Object.keys(bot29.map||{}).length)bot29.map=own.settings?.['bot.map']||{};
+  fact30.bot=(bot?.rows||[]).filter(r=>r.day===day);
+  fact30.day=day;fact30.rows=factRowsFor30(day);factFromBot30();fact30.state='ready'
  }catch(e){fact30.state='error';fact30.error=e.message}
 }
 // prefill: {loc, mode, text, dev} from the bot window.
@@ -121,7 +153,8 @@ function factCells30(i){
  const base=document.querySelector('[data-fact30="'+i+':base"]');
  if(base)base.placeholder=c.auto.from?number(c.auto.gb)+' ('+dt(c.auto.from).slice(0,5)+')':'0';
  const sum=document.getElementById('fact30Sum');if(sum)sum.textContent=factTotals30();
- const rep=document.getElementById('fact30Report');if(rep&&!rep.dataset.edited)rep.value=factReport30()
+ const rep=document.getElementById('fact30Report');if(rep&&!rep.dataset.edited)rep.value=factReport30();
+ const plan=document.getElementById('fact30Plan');if(plan&&!plan.dataset.edited)plan.value=factPlan30()
 }
 function factTotals30(){
  const c=fact30.rows.map(factCalc30),h=factR30(c.reduce((a,x)=>a+x.hours,0),1),dev=c.filter(x=>x.hours>0).reduce((a,x)=>a+x.dev,0);
@@ -141,6 +174,7 @@ function factPaint30(){
   btn('fact30Parse','','Разобрать по точкам','btn')+'</details>'+
   '<div class="fact30List">'+fact30.rows.map((r,i)=>'<div class="fact30Row">'+
    '<div class="fact30Head"><select data-fact30="'+i+':loc" aria-label="Точка">'+locOpts(r.loc)+'</select>'+btn('fact30Del',String(i),ico('x',14),'ib','Убрать точку')+'</div>'+
+   (r.saved||r.src||r.botGb?'<div class="fact30Tag">'+[r.saved?'уже в «Поле»':'',r.src==='bot'?'из бота':'',r.botGb&&r.src!=='bot'?'в боте '+number(r.botGb)+' ГБ':'',r.botCards?r.botCards+' карт в боте':''].filter(Boolean).join(' · ')+'</div>':'')+
    '<div class="fact30In"><select data-fact30="'+i+':mode" aria-label="Что прислали">'+modeOpts(r.mode)+'</select>'+
    '<textarea rows="2" data-fact30="'+i+':text" aria-label="Показания карт" placeholder="Числа через пробел: 210 198 205 или 512/400">'+esc(r.text)+'</textarea></div>'+
    '<div class="fact30Nums">'+
@@ -156,6 +190,8 @@ function factPaint30(){
   '<p class="fact30Sum" id="fact30Sum"></p>'+
   btn('fact30Save','','Записать в «Поле» и пересчитать заказ','btn primary')+
   (fact30.saved?'<p class="bodytext" role="status">'+esc(fact30.saved)+'</p>':'')+
+  '<h3 class="bot29H">План на завтра для бота</h3><p class="bodytext">Собран из точек дня. Поправьте и нажмите «Отправить боту»: откроется Telegram, выберите @egox_field_bot. В 19:00 бот разошлёт план операторам.</p>'+
+  '<textarea id="fact30Plan" class="bot29Plan" rows="6" aria-label="План на завтра для бота">'+esc(factPlan30())+'</textarea>'+btn('fact30Tg','','Отправить боту','btn primary')+btn('fact30PlanCopy','','Скопировать план','btn')+
   '<h3 class="bot29H">Отчёт за день</h3><textarea id="fact30Report" class="bot29Plan" rows="8" aria-label="Отчёт за день"></textarea>'+btn('fact30Copy','','Скопировать отчёт','btn');
  fact30.rows.forEach((_,i)=>factCells30(i));
  const rep=document.getElementById('fact30Report');if(rep)rep.value=factReport30();
@@ -213,6 +249,11 @@ async function factAct30(a,k){
  }
  if(a==='fact30Del'){fact30.rows.splice(Number(k),1);return factPaint30()}
  if(a==='fact30Save')return factSave30();
+ if(a==='fact30Tg')return factTg30(document.getElementById('fact30Plan')?.value||factPlan30());
+ if(a==='fact30PlanCopy'){
+  const t=document.getElementById('fact30Plan')?.value||'';
+  try{await navigator.clipboard.writeText(t);return toast('План скопирован.')}catch{document.getElementById('fact30Plan')?.select();return toast('Выделите текст и скопируйте.')}
+ }
  if(a==='fact30Copy'){
   const t=document.getElementById('fact30Report')?.value||'';
   try{await navigator.clipboard.writeText(t);toast('Отчёт скопирован.')}catch{document.getElementById('fact30Report')?.select();toast('Выделите текст и скопируйте.')}
@@ -220,10 +261,11 @@ async function factAct30(a,k){
 }
 function factInput30(e){
  const key=e.target?.dataset?.fact30;
- if(key===undefined){if(e.target?.id==='fact30Report')e.target.dataset.edited='1';return}
+ if(key===undefined){if(e.target?.id==='fact30Report'||e.target?.id==='fact30Plan')e.target.dataset.edited='1';return}
  if(key==='day'){if(e.type==='change'&&e.target.value)factLoad30(e.target.value).then(factPaint30);return}
  const [i,f]=key.split(':'),r=fact30.rows[Number(i)];if(!r)return;
  r[f]=f==='fresh'?e.target.checked:e.target.value;
+ if(f==='text'){r.src='';r.cards=''}
  if(f==='mode'||f==='loc'||f==='fresh'){if(e.type==='change')factPaint30();return}
  factCells30(Number(i))
 }

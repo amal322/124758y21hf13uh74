@@ -120,7 +120,7 @@ function botPaint29(){
    number(Math.round((bot29.ws?.value?.days||[]).filter(x=>x.d===bot29.day).reduce((a,x)=>a+(Number(x.vol??x.rep)||0),0)*10)/10)+' ч</td><td></td></tr></tfoot></table></div>':
    '<p class="bodytext">За этот день в боте нет точек.</p>')+
   '<h3 class="bot29H">План на завтра для бота</h3><p class="bodytext">Собран по выбранному дню: точки бота и «Поле». Поправьте и отправьте боту от руководителя — тогда операторы получат маршрут, а бот будет следить за запуском.</p>'+
-  '<textarea id="bot29Plan" class="bot29Plan" rows="7" aria-label="План для бота">'+esc(botPlanText29(bot29.day))+'</textarea>'+btn('bot29Copy','','Скопировать план','btn')+
+  '<textarea id="bot29Plan" class="bot29Plan" rows="7" aria-label="План для бота">'+esc(botPlanText29(bot29.day))+'</textarea>'+btn('bot29Tg','','Отправить боту','btn primary')+btn('bot29Copy','','Скопировать план','btn')+
   '<p class="bodytext">«Часы по боту» — по времени работы, не больше 6 ч на устройство. «На картах» — сколько занято на картах по словам операторов. Карты не стирают каждый день, поэтому часы за день считает окно «Факт дня»: показания минус прошлые, по ставке дня (22 ГБ до 16.12, 8,5 ГБ с 17.12). Бот сам делит на 22 — его цифры за 17.12 и позже завышены.</p>'+
   btn('bot29Reload','','Обновить','btn')
 }
@@ -135,6 +135,7 @@ async function botAct29(a,k){
  if(a==='bot29Reload')return botLoad29();
  if(a==='bot29Day'){bot29.day=k;return botPaint29()}
  if(a==='bot29Fact')return botFact30(k);
+ if(a==='bot29Tg')return factTg30(document.getElementById('bot29Plan')?.value||'');
  if(a==='bot29Copy'){
   const t=document.getElementById('bot29Plan')?.value||'';
   try{await navigator.clipboard.writeText(t);toast('План скопирован. Отправьте его боту.')}catch{document.getElementById('bot29Plan')?.select();toast('Выделите текст и скопируйте.')}
