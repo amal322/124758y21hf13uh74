@@ -29795,8 +29795,9 @@ function factCalc30(r){
   dayGb=total?factR30(total-base,1):0;hours=dayGb/rate
  }
  hours=factR30(hours,2);
- const byCards=r.mode==='used'||r.mode.startsWith('free'),dev=Number(r.dev)||(byCards?cards:0),perDev=dev?factR30(hours/dev,1):0;
- if(perDev>9)flags.push(number(perDev)+' ч на устройство — за один день столько не снять: похоже, на картах прошлые дни. Укажите, сколько было на картах до этого.');
+ // Per device, or per card when fewer cards were read than devices worked: one card can't hold more than a day.
+ const byCards=r.mode==='used'||r.mode.startsWith('free'),dev=Number(r.dev)||(byCards?cards:0),onCards=byCards&&cards&&cards<dev?cards:dev,perDev=onCards?factR30(hours/onCards,1):0;
+ if(perDev>9)flags.push(number(perDev)+' ч на '+(onCards<dev?'карту ('+cards+' карт из '+dev+' устр.)':'устройство')+' — за один день столько не снять: похоже, на картах прошлые дни. Укажите, сколько было на картах до этого.');
  if(!r.fresh&&(r.mode==='used'||r.mode.startsWith('free'))&&total&&!auto.from&&(r.base===''||r.base==null))flags.push('Прошлых показаний нет — весь объём считаю за этот день.');
  return {rate,total,cards,base,auto,dayGb,hours,dev,perDev,flags}
 }
@@ -29831,7 +29832,7 @@ function factFromBot30(){
   let r=fact30.rows.find(x=>x.loc===a.loc);
   if(!r){if(!a.gb&&!a.dev)continue;r={loc:a.loc,mode:'used',text:'',base:'',rate:'',dev:'',fresh:false,st:'',en:''};fact30.rows.push(r)}
   r.botGb=a.gb;r.botCards=a.cards;r.botName=a.names.sort((x,y)=>x.length-y.length)[0];
-  if(!r.st)r.st=a.st;if(!r.en)r.en=a.en;if(!r.dev&&a.dev)r.dev=String(a.dev);
+  if(!r.st)r.st=a.st;if(!r.en)r.en=a.en;if(a.dev&&(!r.dev||!r.saved))r.dev=String(a.dev);
   if(!r.saved&&!r.text&&a.gb&&a.loc!=='stroyka'){r.text=String(a.gb);r.mode='used';r.cards=a.cards;r.src='bot'}
  }
 }
@@ -29938,7 +29939,7 @@ function factPaint30(){
     '<label><input inputmode="decimal" value="'+esc(r.rate||'')+'" placeholder="'+number(factRate30(fact30.day,r.loc))+'" data-fact30="'+i+':rate" aria-label="ГБ на час"> ГБ = 1 ч</label>'+
     '<label>Устр. <input inputmode="numeric" value="'+esc(r.dev||'')+'" data-fact30="'+i+':dev" aria-label="Устройств"></label>'+
    '</div>'+
-   '<div class="fact30Out"><span id="fact30-'+i+'-hours"></span> ч · <span id="fact30-'+i+'-per"></span> ч на устройство</div>'+
+   '<div class="fact30Out"><span id="fact30-'+i+'-hours"></span> ч · <span id="fact30-'+i+'-per"></span> ч на устройство (или карту)</div>'+
    '<div class="fact30Flags" id="fact30-'+i+'-flags"></div></div>').join('')+'</div>'+
   '<div class="fact30Add"><select id="fact30AddLoc" aria-label="Добавить точку"><option value="">+ точка</option>'+locOpts('')+'</select>'+btn('fact30Add','','Добавить','btn')+'</div>'+
   '<p class="fact30Sum" id="fact30Sum"></p>'+
@@ -29956,7 +29957,7 @@ async function factSave30(){
  if(!work.length)return toast('Нет точек с часами.');
  // Over 12 h per device in one day is impossible: the cards hold earlier days.
  const bad=work.filter(x=>x.c.perDev>12);
- if(bad.length)return toast('Не записал: '+bad.map(x=>factName30(x.r.loc)+' — '+number(x.c.perDev)+' ч на устройство').join(', ')+'. Укажите, сколько было на картах до этого дня.');
+ if(bad.length)return toast('Не записал: '+bad.map(x=>factName30(x.r.loc)+' — '+number(x.c.perDev)+' ч на карту или устройство').join(', ')+'. Укажите, сколько было на картах до этого дня.');
  const day=fact30.day,who=cloudUser23?.name||cloudUser23?.email||'владелец';
  try{
   for(let attempt=0;attempt<3;attempt++){
