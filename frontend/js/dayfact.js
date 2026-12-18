@@ -37,7 +37,7 @@ function factCalc30(r){
  else if(r.mode==='dayGb'){dayGb=total;hours=dayGb/rate}
  else{
   if(total&&total<base){flags.push('На картах меньше, чем в прошлый раз ('+number(factR30(base))+' ГБ): карты меняли — считаю всё как за день.');base=0}
-  dayGb=factR30(total-base,1);hours=dayGb/rate
+  dayGb=total?factR30(total-base,1):0;hours=dayGb/rate
  }
  hours=factR30(hours,2);
  const byCards=r.mode==='used'||r.mode.startsWith('free'),dev=Number(r.dev)||(byCards?cards:0),perDev=dev?factR30(hours/dev,1):0;
