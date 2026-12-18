@@ -113,8 +113,9 @@ function factCells30(i){
  set('cards',c.cards?String(c.cards):'—');
  set('total',r.mode==='dayH'?'—':c.total?number(c.total):'—');
  set('day',c.dayGb?number(c.dayGb):'—');
- set('hours','<b>'+(c.hours?number(factR30(c.hours,1)):'0')+'</b>');
+ set('hours',c.hours?number(factR30(c.hours,1)):'0');
  set('per',c.perDev?number(c.perDev):'—');
+ const row=document.getElementById('fact30-'+i+'-hours')?.closest('.fact30Row');if(row)row.classList.toggle('fact30Bad',c.perDev>12);
  set('flags',c.flags.map(f=>'<span class="late7">'+esc(f)+'</span>').join('<br>'));
  const base=document.querySelector('[data-fact30="'+i+':base"]');
  if(base)base.placeholder=c.auto.from?number(c.auto.gb)+' ('+dt(c.auto.from).slice(0,5)+')':'0';
@@ -137,18 +138,19 @@ function factPaint30(){
   '<details class="fact30Paste"'+(fact30.rows.some(r=>r.text)?'':' open')+'><summary>Вставить сообщение с картами</summary>'+
   '<textarea id="fact30Paste" rows="6" aria-label="Сообщение с объёмами карт" placeholder="Пекарня: 96,7 159 120 …&#10;Мойка (свободно, 512)&#10;207 274 151">'+esc(fact30.paste)+'</textarea>'+
   btn('fact30Parse','','Разобрать по точкам','btn')+'</details>'+
-  '<div class="bot29Wrap"><table class="bot29Table fact30Table"><thead><tr><th>Точка</th><th>Что прислали</th><th>Показания карт</th><th>Карт</th><th>На картах, ГБ</th><th>Было, ГБ</th><th>За день, ГБ</th><th>ГБ = 1 ч</th><th>Устр.</th><th>Часы</th><th>ч/устр.</th><th></th></tr></thead><tbody>'+
-  fact30.rows.map((r,i)=>'<tr><td><select data-fact30="'+i+':loc" aria-label="Точка">'+locOpts(r.loc)+'</select><small id="fact30-'+i+'-flags"></small></td>'+
-   '<td><select data-fact30="'+i+':mode" aria-label="Что прислали">'+modeOpts(r.mode)+'</select></td>'+
-   '<td><textarea rows="2" data-fact30="'+i+':text" aria-label="Показания карт">'+esc(r.text)+'</textarea></td>'+
-   '<td id="fact30-'+i+'-cards"></td><td id="fact30-'+i+'-total"></td>'+
-   '<td>'+(r.mode==='used'||r.mode.startsWith('free')?'<input inputmode="decimal" value="'+esc(r.base??'')+'" data-fact30="'+i+':base" aria-label="Было на картах, ГБ"><label class="fact30Fresh"><input type="checkbox" data-fact30="'+i+':fresh"'+(r.fresh?' checked':'')+'>новые карты</label>':'—')+'</td>'+
-   '<td id="fact30-'+i+'-day"></td>'+
-   '<td><input inputmode="decimal" value="'+esc(r.rate||'')+'" placeholder="'+number(factRate30(fact30.day,r.loc))+'" data-fact30="'+i+':rate" aria-label="ГБ на час"></td>'+
-   '<td><input inputmode="numeric" value="'+esc(r.dev||'')+'" data-fact30="'+i+':dev" aria-label="Устройств"></td>'+
-   '<td id="fact30-'+i+'-hours"></td><td id="fact30-'+i+'-per"></td>'+
-   '<td>'+btn('fact30Del',String(i),ico('x',14),'ib','Убрать точку')+'</td></tr>').join('')+
-  '</tbody></table></div>'+
+  '<div class="fact30List">'+fact30.rows.map((r,i)=>'<div class="fact30Row">'+
+   '<div class="fact30Head"><select data-fact30="'+i+':loc" aria-label="Точка">'+locOpts(r.loc)+'</select>'+btn('fact30Del',String(i),ico('x',14),'ib','Убрать точку')+'</div>'+
+   '<div class="fact30In"><select data-fact30="'+i+':mode" aria-label="Что прислали">'+modeOpts(r.mode)+'</select>'+
+   '<textarea rows="2" data-fact30="'+i+':text" aria-label="Показания карт" placeholder="Числа через пробел: 210 198 205 или 512/400">'+esc(r.text)+'</textarea></div>'+
+   '<div class="fact30Nums">'+
+    '<span>Карт <b id="fact30-'+i+'-cards"></b></span><span>На картах <b id="fact30-'+i+'-total"></b> ГБ</span>'+
+    (r.mode==='used'||r.mode.startsWith('free')?'<label>Было <input inputmode="decimal" value="'+esc(r.base??'')+'" data-fact30="'+i+':base" aria-label="Было на картах, ГБ"> ГБ</label><label class="fact30Fresh"><input type="checkbox" data-fact30="'+i+':fresh"'+(r.fresh?' checked':'')+'>новые карты</label>':'')+
+    '<span>За день <b id="fact30-'+i+'-day"></b> ГБ</span>'+
+    '<label><input inputmode="decimal" value="'+esc(r.rate||'')+'" placeholder="'+number(factRate30(fact30.day,r.loc))+'" data-fact30="'+i+':rate" aria-label="ГБ на час"> ГБ = 1 ч</label>'+
+    '<label>Устр. <input inputmode="numeric" value="'+esc(r.dev||'')+'" data-fact30="'+i+':dev" aria-label="Устройств"></label>'+
+   '</div>'+
+   '<div class="fact30Out"><span id="fact30-'+i+'-hours"></span> ч · <span id="fact30-'+i+'-per"></span> ч на устройство</div>'+
+   '<div class="fact30Flags" id="fact30-'+i+'-flags"></div></div>').join('')+'</div>'+
   '<div class="fact30Add"><select id="fact30AddLoc" aria-label="Добавить точку"><option value="">+ точка</option>'+locOpts('')+'</select>'+btn('fact30Add','','Добавить','btn')+'</div>'+
   '<p class="fact30Sum" id="fact30Sum"></p>'+
   btn('fact30Save','','Записать в «Поле» и пересчитать заказ','btn primary')+

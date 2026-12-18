@@ -6177,15 +6177,27 @@ button.fnLine:hover{background:var(--lt6,#1b1b1d)}
 .fact30Top label{display:flex;gap:6px;align-items:center;font-size:var(--type-body)}
 .fact30Paste{margin:6px 0 10px}
 .fact30Paste summary{cursor:pointer;font-size:var(--type-body);font-weight:var(--weight-medium)}
-.fact30Paste textarea,.fact30Table textarea,.fact30Table input:not([type="checkbox"]){box-sizing:border-box;font-family:var(--type-family);font-size:var(--type-caption);background:var(--field,var(--lt1,#151619));color:var(--text,var(--lt4,#e8e8ea));border:1px solid var(--line,var(--lt9,#33343a));border-radius:6px;padding:4px 6px}
+.fact30Paste textarea,.fact30Row textarea,.fact30Row input:not([type="checkbox"]),.fact30Row select{box-sizing:border-box;font-family:var(--type-family);font-size:var(--type-caption);background:var(--field,var(--lt1,#151619));color:var(--text,var(--lt4,#e8e8ea));border:1px solid var(--line,var(--lt9,#33343a));border-radius:6px;padding:4px 6px}
 .fact30Paste textarea{width:100%;margin:6px 0;font-size:var(--type-body)}
-.fact30Table textarea{width:190px;min-height:38px;white-space:normal}
-.fact30Table input:not([type="checkbox"]){width:68px}
-.fact30Table td small{white-space:normal;max-width:240px}
-.fact30Fresh{display:flex;gap:4px;align-items:center;margin-top:4px;color:var(--sub,var(--lt3,#9a9ba3))}
+.fact30List{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto}
+.fact30Row{border:1px solid var(--line,var(--lt9,#33343a));border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.fact30Head{display:flex;gap:6px;align-items:center}
+.fact30Head select{flex:1;min-width:0;font-size:var(--type-body);font-weight:var(--weight-medium)}
+.fact30In{display:flex;flex-direction:column;gap:4px}
+.fact30In textarea{width:100%;min-height:38px}
+.fact30Nums{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:var(--type-caption);color:var(--sub,var(--lt3,#9a9ba3))}
+.fact30Nums b{color:var(--text,var(--lt4,#e8e8ea));font-weight:var(--weight-medium)}
+.fact30Nums label{display:flex;gap:4px;align-items:center}
+.fact30Nums input:not([type="checkbox"]){width:64px}
+.fact30Out{font-size:var(--type-body)}
+.fact30Out span:first-child{font-weight:var(--weight-strong)}
+.fact30Flags{font-size:var(--type-caption)}
+.fact30Flags:empty{display:none}
+.fact30Fresh{color:var(--sub,var(--lt3,#9a9ba3))}
 .fact30Add{display:flex;gap:8px;align-items:center;margin:8px 0}
 .fact30Add select{max-width:260px}
 .fact30Sum{font-size:var(--type-body);font-weight:var(--weight-strong);margin:8px 0}
+.fact30Row.fact30Bad{border-color:var(--red,#d9534f)}
 
 :root[data-theme="light"]{color-scheme:light;--lt0:#f7f8fa;--lt1:#ffffff;--lt2:#6e7380;--lt3:#606675;--lt4:#191b22;--lt5:#e5e6eb;--lt6:#f5f6f9;--lt7:#edeff4;--lt8:#1826cd;--lt9:#d8dae1;--lt10:#e6e8ee;--lt11:rgba(33,37,49,0.047);--lt12:#181fcd;--lt13:#eeeff6;--lt14:#1824cd;--lt15:#916118;--lt16:#c9281c;--lt17:#373b46;--lt18:#212531;--lt19:#451bca;--lt20:#f1eef6;--lt21:#28806a;--lt22:#eef6f5;--lt23:#185bcd;--lt24:#edf1f7;--lt25:#be6328;--lt26:#f7f1ee;--lt27:#f6eef2;--lt28:#b63076;--lt29:#737c2c;--lt30:#f5f7ee;--lt31:#c4c7d0;--lt32:rgba(34,38,56,0.016);--lt33:rgba(34,38,56,0.024);--lt34:#1f2bc6;--lt35:#876422;--lt36:#af4f37;--lt37:rgba(33,37,49,0.027);--lt38:#976a12;--lt39:#d8dbe4;--lt40:#1829cd;--lt41:#9da2af;--lt42:rgba(22,30,52,0.088);--lt43:rgba(22,30,52,0.029);--lt44:#cd2a18;--lt45:#1821cd;--lt46:#b9bcda;--lt47:#1823cd;--lt48:rgba(22,30,52,0.117);--lt49:rgba(22,30,52,0.059);--lt50:rgba(22,30,52,0.22);--lt51:#cd1818;--lt52:#8b5f1e;--lt53:rgba(22,30,52,0.132);--lt54:rgba(22,30,52,0.073);--lt55:#2f7a56;--lt56:#c02926;--lt57:#b8802e;--lt58:rgba(238,241,246,0.329);--lt59:rgba(25,64,179,0.329);--lt60:rgba(255,255,255,0.851);--lt61:rgba(255,255,255,0.91);--lt62:rgba(34,38,56,0.125);--lt63:rgba(33,37,49,0.031);--lt64:#1825cd;--lt65:#836026;--lt66:#347459;--lt67:#7e5d2b;--lt68:#1827cd;--lt69:#347456;--lt70:#eef6f2;--lt71:#313bb5;--lt72:#cd2918;--lt73:#1820cd;--lt74:#746434;--lt75:#47609e;--lt76:#475f9e;--lt77:#47579e;--lt78:#1828cd;--lt79:#475d9e;--lt80:#181ecd;--lt81:#2e7a5f;--lt82:#cb291a;--lt83:#2e7a63;--lt84:#8d671b;--lt85:#bd3728;--lt86:#232cc3;--lt87:#2a7e5d;--lt88:#8f661a;--lt89:#b73a2e;--lt90:#806329;--lt91:#8b651d;--lt92:#876221;--lt93:#b9bdda;--lt94:#2a7f56;--lt95:#eef6f3;--lt96:#b9dad0;--lt97:#836125;--lt98:#ba3b2b;--lt99:#856423;--lt100:#b83d2e;--lt101:#182acd;--lt102:#bf2f27;--lt103:#30785c;--lt104:#ba3c2c;--lt105:#856023;--lt106:#2c7c59;--lt107:#856124;--lt108:#b43b32;--lt109:#b7712f;--lt110:#2b3aba;--lt111:#b9bbda;--lt112:#8b681d;--lt113:#2d7c60;--lt114:#c43122;--lt115:#2f795e;--lt116:#886620;--lt117:#bf3426;--lt118:#47659e;--lt119:#2118cd;--lt120:#856724;--lt121:#2d21c5;--lt122:#856024;--lt123:#8a671f;--lt124:#182bcd;--lt125:rgba(33,37,49,0.024);--lt126:#926617;--lt127:#2d7b61;--lt128:#ca241c;--lt129:#242ec2;--lt130:#47479e;--lt131:#ab3a3a;--lt132:#865f22;--lt133:#b9bada;--lt134:#b73e2f;--lt135:#4a479e;--lt136:#475a9e;--lt137:#307867;--lt138:#3737af;--lt139:#b57c31;--lt140:#c74a1e;--lt141:#191fcd;--lt142:#886420;--lt143:#c57e21;--lt144:#33755e;--lt145:#8b611d;--lt146:#826526;--lt147:#2e7a5d;--lt148:#eef7f4;--lt149:#b9dad1;--lt150:#28805d;--lt151:#2c36ba;--lt152:#c03625;--lt153:#347460;--lt154:#816428;--lt155:#2f39b6;--lt156:#cd181e;--lt157:#c91c1e;--lt158:#303442;--lt159:rgba(22,30,52,0.015);--lt160:#2a7f61;--lt161:#856623;--lt162:#2e7a60;--lt163:#c91d1d;--lt164:#2533c0;--lt165:#cd2818;--lt166:#956314;--lt167:#182ccd;--lt168:#806228;--lt169:#8b671e;--lt170:#2d7c5a;--lt171:#2b7e63;--lt172:#cd2618;--lt173:#c7291f;--lt174:#30795d;--lt175:#906318;--lt176:#c42521;--lt177:#47539e;--lt178:rgba(22,30,52,0.037);--lt179:#edf8f5;--lt180:rgba(22,30,52,0.11);--lt181:#47569e;--lt182:#8c631c;--lt183:#f6eeee;--lt184:#1822cd;--lt185:rgba(22,30,52,0.044);--lt186:#2a7e61;--lt187:#ecf8f5;--lt188:#f8f4ec;--lt189:#f8f4ed;--lt190:#184dcd;--lt191:#c57b21;--lt192:#5118cd;--lt193:#916c18;--lt194:#cd1a18;--lt195:#47529e;--lt196:#f0eef6;--lt197:#4d18cd;--lt198:#cd1f18;--lt199:#f6eef0;--lt200:#347462;--lt201:#8f6619;--lt202:#f6f3ee;--lt203:#745d34;--lt204:#e2d1b1;--lt205:#746134;--lt206:#926c16;--lt207:#c68020;--lt208:#2d7b5d;--lt209:#474c9e;--lt210:#b9b9da;--lt211:#866122;--lt212:#3042b6;--lt213:#c27c23;--lt214:#b27e34;--lt215:#343db2;--lt216:#297f5e;--lt217:#c87c1d;--lt218:#c7771f;--lt219:#1921cc;--lt220:#474b9e;--lt221:#cd1c18;--lt222:#b07f36;--lt223:#1e27c8;--lt224:#307960;--lt225:#363fb0;--lt226:#288061;--lt227:#3038b5;--lt228:#47519e;--lt229:#2d31b9;--lt230:#896020;--lt231:#454da0;--lt232:#2734be;--lt233:#cd2218;--lt234:#b53830;--lt235:#c8561e;--lt236:#dab9be;--lt237:#cd181a;--lt238:#2d7b60;--lt239:#eef6f4;--lt240:#8d661b;--lt241:#c2232a;--lt242:#b77f2e;--lt243:#895f20;--lt244:#8d621b;--lt245:rgba(34,38,56,0.063);--lt246:#181dcd;--lt247:#1818cd;--lt248:#25835a;--lt249:#b9dacd;--lt250:#8d6a1b;--lt251:#dacfb9;--lt252:#977012;--lt253:#cd1822;--lt254:#2e37b8;--lt255:#474e9e;--lt256:#202fc6;--lt257:#796630;--lt258:#29805d;--lt259:#dab9bd;--lt260:#9e4747;--lt261:#eeeef6;--lt262:#8f631a;--lt263:#cb2a1b;--lt264:#c27f23;--lt265:#34745c;--lt266:#f6f2ee;--lt267:#cd8018;--lt268:rgba(22,30,52,0.011);--lt269:#183bcd;--lt270:#836225;--lt271:#9e474b;--lt272:#f7eeef;--lt273:#2b7d62;--lt274:#876821;--lt275:#daceb9;--lt276:#926916;--lt277:#856723;--lt278:#1872cd;--lt279:#eef2f6;--lt280:#926616;--lt281:#28805e;--lt282:#8c651c;--lt283:#cd181f;--lt284:rgba(24,28,40,0.33);--lt285:#cd181d;--lt286:#3c46aa;--lt287:#c08025;--lt288:#347561;--lt289:#f6eeef;--lt290:#cd2118;--lt291:#976512;--lt292:#298068;--lt293:#936416;--lt294:#dab9bf;--lt295:#916217;--lt296:#dacdb9;--lt297:#307862;--lt298:#b9dacc;--lt299:#976312;--lt300:#248463;--lt301:#916518;--lt302:#232dc2;--lt303:#cc731a;--lt304:#866022;--lt305:#dac1b9;--lt306:#c65f20;--lt307:rgba(34,38,56,0.078);--lt308:rgba(22,30,52,0.103);--lt309:#2f7a58;--lt310:#805e29;--lt311:rgba(33,37,49,0.078);--lt312:#2d7c63;--lt313:#946314;--lt314:#2f7a60;--lt315:#926416;--lt316:#896120;--lt317:#3462b1;--lt318:#cb1b1b;--lt319:#1b18cd;--lt320:#c81d2a;--lt321:rgba(24,28,40,0.293);--lt322:#cd1820;--lt323:#cd1824;--lt324:#4225c0;--lt325:#c91d22;--lt326:#bd3c28;--lt327:#1f1dc9;--lt328:#c9821d;--lt329:#181bcd;--lt330:#89631f;--lt331:#856224;--lt332:#181ccd;--lt333:#c7201e;--lt334:#916b17;--lt335:#ca261c;--lt336:#c62b1f;--lt337:#936a15;}
 /* Global visual settings. Preview swatches are deliberately independent of the active theme. */
@@ -29841,8 +29853,9 @@ function factCells30(i){
  set('cards',c.cards?String(c.cards):'—');
  set('total',r.mode==='dayH'?'—':c.total?number(c.total):'—');
  set('day',c.dayGb?number(c.dayGb):'—');
- set('hours','<b>'+(c.hours?number(factR30(c.hours,1)):'0')+'</b>');
+ set('hours',c.hours?number(factR30(c.hours,1)):'0');
  set('per',c.perDev?number(c.perDev):'—');
+ const row=document.getElementById('fact30-'+i+'-hours')?.closest('.fact30Row');if(row)row.classList.toggle('fact30Bad',c.perDev>12);
  set('flags',c.flags.map(f=>'<span class="late7">'+esc(f)+'</span>').join('<br>'));
  const base=document.querySelector('[data-fact30="'+i+':base"]');
  if(base)base.placeholder=c.auto.from?number(c.auto.gb)+' ('+dt(c.auto.from).slice(0,5)+')':'0';
@@ -29865,18 +29878,19 @@ function factPaint30(){
   '<details class="fact30Paste"'+(fact30.rows.some(r=>r.text)?'':' open')+'><summary>Вставить сообщение с картами</summary>'+
   '<textarea id="fact30Paste" rows="6" aria-label="Сообщение с объёмами карт" placeholder="Пекарня: 96,7 159 120 …&#10;Мойка (свободно, 512)&#10;207 274 151">'+esc(fact30.paste)+'</textarea>'+
   btn('fact30Parse','','Разобрать по точкам','btn')+'</details>'+
-  '<div class="bot29Wrap"><table class="bot29Table fact30Table"><thead><tr><th>Точка</th><th>Что прислали</th><th>Показания карт</th><th>Карт</th><th>На картах, ГБ</th><th>Было, ГБ</th><th>За день, ГБ</th><th>ГБ = 1 ч</th><th>Устр.</th><th>Часы</th><th>ч/устр.</th><th></th></tr></thead><tbody>'+
-  fact30.rows.map((r,i)=>'<tr><td><select data-fact30="'+i+':loc" aria-label="Точка">'+locOpts(r.loc)+'</select><small id="fact30-'+i+'-flags"></small></td>'+
-   '<td><select data-fact30="'+i+':mode" aria-label="Что прислали">'+modeOpts(r.mode)+'</select></td>'+
-   '<td><textarea rows="2" data-fact30="'+i+':text" aria-label="Показания карт">'+esc(r.text)+'</textarea></td>'+
-   '<td id="fact30-'+i+'-cards"></td><td id="fact30-'+i+'-total"></td>'+
-   '<td>'+(r.mode==='used'||r.mode.startsWith('free')?'<input inputmode="decimal" value="'+esc(r.base??'')+'" data-fact30="'+i+':base" aria-label="Было на картах, ГБ"><label class="fact30Fresh"><input type="checkbox" data-fact30="'+i+':fresh"'+(r.fresh?' checked':'')+'>новые карты</label>':'—')+'</td>'+
-   '<td id="fact30-'+i+'-day"></td>'+
-   '<td><input inputmode="decimal" value="'+esc(r.rate||'')+'" placeholder="'+number(factRate30(fact30.day,r.loc))+'" data-fact30="'+i+':rate" aria-label="ГБ на час"></td>'+
-   '<td><input inputmode="numeric" value="'+esc(r.dev||'')+'" data-fact30="'+i+':dev" aria-label="Устройств"></td>'+
-   '<td id="fact30-'+i+'-hours"></td><td id="fact30-'+i+'-per"></td>'+
-   '<td>'+btn('fact30Del',String(i),ico('x',14),'ib','Убрать точку')+'</td></tr>').join('')+
-  '</tbody></table></div>'+
+  '<div class="fact30List">'+fact30.rows.map((r,i)=>'<div class="fact30Row">'+
+   '<div class="fact30Head"><select data-fact30="'+i+':loc" aria-label="Точка">'+locOpts(r.loc)+'</select>'+btn('fact30Del',String(i),ico('x',14),'ib','Убрать точку')+'</div>'+
+   '<div class="fact30In"><select data-fact30="'+i+':mode" aria-label="Что прислали">'+modeOpts(r.mode)+'</select>'+
+   '<textarea rows="2" data-fact30="'+i+':text" aria-label="Показания карт" placeholder="Числа через пробел: 210 198 205 или 512/400">'+esc(r.text)+'</textarea></div>'+
+   '<div class="fact30Nums">'+
+    '<span>Карт <b id="fact30-'+i+'-cards"></b></span><span>На картах <b id="fact30-'+i+'-total"></b> ГБ</span>'+
+    (r.mode==='used'||r.mode.startsWith('free')?'<label>Было <input inputmode="decimal" value="'+esc(r.base??'')+'" data-fact30="'+i+':base" aria-label="Было на картах, ГБ"> ГБ</label><label class="fact30Fresh"><input type="checkbox" data-fact30="'+i+':fresh"'+(r.fresh?' checked':'')+'>новые карты</label>':'')+
+    '<span>За день <b id="fact30-'+i+'-day"></b> ГБ</span>'+
+    '<label><input inputmode="decimal" value="'+esc(r.rate||'')+'" placeholder="'+number(factRate30(fact30.day,r.loc))+'" data-fact30="'+i+':rate" aria-label="ГБ на час"> ГБ = 1 ч</label>'+
+    '<label>Устр. <input inputmode="numeric" value="'+esc(r.dev||'')+'" data-fact30="'+i+':dev" aria-label="Устройств"></label>'+
+   '</div>'+
+   '<div class="fact30Out"><span id="fact30-'+i+'-hours"></span> ч · <span id="fact30-'+i+'-per"></span> ч на устройство</div>'+
+   '<div class="fact30Flags" id="fact30-'+i+'-flags"></div></div>').join('')+'</div>'+
   '<div class="fact30Add"><select id="fact30AddLoc" aria-label="Добавить точку"><option value="">+ точка</option>'+locOpts('')+'</select>'+btn('fact30Add','','Добавить','btn')+'</div>'+
   '<p class="fact30Sum" id="fact30Sum"></p>'+
   btn('fact30Save','','Записать в «Поле» и пересчитать заказ','btn primary')+
