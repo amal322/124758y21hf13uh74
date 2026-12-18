@@ -30,6 +30,7 @@ function act(a,k='',el){
  if(a.startsWith('access24'))return accessAct24(a,k,el);
  if(a==='sync24Run'){closeFloat();return wsSync24()}
  if(a.startsWith('bot29'))return botAct29(a,k,el);
+ if(a.startsWith('fact30'))return factAct30(a,k,el);
  if(a==='shell13Fold')return foldNav13(k==='open');
  if(a==='collapse')return toggleGroup13(k,el);
  if(a==='side12Fold')return foldSidebar12(k,el);

@@ -144,7 +144,9 @@ function wsApplyW24(src,m,x,rates){
 // Facts: recorded hours from ws3:field.days into the main order and the closed order.
 function wsFacts24(x,field,cfg){
  const days=Array.isArray(field?.days)?field.days:[],rec={};
- for(const d of days){const h=Number(d.vol??d.rep)||0;if(!d.id||!h)continue;rec[d.id]??={};rec[d.id][d.order||'']=(rec[d.id][d.order||'']||0)+h}
+ // A measured entry replaces estimates of the same point and day, so a day is never counted twice.
+ const measured=new Set(days.filter(d=>d.meas).map(d=>d.d+'|'+d.id));
+ for(const d of days){const h=Number(d.vol??d.rep)||0;if(!d.id||!h||!d.meas&&measured.has(d.d+'|'+d.id))continue;rec[d.id]??={};rec[d.id][d.order||'']=(rec[d.id][d.order||'']||0)+h}
  const recBy=(id,code)=>rec[id]?.[code]||0,overflow={},warn=[];
  const closed=cfg?.closed&&x.orders.find(o=>o.id===cfg.closed.id);
  if(closed?.plan){

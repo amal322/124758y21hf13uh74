@@ -14,6 +14,7 @@ function homeRows29(){
   return {action:'go',key:id,icon:id==='map'?'map':icon,title,detail,short}
  };
  return [
+  ...(onCloud23&&cloudUser23?.role==='owner'?[{action:'fact30Open',key:'',icon:'hard-drive',title:'Факт дня',detail:'Карты → часы → заказ 50k'}]:[]),
   module('map',sites(db.locs.length)),
   module('orders',orders(db.orders.length)),
   module('planning',orders(pending)),

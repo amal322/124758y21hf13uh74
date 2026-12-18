@@ -1,8 +1,8 @@
 /* Field bot @egox_field_bot. Owners see what the bot holds per site and day:
    plan, launch, devices, hours by time, card volume and the leader's typed
    fact, next to what «Поле» WorldSense already has for that point and day.
-   Card volume can be written to «Поле» as a measured fact; nothing is ever
-   written to the bot. Bot names map to points automatically by name, and the
+   Card volume goes to the day fact window, which subtracts the last reading
+   and writes «Поле»; nothing is ever written to the bot. Bot names map to points automatically by name, and the
    owner can fix a mapping (kept in egox_ops_fin_settings, key bot.map). */
 const bot29={state:'idle',data:null,error:'',map:{},ws:null,day:''};
 const botAlias29={'ресторан фреско':'fresco','фреско':'fresco','кафе':'fresco','сервис авто тех хизмат':'avto','авто тех':'avto','автотех':'avto','авто тех хизмат':'avto',
@@ -63,9 +63,9 @@ function botWsDay29(day,locId){
 }
 function botRows29(day){
  return (bot29.data?.rows||[]).filter(r=>r.day===day).map(r=>{
-  const loc=botLoc29(r.name),fact=botFact29(r.fact),volH=botNum29(r.vol_h)||(botNum29(r.cardsGb)?Math.round(r.cardsGb/22*100)/100:0);
+  const loc=botLoc29(r.name),fact=botFact29(r.fact),gb=botNum29(r.cardsGb)||botNum29(r.vol_gb),volH=gb?Math.round(gb/factRate30(day,loc)*100)/100:0;
   const ws=loc?botWsDay29(day,loc):[];
-  return {...r,loc,fact,volH,ws,wsMeas:ws.some(d=>d.meas),wsHours:Math.round(ws.reduce((a,d)=>a+(Number(d.vol??d.rep)||0),0)*10)/10}
+  return {...r,loc,fact,gb,volH,ws,wsMeas:ws.some(d=>d.meas),wsHours:Math.round(ws.reduce((a,d)=>a+(Number(d.vol??d.rep)||0),0)*10)/10}
  })
 }
 // «План: ДД/ММ» for the bot (v3 reads the plan from the leader's message).
@@ -105,50 +105,36 @@ function botPaint29(){
   '<p class="bodytext">Версия '+esc(d.version)+' · состояние на '+esc(new Date(d.at).toLocaleString('ru-RU',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+
   ' · в боте '+ops.length+' операторов'+(ops.length?': '+ops.map(u=>esc(u.name)+(u.op_no?' № '+u.op_no:'')+(u.lang==='uz'?' (uz)':'')).join(', '):'')+'</p>'+
   '<div class="bot29Days">'+days.slice(0,14).map(x=>btn('bot29Day',x,x.split('-').reverse().slice(0,2).join('.'),'pill'+(x===bot29.day?' on':''))).join('')+'</div>'+
-  (rows.length?'<div class="bot29Wrap"><table class="bot29Table"><thead><tr><th>Точка в боте</th><th>Точка EGOX</th><th>План</th><th>Устройств</th><th>Старт–конец</th><th>Часы по боту</th><th>Объём карт</th><th>Факт руководителя</th><th>В «Поле»</th><th></th></tr></thead><tbody>'+
+  (rows.length?'<div class="bot29Wrap"><table class="bot29Table"><thead><tr><th>Точка в боте</th><th>Точка EGOX</th><th>План</th><th>Устройств</th><th>Старт–конец</th><th>Часы по боту</th><th>На картах</th><th>Факт руководителя</th><th>В «Поле»</th><th></th></tr></thead><tbody>'+
    rows.map(r=>'<tr><td>'+esc(r.name)+(r.operator?'<small>'+esc(r.operator)+'</small>':'')+'</td>'+
     '<td><select data-bot29-map="'+esc(r.name)+'" aria-label="Точка EGOX для '+esc(r.name)+'">'+locOpts(r.loc)+'</select></td>'+
     '<td>'+(r.plan_devices?esc(r.plan_devices)+' · '+esc(r.plan_time||''):'—')+'</td>'+
     '<td>'+(r.devices||0)+(r.max_devices&&r.max_devices!==r.devices?' (макс. '+r.max_devices+')':'')+'</td>'+
     '<td>'+esc([botTime29(r.started),botTime29(r.ended)].filter(Boolean).join('–')||'—')+'</td>'+
     '<td>'+(botNum29(r.collected)?number(botNum29(r.collected))+' ч':'—')+'</td>'+
-    '<td>'+(r.volH?number(r.volH)+' ч'+(r.cards?' · '+r.cards+' карт':''):'нет')+'</td>'+
+    '<td>'+(r.gb?number(r.gb)+' ГБ'+(r.cards?' · '+r.cards+' карт':''):'нет')+'</td>'+
     '<td>'+(r.fact?(r.fact.devices?r.fact.devices+' устр.':'')+(r.fact.hours?' · '+number(r.fact.hours)+' ч':''):'—')+'</td>'+
     '<td>'+(r.ws.length?number(r.wsHours)+' ч'+(r.wsMeas?' · замер':' · оценка'):'нет')+'</td>'+
-    '<td>'+(r.volH&&r.loc&&!r.wsMeas?btn('bot29Write',r.id,'В «Поле»','btn'):'')+'</td></tr>').join('')+
-   '</tbody><tfoot><tr><td colspan="5">Итого за день</td><td>'+number(sum(r=>botNum29(r.collected)))+' ч</td><td>'+number(sum(r=>r.volH))+' ч</td><td>'+number(sum(r=>r.fact?.hours))+' ч</td><td>'+
+    '<td>'+(r.gb&&r.loc?btn('bot29Fact',r.id,'В факт дня','btn'):'')+'</td></tr>').join('')+
+   '</tbody><tfoot><tr><td colspan="5">Итого за день</td><td>'+number(sum(r=>botNum29(r.collected)))+' ч</td><td>'+number(sum(r=>r.gb))+' ГБ</td><td>'+number(sum(r=>r.fact?.hours))+' ч</td><td>'+
    number(Math.round((bot29.ws?.value?.days||[]).filter(x=>x.d===bot29.day).reduce((a,x)=>a+(Number(x.vol??x.rep)||0),0)*10)/10)+' ч</td><td></td></tr></tfoot></table></div>':
    '<p class="bodytext">За этот день в боте нет точек.</p>')+
   '<h3 class="bot29H">План на завтра для бота</h3><p class="bodytext">Собран по выбранному дню: точки бота и «Поле». Поправьте и отправьте боту от руководителя — тогда операторы получат маршрут, а бот будет следить за запуском.</p>'+
   '<textarea id="bot29Plan" class="bot29Plan" rows="7" aria-label="План для бота">'+esc(botPlanText29(bot29.day))+'</textarea>'+btn('bot29Copy','','Скопировать план','btn')+
-  '<p class="bodytext">«Часы по боту» — по времени работы, не больше 6 ч на устройство. «Объём карт» — то, что операторы прислали в боте (занято ÷ 22 ГБ). «В «Поле»» записывает объём как замер; оценки и факт руководителя не записываются.</p>'+
+  '<p class="bodytext">«Часы по боту» — по времени работы, не больше 6 ч на устройство. «На картах» — сколько занято на картах по словам операторов. Карты не стирают каждый день, поэтому часы за день считает окно «Факт дня»: показания минус прошлые, по ставке дня (22 ГБ до 16.12, 8,5 ГБ с 17.12). Бот сам делит на 22 — его цифры за 17.12 и позже завышены.</p>'+
   btn('bot29Reload','','Обновить','btn')
 }
-async function botWrite29(siteId){
+function botFact30(siteId){
  const r=botRows29(bot29.day).find(x=>String(x.id)===String(siteId));
- if(!r||!r.loc||!r.volH)return;
- const loc=db.locs.find(l=>l.id===r.loc);
- try{
-  for(let attempt=0;attempt<3;attempt++){
-   const ws=(await cloudRpc23('egox_ops_ws_get',{p_keys:['ws3:field']}))['ws3:field'];
-   const field=clone(ws.value);
-   if((field.days||[]).some(x=>x.d===r.day&&x.id===r.loc&&x.meas)){toast('В «Поле» уже есть замер за этот день.');break}
-   if(!(field.locs||[]).some(l=>l.id===r.loc))throw Error('Точки «'+(loc?.name||r.loc)+'» ещё нет в WorldSense. Сначала синхронизируйте.');
-   const order=(field.locs.find(l=>l.id===r.loc)?.order)||'50k';
-   field.days=[...(field.days||[]),{d:r.day,id:r.loc,op:cloudUser23?.name||'бот',st:botTime29(r.started),en:botTime29(r.ended),dev:Number(r.devices)||0,hs:[],
-    rep:r.volH,vol:r.volH,est:false,meas:true,eve:false,resp:false,photo:false,order}];
-   try{await cloudRpc23('egox_ops_ws_put',{p_key:'ws3:field',p_hash:ws.hash,p_value:field});toast('Записано в «Поле»: '+(loc?.name||r.loc)+' · '+number(r.volH)+' ч');break}
-   catch(e){if(e.status!==409||attempt===2)throw e}
-  }
-  await botLoad29();
-  if(typeof wsSync24==='function')wsSync24({auto:true})
- }catch(e){toast(e.message)}
+ if(!r||!r.loc||!r.gb)return;
+ closeFloat();
+ factOpen30(r.day,{loc:r.loc,mode:'used',text:String(r.gb),dev:String(Math.max(Number(r.devices)||0,Number(r.max_devices)||0)||''),st:botTime29(r.started),en:botTime29(r.ended)})
 }
 async function botAct29(a,k){
  if(a==='bot29Open')return botOpen29();
  if(a==='bot29Reload')return botLoad29();
  if(a==='bot29Day'){bot29.day=k;return botPaint29()}
- if(a==='bot29Write')return botWrite29(k);
+ if(a==='bot29Fact')return botFact30(k);
  if(a==='bot29Copy'){
   const t=document.getElementById('bot29Plan')?.value||'';
   try{await navigator.clipboard.writeText(t);toast('План скопирован. Отправьте его боту.')}catch{document.getElementById('bot29Plan')?.select();toast('Выделите текст и скопируйте.')}

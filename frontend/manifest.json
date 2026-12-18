@@ -143,6 +143,7 @@
     "js/sync.js",
     "js/access.js",
     "js/botlink.js",
+    "js/dayfact.js",
     "js/boot.js"
   ]
 }

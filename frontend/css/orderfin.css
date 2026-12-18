@@ -61,3 +61,17 @@
 .bot29Table select{max-width:190px;font-size:var(--type-caption)}
 .bot29H{font-size:var(--type-heading);font-weight:var(--weight-strong);margin:14px 0 4px}
 .bot29Plan{width:100%;box-sizing:border-box;font-family:var(--type-family);font-size:var(--type-body);background:var(--field,#151619);color:var(--text,#e8e8ea);border:1px solid var(--line,#33343a);border-radius:8px;padding:8px;margin:6px 0}
+/* Day fact from TF cards */
+.fact30Top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 8px}
+.fact30Top label{display:flex;gap:6px;align-items:center;font-size:var(--type-body)}
+.fact30Paste{margin:6px 0 10px}
+.fact30Paste summary{cursor:pointer;font-size:var(--type-body);font-weight:var(--weight-medium)}
+.fact30Paste textarea,.fact30Table textarea,.fact30Table input:not([type="checkbox"]){box-sizing:border-box;font-family:var(--type-family);font-size:var(--type-caption);background:var(--field,#151619);color:var(--text,#e8e8ea);border:1px solid var(--line,#33343a);border-radius:6px;padding:4px 6px}
+.fact30Paste textarea{width:100%;margin:6px 0;font-size:var(--type-body)}
+.fact30Table textarea{width:190px;min-height:38px;white-space:normal}
+.fact30Table input:not([type="checkbox"]){width:68px}
+.fact30Table td small{white-space:normal;max-width:240px}
+.fact30Fresh{display:flex;gap:4px;align-items:center;margin-top:4px;color:var(--sub,#9a9ba3)}
+.fact30Add{display:flex;gap:8px;align-items:center;margin:8px 0}
+.fact30Add select{max-width:260px}
+.fact30Sum{font-size:var(--type-body);font-weight:var(--weight-strong);margin:8px 0}
