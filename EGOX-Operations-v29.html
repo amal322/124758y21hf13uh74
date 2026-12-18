@@ -29759,10 +29759,11 @@ function factNums30(text){
  return [...s.matchAll(/(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/g)].map(m=>m[2]!==undefined?{cap:Number(m[1]),free:Number(m[2])}:{v:Number(m[1])})
 }
 // The last reading of a point before the day: the card log first, then the
-// last measured «Поле» entry (its stored reading, or hours × that day's rate).
+// last measured «Поле» entry (its stored reading, or hours × that day's rate);
+// estimates are not readings and never serve as a base.
 function factBase30(loc,day){
  const logDays=Object.keys(fact30.log[loc]||{}).filter(d=>d<day).sort(),ld=logDays.at(-1);
- const ws=(fact30.ws?.value?.days||[]).filter(x=>x.id===loc&&x.d<day&&(Number(x.vol??x.rep)||0)>0).sort((a,b)=>a.d.localeCompare(b.d)),w=ws.at(-1);
+ const ws=(fact30.ws?.value?.days||[]).filter(x=>x.id===loc&&x.d<day&&x.meas&&(Number(x.vol??x.rep)||0)>0).sort((a,b)=>a.d.localeCompare(b.d)),w=ws.at(-1);
  if(ld&&(!w||ld>=w.d))return {gb:Number(fact30.log[loc][ld].gb)||0,from:ld};
  if(w)return {gb:Number(w.gb)>0?Number(w.gb):factR30((Number(w.vol??w.rep)||0)*factRate30(w.d,loc),1),from:w.d};
  return {gb:0,from:''}
